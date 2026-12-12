@@ -404,6 +404,7 @@ export const es: Dictionary = {
         none_selected: "Elige al menos un repo.",
         github_unavailable: "GitHub no responde en este momento. Inténtalo en un momento.",
         scan_failed: "No pudimos iniciar el escaneo. Inténtalo en un momento.",
+        remove_failed: "No pudimos quitar el repo. Inténtalo en un momento.",
       },
     },
     graph: {

@@ -11,6 +11,8 @@ function config() {
   return { url, key };
 }
 
+export type Client = ReturnType<typeof createClient>;
+
 /** Data API as a signed-out visitor. Row level security decides what it can see. */
 export function publicClient() {
   const { url, key } = config();

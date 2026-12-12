@@ -1,0 +1,509 @@
+/* App pages: account, setup, workspace and demo. All values come from tokens.css. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: var(--type-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+p,
+ol,
+ul,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+h1 {
+  font: var(--type-h1);
+  letter-spacing: var(--tracking-h1);
+  text-wrap: balance;
+}
+
+h2 {
+  font: var(--type-h3);
+}
+
+a {
+  color: var(--text);
+  text-underline-offset: 4px;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.muted,
+.lead,
+.hint {
+  color: var(--text-muted);
+}
+
+.lead {
+  font: var(--type-body-lg);
+  margin-top: var(--space-2);
+  max-width: 64ch;
+}
+
+.hint {
+  font-size: var(--text-sm);
+}
+
+.hint.bad {
+  color: var(--danger);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.label {
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ---------- frame ---------- */
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4) clamp(var(--space-4), 4vw, var(--space-12)) var(--space-12);
+  gap: var(--space-8);
+}
+
+.bar,
+.bar-end,
+.split {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.bar,
+.split {
+  justify-content: space-between;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-weight: 600;
+  font-size: var(--text-xl);
+  letter-spacing: var(--tracking-brand);
+  text-decoration: none;
+}
+
+.lang {
+  display: flex;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.lang button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font: 500 var(--text-sm) var(--font-mono);
+  cursor: pointer;
+}
+
+.lang button[aria-pressed="true"] {
+  color: var(--on-inverse);
+  background: var(--inverse);
+}
+
+.centered {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+}
+
+.setup,
+.board {
+  width: 100%;
+  margin: 0 auto;
+  display: grid;
+  gap: var(--space-8);
+  /* Lets wide tables scroll inside their card instead of stretching the page. */
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.setup {
+  max-width: 760px;
+}
+
+.board {
+  max-width: var(--content-max);
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.narrow {
+  max-width: 480px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.card.auth {
+  width: 100%;
+  max-width: 440px;
+  padding: var(--space-8);
+  display: grid;
+  gap: var(--space-4);
+}
+
+.card.auth h1 {
+  font: var(--type-h3);
+  font-size: var(--text-2xl);
+}
+
+.card.auth b {
+  color: var(--text);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- controls ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text);
+  font: 500 var(--text-ui) var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--surface-raised);
+}
+
+.btn.primary {
+  background: var(--inverse);
+  border-color: var(--inverse);
+  color: var(--on-inverse);
+}
+
+.btn.small {
+  font-size: var(--text-sm);
+  padding: 0 var(--space-3);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--text);
+  /* Below 16px, phones zoom in on focus. */
+  font-size: var(--text-md);
+}
+
+.input[aria-invalid] {
+  border-color: var(--danger);
+}
+
+.input::placeholder {
+  color: var(--text-muted);
+}
+
+.filter {
+  max-width: 320px;
+}
+
+.options {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.option:has(:checked) {
+  border-color: var(--text);
+  background: var(--surface-raised);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: var(--icon);
+  height: var(--icon);
+  margin: 0;
+  accent-color: var(--inverse);
+}
+
+.notice,
+.status {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.notice {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  font-size: var(--text-ui);
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
+}
+
+.dot.success {
+  background: var(--success);
+}
+
+.dot.warning {
+  background: var(--warning);
+}
+
+.dot.danger {
+  background: var(--danger);
+}
+
+.dot.info {
+  background: var(--info);
+}
+
+.dot.busy {
+  background: var(--text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dot.busy {
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.3;
+    }
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  font: var(--text-xs) var(--font-mono);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+/* ---------- setup ---------- */
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.progress li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.progress span {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  font: 500 var(--text-micro) var(--font-mono);
+}
+
+.progress [aria-current] {
+  color: var(--text);
+}
+
+.progress [aria-current] span {
+  border-color: var(--text);
+}
+
+.progress .done span {
+  background: var(--inverse);
+  border-color: var(--inverse);
+  color: var(--on-inverse);
+}
+
+.guide {
+  display: grid;
+  gap: var(--space-4);
+  counter-reset: step;
+}
+
+.guide li {
+  position: relative;
+  padding-left: var(--space-8);
+  counter-increment: step;
+}
+
+.guide li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  font: var(--text-sm) / 24px var(--font-mono);
+  color: var(--text-muted);
+}
+
+.guide .chips {
+  margin: var(--space-2) 0;
+}
+
+/* ---------- workspace ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: var(--space-3);
+}
+
+.stats .card {
+  padding: var(--space-4);
+}
+
+.stats dd {
+  margin-top: var(--space-1);
+  font: 400 var(--text-2xl) / 32px var(--font-mono);
+}
+
+.table {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-ui);
+}
+
+th {
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+th,
+td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+td label {
+  display: block;
+  padding: var(--space-2) 0;
+  cursor: pointer;
+}
+
+.row-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.empty {
+  padding: var(--space-6);
+  color: var(--text-muted);
+}

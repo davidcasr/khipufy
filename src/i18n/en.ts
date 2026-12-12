@@ -389,6 +389,7 @@ export const en = {
         none_selected: "Select at least one repo.",
         github_unavailable: "GitHub isn't answering right now. Try again in a moment.",
         scan_failed: "We couldn't start the scan. Try again in a moment.",
+        remove_failed: "We couldn't remove the repo. Try again in a moment.",
       },
     },
     graph: {
