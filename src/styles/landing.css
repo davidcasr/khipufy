@@ -180,7 +180,7 @@ nav .wrap {
   background: var(--surface-raised);
 }
 nav .btn {
-  height: 36px;
+  height: var(--control-nav);
   font-size: var(--text-ui);
   padding: 0 14px;
   box-shadow: none;
@@ -1202,7 +1202,7 @@ form.wl input {
   padding: 0 16px;
 }
 form.wl .btn {
-  height: 48px;
+  height: var(--control-lg);
 }
 .fine {
   font-size: var(--text-sm);
@@ -1537,31 +1537,43 @@ ol {
   }
 }
 
-/* Touch targets of at least 44px. */
+.lang {
+  height: var(--control-nav);
+}
+
 .lang a {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
-}
-
-nav .btn {
-  height: 44px;
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  height: var(--control-nav);
   box-sizing: border-box;
 }
 
+.alt a {
+  display: inline-block;
+}
+
+/* Touch targets of at least 44px that leave the visible size alone. */
+.btn,
+.lang a,
+.chip,
 footer a,
 .alt a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
+  position: relative;
+}
+
+.btn::before,
+.lang a::before,
+.chip::before,
+footer a::before,
+.alt a::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - var(--hit)) / 2)) 0;
 }
 
 .legal {

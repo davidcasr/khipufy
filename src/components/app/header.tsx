@@ -12,7 +12,7 @@ export async function Header({ children }: { children?: React.ReactNode }) {
     <header className="bar">
       {/* The landing is a separate document, so this is a full page load. */}
       <a className="brand" href={locale === "es" ? "/es" : "/"}>
-        <Logo />
+        <Logo size={28} />
         {common.brand}
       </a>
       <div className="bar-end">

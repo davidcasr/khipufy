@@ -28,7 +28,7 @@ export default async function Page() {
   return (
     <div className="page">
       <Header>
-        <a className="btn small" href={locale === "es" ? "/es#join" : "/#join"}>
+        <a className="btn" href={locale === "es" ? "/es#join" : "/#join"}>
           {app.demo.signUp}
         </a>
       </Header>
