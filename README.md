@@ -6,7 +6,7 @@
 - **Live demo, no sign-up:** https://khipufy.com/app/demo
 - **Built for:** the AWS "Amplify Your Ideas" hackathon, category `#commercial-potential`
 - **Stack:** AWS Amplify Gen 3, Next.js 16, Postgres with pgvector, AWS Lambda
-- **License:** [GPL-3.0](LICENSE)
+- **License:** [AGPL-3.0](LICENSE)
 
 ## Contents
 
@@ -272,4 +272,4 @@ The app goes first, because its migrations create what the functions need. The s
 
 ## License
 
-[GNU General Public License v3.0](LICENSE).
+[GNU Affero General Public License v3.0](LICENSE). If you run a modified version as a network service, you must offer its source code to the people who use it.
