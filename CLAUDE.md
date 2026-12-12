@@ -11,7 +11,7 @@ Khipufy lee los repos de una empresa y arma un grafo de tres capas (sistema, pro
 ## Stack
 
 - **AWS Amplify Gen 3**, CLI `aws amplifygen3`. No es Gen 2: nada de `amplify/data/resource.ts`, AppSync, DynamoDB, Cognito ni CDK.
-- **Next.js 16.2** (App Router, TypeScript) y Node 24.
+- **Next.js 16.5** (App Router, TypeScript) y Node 24.
 - **Postgres administrado** de Amplify: grafo en tablas de nodos y aristas, RLS por empresa y pgvector. Esquema en migraciones SQL.
 - **Better Auth** del backend de Amplify.
 - **Bedrock** con la integración de Amplify (sin llaves) y **AI SDK** (`@ai-sdk/amazon-bedrock`, `streamText`).
