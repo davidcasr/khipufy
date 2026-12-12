@@ -35,6 +35,13 @@
   --type-body: 400 15px/24px var(--font-sans);
   --type-label: 500 12px/16px var(--font-mono);   --tracking-label: 0.08em;
 
+  /* Tamaños sueltos para interfaz y landing */
+  --text-micro: 11px; --text-xs: 12px; --text-sm: 13px; --text-ui: 14px; --text-body: 15px;
+  --text-md: 16px; --text-lg: 17px; --text-xl: 20px; --text-2xl: 24px;
+
+  /* Luz y sombra (hero, popovers y toasts) */
+  --glow: rgba(255, 255, 255, 0.1); --shadow: rgba(0, 0, 0, 0.7);
+
   /* Espaciado (cuadrícula de 4px) */
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
   --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-18: 72px;
