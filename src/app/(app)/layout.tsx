@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getText } from "@/i18n/request";
 import { fontClasses } from "@/lib/fonts";
 import { siteUrl } from "@/lib/site";
+import { getTheme } from "@/lib/theme";
 import "@/styles/tokens.css";
 import "@/styles/app.css";
 
@@ -12,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={await getLocale()} className={fontClasses}>
+    <html lang={await getLocale()} data-theme={await getTheme()} className={fontClasses}>
       <body>{children}</body>
     </html>
   );

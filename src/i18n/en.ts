@@ -227,7 +227,7 @@ export const en = {
       },
       {
         title: "Your account",
-        text: "We store your name, your email and a hash of your password, never the password itself. One cookie keeps you signed in and another remembers your language. There are no analytics or advertising cookies.",
+        text: "We store your name, your email and a hash of your password, never the password itself. One cookie keeps you signed in and two more remember your language and your theme. There are no analytics or advertising cookies.",
       },
       {
         title: "Your repos",
@@ -309,6 +309,7 @@ export const en = {
   },
   app: {
     signOut: "Sign out",
+    theme: { light: "Switch to light theme", dark: "Switch to dark theme" },
     steps: ["Workspace", "Connect GitHub", "Pick repos", "Scan"],
     stepsLabel: "Setup progress",
     workspace: {

@@ -219,7 +219,14 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <li>Todo texto cumple 4.5:1 en los dos temas. <code>text-muted</code> sobre <code>surface</code> también cumple.</li>
 </ul>
 <p class="label">Definido en el proyecto</p>
-<p>El tema claro solo se activa si la persona lo elige a mano, con <code>data-theme="light"</code>. No se usa <code>prefers-color-scheme</code>.</p></section>
+<h3>Tema claro</h3>
+<ul>
+<li><b>Dónde:</b> solo en la app (<code>src/app/(app)</code>): cuenta, configuración, espacio de trabajo y demo. La landing y el aviso de privacidad son siempre oscuros y no ofrecen el cambio.</li>
+<li><b>Cuándo:</b> la app abre en oscuro. El claro solo se activa si la persona lo elige con el botón de tema. No se usa <code>prefers-color-scheme</code>.</li>
+<li><b>Botón de tema:</b> en la barra superior, justo después del selector EN/ES. Muestra el tema al que cambia: un sol en el oscuro y una luna en el claro. Su nombre accesible dice la acción, por ejemplo "Cambiar a tema claro".</li>
+<li><b>En el código:</b> la elección se guarda un año en la cookie <code>kf-theme</code>. El servidor la lee y escribe <code>data-theme</code> en <code>html</code>, así la página no parpadea al cargar.</li>
+<li><b>Al diseñar una pantalla de la app:</b> usa solo tokens y revísala en los dos temas. <code>edge</code>, <code>glow</code> y <code>shadow</code> todavía tienen un solo valor, pensado para el oscuro: hay que definir el claro antes de usarlos en la app.</li>
+</ul></section>
 
 <section id="tipografia"><h2>Tipografía</h2>
 <p><b>Geist</b> (Google Fonts) para la interfaz y los títulos, y <b>Geist Mono</b> para código, nombres de repos y servicios, rutas, cifras y etiquetas. Títulos en peso 600 con tracking negativo. El texto va en 400. Nunca uses pesos por encima de 600.</p>
@@ -305,6 +312,7 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <tr><td>Botón de la barra superior</td><td>36px, <code>control-nav</code></td><td>14px, 500</td><td>14px</td><td><code>radius-md</code></td></tr>
 <tr><td>Botón de la barra de la app, hasta 600px de ancho</td><td>36px, <code>control-nav</code></td><td>13px, 500</td><td>12px, <code>space-3</code></td><td><code>radius-md</code></td></tr>
 <tr><td>Selector EN/ES</td><td>36px, <code>control-nav</code></td><td>13px mono, 500</td><td>2px por fuera, 10px por opción</td><td><code>radius-md</code>, opción <code>radius-sm</code></td></tr>
+<tr><td>Botón de tema (app)</td><td>36 × 36px, <code>control-nav</code></td><td>Ícono de 16px, <code>icon</code></td><td>Ninguno; táctil de 44 × 44px</td><td><code>radius-md</code></td></tr>
 <tr><td>Campo de texto</td><td>40px, <code>control-md</code></td><td>16px</td><td>12px, <code>space-3</code></td><td><code>radius-md</code></td></tr>
 <tr><td>Opción (radio)</td><td>40px, <code>control-md</code></td><td>15px</td><td>16px, <code>space-4</code></td><td><code>radius-md</code></td></tr>
 <tr><td>Botones del hero (landing)</td><td>44px</td><td>15px, 500</td><td>18px</td><td><code>radius-md</code></td></tr>
@@ -314,6 +322,7 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <tr><td>Chip de nodo</td><td>Según su texto</td><td>12px mono</td><td>8px, <code>space-2</code></td><td><code>radius-full</code></td></tr>
 <tr><td>Barra superior</td><td>64px</td><td>Nombre de 20px, logo de 28px</td><td>Alineada con el contenido</td><td>Ninguno</td></tr>
 </tbody></table></div>
+<p>En la app, hasta 440px de ancho y con un botón de acción en la barra, la marca muestra solo el ícono para que todo quede en una fila.</p>
 <div class="card row"><button class="btn primary" type="button">Primario</button><button class="btn" type="button">Secundario</button><button class="btn small" type="button">En tabla</button><input class="input" aria-label="Ejemplo de campo" placeholder="Campo"><span class="chip"><span class="dot" style="background:var(--warning)"></span>billing-svc</span></div>
 </section>
 
@@ -352,7 +361,7 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <tbody>
 <tr><td><code>edge</code></td><td><span class="pair"><span class="swatch" style="background:#4A4A4A"></span><code>#4A4A4A</code></span></td><td>Aristas neutras del grafo.</td></tr>
 <tr><td><code>control-xs</code></td><td><code>28px</code></td><td>Control compacto.</td></tr>
-<tr><td><code>control-nav</code></td><td><code>36px</code></td><td>Barra superior, selector EN/ES y chips de preguntas.</td></tr>
+<tr><td><code>control-nav</code></td><td><code>36px</code></td><td>Barra superior, selector EN/ES, botón de tema y chips de preguntas.</td></tr>
 <tr><td><code>hit</code></td><td><code>44px</code></td><td>Zona táctil mínima. Invisible: nunca es el alto visible de un control.</td></tr>
 <tr><td><code>text-micro</code></td><td><code>11px</code></td><td>Texto de los dibujos y números de paso.</td></tr>
 <tr><td><code>text-xs</code></td><td><code>12px</code></td><td>Chips.</td></tr>

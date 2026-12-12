@@ -270,6 +270,22 @@ input {
   padding: 0 14px;
 }
 
+/* Square button with only an icon. */
+.bar .btn.icon {
+  width: var(--control-nav);
+  padding: 0;
+}
+
+.btn.icon svg {
+  width: var(--icon);
+  height: var(--icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* Touch targets of at least 44px that leave the visible size alone. */
 .btn::before,
 .lang button::before,
@@ -277,6 +293,11 @@ input {
   content: "";
   position: absolute;
   inset: min(0px, calc((100% - var(--hit)) / 2)) 0;
+}
+
+/* Narrower than 44px too, so its target also grows sideways. */
+.btn.icon::before {
+  inset: calc((100% - var(--hit)) / 2);
 }
 
 .btn:disabled {
@@ -553,5 +574,15 @@ td label {
   .bar .btn {
     padding: 0 var(--space-3);
     font-size: var(--text-sm);
+  }
+}
+
+/* With an action in the bar, phones only have room for the icon of the brand. */
+@media (max-width: 440px) {
+  .bar:has(.btn:not(.icon)) .brand span {
+    position: absolute;
+    width: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
