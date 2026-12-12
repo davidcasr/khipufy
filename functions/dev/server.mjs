@@ -5,6 +5,7 @@ import { createApi } from "../src/api.mjs";
 import { adminClient } from "../src/backend.mjs";
 import { KnownError } from "../src/errors.mjs";
 import { createScanner } from "../src/scan-repo.mjs";
+import { bedrockModel } from "../src/summaries/model.mjs";
 
 if (!process.env.BACKEND_URL || !process.env.BACKEND_PUBLISHABLE_KEY) {
   console.error("Set BACKEND_URL and BACKEND_PUBLISHABLE_KEY (aws amplifygen3 local status)");
@@ -20,7 +21,8 @@ const tokens = {
   },
 };
 const admin = () => adminClient();
-const scan = createScanner({ tokens, admin });
+// Summaries run only with BEDROCK_MODEL_ID set, and spend real money on Bedrock.
+const scan = createScanner({ tokens, admin, ai: bedrockModel() });
 const api = createApi({ tokens, admin, startScan: async (event) => void scan(event) });
 
 createServer(async (request, response) => {

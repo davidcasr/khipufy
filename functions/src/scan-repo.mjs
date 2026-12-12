@@ -4,6 +4,8 @@ import { rows } from "./backend.mjs";
 import { codeOf, KnownError } from "./errors.mjs";
 import * as github from "./github.mjs";
 import { fitPayload, scanRepo } from "./scanner/index.mjs";
+import { summarizeScan } from "./summaries/index.mjs";
+import { backendStore } from "./summaries/store.mjs";
 
 /** The Data API answers 503 at times to large bodies: the call is safe to repeat. */
 export async function applyScan(admin, scanId, graph) {
@@ -16,7 +18,11 @@ export async function applyScan(admin, scanId, graph) {
   }
 }
 
-export function createScanner({ tokens, admin }) {
+/**
+ * @param {object} deps
+ * @param {{model: object, modelId: string} | null} [deps.ai] model for summaries; null turns them off
+ */
+export function createScanner({ tokens, admin, ai = null }) {
   return async function handler({ scanId, workspaceId, repoId, fullName }) {
     const database = admin();
     const started = Date.now();
@@ -26,7 +32,7 @@ export function createScanner({ tokens, admin }) {
       );
       if (taken.length === 0) return;
       const token = await tokens.read(workspaceId);
-      const { commitSha, files } = await github.readFiles(token, fullName);
+      const { commitSha, files, readme } = await github.readFiles(token, fullName);
       const [commits, reviews, repos] = await Promise.all([
         github.readCommits(token, fullName, commitSha),
         // Without the pull requests permission the scan still has files and commits.
@@ -38,6 +44,13 @@ export function createScanner({ tokens, admin }) {
       console.log(
         JSON.stringify({ event: "scan_done", scanId, files: files.length, nodes: graph.nodes.length, edges: graph.edges.length, ms: Date.now() - started }),
       );
+      // The scan is saved: a model failure from here on leaves the graph of the rules in place.
+      try {
+        const paths = files.map((file) => file.path);
+        await summarizeScan({ store: backendStore(database, workspaceId), ai, scanId, fullName, graph, paths, readme });
+      } catch (error) {
+        console.error("summary_failed", scanId, error.name);
+      }
     } catch (error) {
       console.error("scan_failed", scanId, codeOf(error), error.name);
       await failScan(database, { scanId, repoId }, codeOf(error));

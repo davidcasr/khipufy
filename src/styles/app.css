@@ -15,6 +15,7 @@ body {
 
 h1,
 h2,
+h3,
 p,
 ol,
 ul,
@@ -289,7 +290,10 @@ input {
 /* Touch targets of at least 44px that leave the visible size alone. */
 .btn::before,
 .lang button::before,
-.option::before {
+.option::before,
+.tabs a::before,
+.link::before,
+.node::before {
   content: "";
   position: absolute;
   inset: min(0px, calc((100% - var(--hit)) / 2)) 0;
@@ -585,4 +589,241 @@ td label {
     overflow: hidden;
     clip-path: inset(50%);
   }
+}
+
+/* ---------- workspace sections ---------- */
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs a {
+  position: relative;
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--text-muted);
+  font: 500 var(--text-ui) / 20px var(--font-sans);
+  text-decoration: none;
+}
+
+.tabs a:hover {
+  color: var(--text);
+}
+
+.tabs a[aria-current="page"] {
+  color: var(--text);
+  border-bottom-color: var(--text);
+}
+
+/* A button that reads as a link: selects a node without leaving the page. */
+.link {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+abbr[title] {
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+  cursor: help;
+}
+
+/* ---------- ecosystem map ---------- */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.line-sample {
+  flex: none;
+  width: var(--space-6);
+  height: var(--space-2);
+}
+
+.line-sample line {
+  stroke: var(--text-muted);
+  stroke-width: 2;
+}
+
+/* Under 0.60 the line is dots: round ends turn the 1px dashes into dots. */
+.line-sample .dots,
+.cord.dots {
+  stroke-linecap: round;
+}
+
+.line-sample.direct line {
+  stroke: var(--warning);
+}
+
+.map-layout {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (min-width: 1100px) {
+  .map-layout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .panel {
+    position: sticky;
+    top: var(--space-4);
+    max-height: calc(100dvh - var(--space-8));
+    overflow-y: auto;
+  }
+}
+
+.map-scroll {
+  position: relative;
+  overflow-x: auto;
+  padding: var(--space-6);
+}
+
+/* Below this width the four columns no longer fit: the card scrolls, never the page. */
+.map-columns,
+.map {
+  min-width: 760px;
+}
+
+.map-wide {
+  margin-bottom: var(--space-4);
+}
+
+@media (min-width: 900px) {
+  .map-wide {
+    display: none;
+  }
+}
+
+.map-columns {
+  display: grid;
+  /* Same shares as COLUMNS in ecosystem-map.tsx. */
+  grid-template-columns: 30% 18% 30% 22%;
+  margin-bottom: var(--space-2);
+}
+
+.map {
+  position: relative;
+  height: calc(var(--rows) * var(--space-12));
+}
+
+.map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cord {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.cord.lit {
+  stroke: var(--info);
+}
+
+.cord.direct {
+  stroke: var(--warning);
+}
+
+.cord.faded {
+  opacity: 0.2;
+}
+
+.map li {
+  position: absolute;
+  left: var(--x);
+  top: calc(var(--row) * var(--space-12));
+  width: var(--width);
+  height: var(--space-12);
+  display: flex;
+  align-items: center;
+}
+
+.node {
+  position: relative;
+  width: 100%;
+  height: var(--control-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--text);
+  font: var(--text-xs) var(--font-mono);
+  cursor: pointer;
+}
+
+.node:hover {
+  background: var(--surface-raised);
+}
+
+.node[aria-pressed="true"] {
+  border-color: var(--info);
+}
+
+.node.faded {
+  color: var(--text-muted);
+  border-color: var(--border);
+}
+
+.node-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel {
+  padding: var(--space-6);
+}
+
+.node-title {
+  font: var(--type-h3);
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.relations ul {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.evidence {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- experts ---------- */
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.picker .field {
+  flex: 1 1 280px;
+  max-width: 480px;
 }

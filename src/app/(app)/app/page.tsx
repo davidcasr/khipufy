@@ -4,6 +4,7 @@ import { GraphOverview } from "@/components/app/graph-overview";
 import { Header } from "@/components/app/header";
 import { RepoList } from "@/components/app/repo-list";
 import { SignOut } from "@/components/app/setup";
+import { WorkspaceNav } from "@/components/app/workspace-nav";
 import { format } from "@/i18n";
 import { getLocale, getText } from "@/i18n/request";
 import { userClient } from "@/lib/backend";
@@ -31,6 +32,7 @@ export default async function Page() {
         <SignOut />
       </Header>
       <main className="board">
+        <WorkspaceNav base="/app" current="overview" text={app.nav} />
         <div className="split">
           <div>
             <h1>{workspace.name}</h1>

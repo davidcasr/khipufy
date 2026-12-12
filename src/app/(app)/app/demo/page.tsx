@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { GraphOverview } from "@/components/app/graph-overview";
 import { Header } from "@/components/app/header";
 import { RepoList } from "@/components/app/repo-list";
+import { WorkspaceNav } from "@/components/app/workspace-nav";
 import { getLocale, getText } from "@/i18n/request";
 import { publicClient } from "@/lib/backend";
 import { formatDate } from "@/lib/dates";
@@ -33,7 +34,8 @@ export default async function Page() {
         </a>
       </Header>
       <main className="board">
-        <div>
+        <div className="stack">
+          <WorkspaceNav base="/app/demo" current="overview" text={app.nav} />
           <p className="label">{app.demo.badge}</p>
           <h1>{app.demo.title}</h1>
           <p className="lead">{app.demo.lead}</p>

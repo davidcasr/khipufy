@@ -1,11 +1,15 @@
 // Fills the public demo workspace from cloned repos: node dev/seed-demo.mjs <folder with the repos> [org]
 // Needs BACKEND_URL, AWS_REGION and credentials with amplifygen3:Connect on the backend branch.
-import { readdirSync } from "node:fs";
+// With BEDROCK_MODEL_ID it also writes the summaries, which spends money on Bedrock.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fromNodeProviderChain } from "@aws-sdk/credential-providers";
 import { adminClient, rows } from "../src/backend.mjs";
 import { scanFolder } from "../src/local.mjs";
 import { applyScan } from "../src/scan-repo.mjs";
+import { summarizeScan } from "../src/summaries/index.mjs";
+import { bedrockModel } from "../src/summaries/model.mjs";
+import { backendStore } from "../src/summaries/store.mjs";
 
 const [root, org = "khipufy-demo"] = process.argv.slice(2);
 const names = readdirSync(root, { withFileTypes: true })
@@ -14,6 +18,11 @@ const names = readdirSync(root, { withFileTypes: true })
 const known = names.map((name) => `${org}/${name}`);
 const admin = adminClient(fromNodeProviderChain());
 const [demo] = rows(await admin.from("workspaces").select("id").eq("is_demo", true));
+const ai = bedrockModel();
+const readmeOf = (folder) => {
+  const name = readdirSync(folder).find((file) => /^readme(\.(md|markdown|rst|txt))?$/i.test(file));
+  return name && existsSync(join(folder, name)) ? readFileSync(join(folder, name), "utf8") : "";
+};
 
 for (const name of names) {
   const fullName = `${org}/${name}`;
@@ -25,4 +34,9 @@ for (const name of names) {
   );
   const graph = scanFolder(join(root, name), fullName, known);
   console.log(name, await applyScan(admin, scan.id, graph));
+  if (ai) {
+    const paths = graph.evidence.map((e) => e.path);
+    const store = backendStore(admin, demo.id);
+    console.log(name, await summarizeScan({ store, ai, scanId: scan.id, fullName, graph, paths, readme: readmeOf(join(root, name)) }));
+  }
 }

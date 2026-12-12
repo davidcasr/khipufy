@@ -1,0 +1,131 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { MockLanguageModelV4 } from "ai/test";
+import { scanRepo } from "../src/scanner/index.mjs";
+import { repoFacts, slug, summarizeScan } from "../src/summaries/index.mjs";
+import { bedrockModel, costOf, priceOf } from "../src/summaries/model.mjs";
+
+const usage = (input, output) => ({
+  inputTokens: { total: input, noCache: input, cacheRead: undefined, cacheWrite: undefined },
+  outputTokens: { total: output, text: output, reasoning: undefined },
+});
+
+/** A model that answers each call with the next JSON value and keeps the prompts it got. */
+function mockModel(...answers) {
+  const prompts = [];
+  const model = new MockLanguageModelV4({
+    doGenerate: async ({ prompt }) => {
+      prompts.push(JSON.stringify(prompt));
+      const answer = answers[Math.min(prompts.length - 1, answers.length - 1)];
+      return {
+        content: [{ type: "text", text: JSON.stringify(answer) }],
+        finishReason: { unified: "stop", raw: undefined },
+        usage: usage(1000, 200),
+        warnings: [],
+      };
+    },
+  });
+  return { model, prompts };
+}
+
+/** The backend, in memory. */
+function memoryStore({ budget = 5, known = [] } = {}) {
+  const saved = { repo: null, features: null };
+  return {
+    saved,
+    budgetLeft: async () => budget,
+    knownFeatures: async () => known,
+    saveRepo: async (_, result) => void (saved.repo = result),
+    saveFeatures: async (_, result) => void (saved.features = result),
+    featureContext: async (keys) =>
+      keys.map((key) => ({ key, name: key, services: [{ name: "checkout", summary: saved.repo.summary }] })),
+  };
+}
+
+const checkout = scanRepo({
+  fullName: "khipufy-demo/checkout",
+  commitSha: "abc",
+  files: [
+    {
+      path: "main.go",
+      text: `payment := pb.NewPaymentServiceClient(conn) // secret-sauce
+producer, _ := sarama.NewAsyncProducer(b, c)
+msg := &sarama.ProducerMessage{Topic: "orders"}`,
+    },
+  ],
+  commits: [],
+  knownRepos: ["khipufy-demo/payment"],
+});
+
+const repoAnswer = {
+  summary: { en: "Places orders.", es: "Crea las órdenes." },
+  features: [
+    { name: "Place Order", domain: "Orders", summary: { en: "Buy the cart.", es: "Comprar el carrito." }, confidence: 0.95 },
+    { name: "place order", domain: "Orders", summary: { en: "dup", es: "dup" }, confidence: 0.5 },
+    { name: "Pago con tarjeta", domain: "Pagos", summary: { en: "Pay.", es: "Pagar." }, confidence: 0.1 },
+  ],
+};
+
+test("facts: names and paths, never the source code", () => {
+  const facts = repoFacts({ fullName: "khipufy-demo/checkout", graph: checkout, paths: ["main.go"], readme: "# Checkout\nTakes the cart." });
+  assert.deepEqual(facts.node, { kind: "service", key: "service:checkout" });
+  assert.match(facts.prompt, /calls_services: payment/);
+  assert.match(facts.prompt, /publishes_to: orders/);
+  assert.match(facts.prompt, /Takes the cart/);
+  assert.doesNotMatch(facts.prompt, /secret-sauce|NewAsyncProducer/);
+});
+
+test("summaries of the repo and its features, with keys, capped confidence and cost", async () => {
+  const { model, prompts } = mockModel(repoAnswer, { features: [{ key: "feature:place-order", summary: { en: "From checkout.", es: "Desde checkout." } }, { key: "feature:unknown", summary: { en: "x", es: "x" } }] });
+  const store = memoryStore({ known: [{ key: "feature:pago-con-tarjeta", name: "Pago con tarjeta" }] });
+  const result = await summarizeScan({
+    store,
+    ai: { model, modelId: "us.amazon.nova-lite-v1:0" },
+    scanId: 7,
+    fullName: "khipufy-demo/checkout",
+    graph: checkout,
+    paths: ["main.go"],
+    log: { log() {} },
+  });
+  assert.deepEqual(result, { features: 2 });
+  const { repo, features } = store.saved;
+  assert.equal(repo.summary.es, "Crea las órdenes.");
+  assert.deepEqual(
+    repo.features.map((f) => [f.key, f.domain_key, f.confidence]),
+    [
+      ["feature:place-order", "domain:orders", 0.75],
+      ["feature:pago-con-tarjeta", "domain:pagos", 0.3],
+    ],
+  );
+  // 1000 input and 200 output tokens on Nova Lite.
+  assert.deepEqual(repo.usage, { model_id: "us.amazon.nova-lite-v1:0", input_tokens: 1000, output_tokens: 200, cost_usd: 0.00011 });
+  assert.deepEqual(features.features.map((f) => f.key), ["feature:place-order"]);
+  assert.match(prompts[0], /Features already known in this company: Pago con tarjeta/);
+});
+
+test("nothing is spent when summaries are off or the budget is used up", async () => {
+  const { model, prompts } = mockModel(repoAnswer);
+  assert.deepEqual(await summarizeScan({ store: memoryStore(), ai: null, graph: checkout }), { skipped: "off" });
+  const broke = memoryStore({ budget: 0 });
+  assert.deepEqual(await summarizeScan({ store: broke, ai: { model, modelId: "m" }, graph: checkout }), { skipped: "budget" });
+  assert.equal(prompts.length, 0);
+});
+
+test("the model is a setting: Claude or Nova, off without BEDROCK_MODEL_ID", () => {
+  assert.equal(bedrockModel({}), null);
+  const nova = bedrockModel({ BEDROCK_MODEL_ID: "us.amazon.nova-lite-v1:0", BEDROCK_REGION: "us-east-2" });
+  assert.equal(nova.modelId, "us.amazon.nova-lite-v1:0");
+  assert.equal(nova.model.modelId, "us.amazon.nova-lite-v1:0");
+  const claude = bedrockModel({ BEDROCK_MODEL_ID: "us.anthropic.claude-haiku-4-5-20251001-v1:0", AWS_REGION: "us-east-2" });
+  assert.equal(claude.model.provider, "amazon-bedrock");
+});
+
+test("prices: Nova known, others from the environment or counted high", () => {
+  assert.deepEqual(priceOf("us.amazon.nova-micro-v1:0", {}), [0.035, 0.14]);
+  assert.deepEqual(priceOf("us.anthropic.claude-x", { BEDROCK_PRICE_INPUT: "1", BEDROCK_PRICE_OUTPUT: "5" }), [1, 5]);
+  assert.ok(costOf("us.anthropic.claude-x", { inputTokens: 1e6, outputTokens: 0 }, {}) >= 15);
+});
+
+test("slugs are stable across languages and accents", () => {
+  assert.equal(slug("Facturación  Electrónica!"), "facturacion-electronica");
+});
