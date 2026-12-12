@@ -51,6 +51,8 @@
 
   /* Tamaños */
   --control-xs: 28px; --control-sm: 32px; --control-md: 40px; --control-lg: 48px;
+  --control-nav: 36px; /* Barra superior y chips */
+  --hit: 44px;         /* Zona táctil mínima, invisible: no cambia el tamaño del control */
   --icon: 16px; --logo-min: 16px; --content-max: 1200px;
 }
 

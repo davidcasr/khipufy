@@ -6,7 +6,7 @@ export async function SignOut() {
   const { app } = await getText();
   return (
     <form action={signOut}>
-      <button className="btn small">{app.signOut}</button>
+      <button className="btn">{app.signOut}</button>
     </form>
   );
 }

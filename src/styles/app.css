@@ -102,7 +102,7 @@ input {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding: var(--space-4) clamp(var(--space-4), 4vw, var(--space-12)) var(--space-12);
+  padding: 0 clamp(var(--space-4), 4vw, var(--space-12)) var(--space-12);
   gap: var(--space-8);
 }
 
@@ -120,11 +120,23 @@ input {
   justify-content: space-between;
 }
 
+/* Same height as the landing bar, and the same edges as the content below. */
+.bar {
+  min-height: 64px;
+}
+
+.bar,
+.progress {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 44px;
+  min-height: var(--hit);
   font-weight: 600;
   font-size: var(--text-xl);
   letter-spacing: var(--tracking-brand);
@@ -133,13 +145,15 @@ input {
 
 .lang {
   display: flex;
+  height: var(--control-nav);
+  padding: 2px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
 }
 
 .lang button {
-  min-width: 44px;
-  min-height: 44px;
+  position: relative;
+  padding: 0 10px;
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -217,10 +231,11 @@ input {
 
 /* ---------- controls ---------- */
 .btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  height: var(--control-md);
   padding: 0 var(--space-4);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
@@ -242,9 +257,25 @@ input {
   color: var(--on-inverse);
 }
 
+/* Inside tables. */
 .btn.small {
-  font-size: var(--text-sm);
+  height: var(--control-sm);
   padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.bar .btn {
+  height: var(--control-nav);
+  padding: 0 14px;
+}
+
+/* Touch targets of at least 44px that leave the visible size alone. */
+.btn::before,
+.lang button::before,
+.option::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - var(--hit)) / 2)) 0;
 }
 
 .btn:disabled {
@@ -259,7 +290,7 @@ input {
 
 .input {
   width: 100%;
-  min-height: 44px;
+  height: var(--control-md);
   padding: 0 var(--space-3);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
@@ -288,10 +319,11 @@ input {
 }
 
 .option {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 44px;
+  height: var(--control-md);
   padding: 0 var(--space-4);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
@@ -463,6 +495,8 @@ input[type="radio"] {
 }
 
 .table {
+  /* Keeps its hidden labels from widening the page on phones. */
+  position: relative;
   overflow-x: auto;
 }
 
@@ -506,4 +540,17 @@ td label {
 .empty {
   padding: var(--space-6);
   color: var(--text-muted);
+}
+
+/* Keeps the top bar on one line. */
+@media (max-width: 600px) {
+  .bar,
+  .bar-end {
+    gap: var(--space-2);
+  }
+
+  .bar .btn {
+    padding: 0 var(--space-3);
+    font-size: var(--text-sm);
+  }
 }
