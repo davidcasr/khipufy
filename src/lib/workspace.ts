@@ -89,7 +89,7 @@ export async function getGraph(client: Client, workspaceId: string): Promise<Gra
       .from("nodes")
       .select("id, kind, name, repo_id")
       .eq("workspace_id", workspaceId)
-      .in("kind", ["service", "table"])
+      .in("kind", ["repo", "service", "table"])
       .order("name"),
     client
       .from("table_access")
@@ -103,8 +103,11 @@ export async function getGraph(client: Client, workspaceId: string): Promise<Gra
   ]);
   const all = check(nodes);
   const names = new Map<string, string>(all.map((node) => [node.id, node.name]));
+  // The service speaks for its repo. A repo without one, such as infrastructure, speaks for itself.
   const owners = new Map<string, string>(
-    all.filter((node) => node.kind === "service").map((node) => [node.repo_id, node.name]),
+    ["repo", "service"].flatMap((kind) =>
+      all.filter((node) => node.kind === kind).map((node) => [node.repo_id, node.name] as const),
+    ),
   );
   const rows = new Map<string, TableRow>();
   for (const edge of check(access)) {
