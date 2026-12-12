@@ -37,7 +37,7 @@ The visible height and the touch target are separate things:
 | --- | --- |
 | App buttons, inputs and options | `--control-md` (40px) |
 | Buttons inside tables | `--control-sm` (32px) |
-| Top bar buttons, language switch, question chips | `--control-nav` (36px) |
+| Top bar buttons, language switch, theme button, question chips | `--control-nav` (36px) |
 | Landing hero buttons | 44px |
 | Landing form | `--control-lg` (48px) |
 
@@ -56,6 +56,9 @@ The visible height and the touch target are separate things:
 - In the graph, a state is an 8px dot or a border, plus text that a screen
   reader can read.
 - Dark by default. Never use `prefers-color-scheme`.
+- The light theme exists only in the app pages, chosen with the button in the top
+  bar. The landing is always dark: no theme button there. Check every app screen
+  in both themes.
 
 ## Type, shape and motif
 
@@ -73,7 +76,7 @@ They don't extend to the app.
 
 ## Before opening a PR that changes UI
 
-1. Measure the changed controls in a browser at 1440 and 375px and compare
+1. Measure the changed controls in a browser at 1440 and 375px, in both themes for the app, and compare
    them with the "Controles" table. Reading the CSS is not enough: a later
    rule can override the one you edited.
 2. Check that the page doesn't scroll sideways at 375px.

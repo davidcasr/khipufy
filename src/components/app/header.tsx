@@ -2,6 +2,7 @@ import { setLocale } from "@/app/actions/locale";
 import { Logo } from "@/components/logo";
 import type { Locale } from "@/i18n";
 import { getLocale, getText } from "@/i18n/request";
+import { ThemeButton } from "./theme-button";
 
 const LOCALES: Locale[] = ["en", "es"];
 
@@ -13,7 +14,7 @@ export async function Header({ children }: { children?: React.ReactNode }) {
       {/* The landing is a separate document, so this is a full page load. */}
       <a className="brand" href={locale === "es" ? "/es" : "/"}>
         <Logo size={28} />
-        {common.brand}
+        <span>{common.brand}</span>
       </a>
       <div className="bar-end">
         {children}
@@ -24,6 +25,7 @@ export async function Header({ children }: { children?: React.ReactNode }) {
             </button>
           ))}
         </form>
+        <ThemeButton />
       </div>
     </header>
   );

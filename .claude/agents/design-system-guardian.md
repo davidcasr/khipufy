@@ -29,7 +29,9 @@ Check, in this order:
    `docs/system-design.html`.
 6. **Color meaning.** State colors only for a graph state or a system message,
    with text beside them. One primary button per screen. No
-   `prefers-color-scheme`.
+   `prefers-color-scheme`. The light theme is only for the app: flag a theme
+   switch or `data-theme` in the landing, and any app style that only works in
+   the dark theme.
 7. **Typography.** Geist and Geist Mono only, no weight above 600.
 8. **Shape and motif.** 1px borders instead of shadows, straight khipu cords,
    line icons, no emoji as icons. The logo only from `src/components/logo.tsx`.

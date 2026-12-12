@@ -241,7 +241,7 @@ export const es: Dictionary = {
       },
       {
         title: "Tu cuenta",
-        text: "Guardamos tu nombre, tu correo y un hash de tu contraseña, nunca la contraseña. Una cookie mantiene tu sesión y otra recuerda tu idioma. No hay cookies de analítica ni de publicidad.",
+        text: "Guardamos tu nombre, tu correo y un hash de tu contraseña, nunca la contraseña. Una cookie mantiene tu sesión y otras dos recuerdan tu idioma y tu tema. No hay cookies de analítica ni de publicidad.",
       },
       {
         title: "Tus repos",
@@ -324,6 +324,7 @@ export const es: Dictionary = {
   },
   app: {
     signOut: "Cerrar sesión",
+    theme: { light: "Cambiar a tema claro", dark: "Cambiar a tema oscuro" },
     steps: ["Espacio", "Conecta GitHub", "Elige repos", "Escaneo"],
     stepsLabel: "Avance de la configuración",
     workspace: {
