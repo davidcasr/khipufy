@@ -802,7 +802,7 @@ pre {
   white-space: pre;
 }
 pre .c {
-  opacity: .6;
+  opacity: .8;
 }
 pre mark {
   background: color-mix(in srgb,var(--text) 12%,transparent);
