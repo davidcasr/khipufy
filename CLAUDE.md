@@ -22,7 +22,7 @@ Khipufy lee los repos de una empresa y arma un grafo de tres capas (sistema, pro
 
 1. **Usa el skill `aws-amplify` del AWS Agent Toolkit** para todo lo de Amplify (lo exige el hackatón). No escribas de memoria la sintaxis de `amplify.jsonc`, las migraciones ni los comandos `amplifygen3`: consúltala en el skill.
 2. **i18n EN/ES**: ningún texto visible escrito directo en el código. Todo va en `src/i18n/en.ts` y `src/i18n/es.ts`. Inglés por defecto.
-3. **Tokens del sistema de diseño**, nunca colores ni tamaños sueltos. App oscura por defecto (sin `prefers-color-scheme`) y monocroma. Rojo, ámbar, verde y azul solo para estados del grafo. Geist y Geist Mono, espaciado de 4px.
+3. **Tokens del sistema de diseño**, nunca colores ni tamaños sueltos. App oscura por defecto (sin `prefers-color-scheme`) y monocroma. Rojo, ámbar, verde y azul solo para estados del grafo. Geist y Geist Mono, espaciado de 4px. Las definiciones están en `docs/system-design.html`: léelas antes de tocar la interfaz y corre el agente `design-system-guardian` antes de abrir un PR que la cambie.
 4. **GitHub solo con token de solo lectura** (Contents, Metadata, Pull requests). El token nunca llega al cliente ni a los logs.
 5. **Nada de secretos en git**: ni `.env*`, ni `amplify_outputs.json`, ni credenciales de AWS. Si ves uno en un diff, detente y avisa.
 6. **Capa gratuita**: el plan Basic pausa la app al agotar el cómputo. Despliega poco, deja el trabajo pesado en Lambda y mide el gasto de Bedrock.
