@@ -3,6 +3,7 @@ import { InvokeCommand, LambdaClient } from "@aws-sdk/client-lambda";
 import { createApi } from "./api.mjs";
 import { adminClient } from "./backend.mjs";
 import { createScanner } from "./scan-repo.mjs";
+import { bedrockModel } from "./summaries/model.mjs";
 import { tokens } from "./tokens.mjs";
 
 const lambda = new LambdaClient({});
@@ -20,4 +21,4 @@ export const api = createApi({
     ),
 });
 
-export const scanRepo = createScanner({ tokens, admin: () => adminClient() });
+export const scanRepo = createScanner({ tokens, admin: () => adminClient(), ai: bedrockModel() });

@@ -15,6 +15,14 @@ Parameters:
   BranchArn:
     Type: String
     Description: Backend branch the functions may connect to as service_role
+  BedrockModelId:
+    Type: String
+    Default: ""
+    Description: Inference profile for summaries, such as us.amazon.nova-lite-v1:0 or a us.anthropic one. Empty turns them off
+  BedrockGlobalBudgetUsd:
+    Type: Number
+    Default: 30
+    Description: Bedrock spend per month for the whole app, on top of each workspace's cap
 
 Globals:
   Function:
@@ -65,6 +73,10 @@ Resources:
       # A failed scan is recorded and the user decides when to repeat it.
       EventInvokeConfig:
         MaximumRetryAttempts: 0
+      Environment:
+        Variables:
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          BEDROCK_GLOBAL_BUDGET_USD: !Ref BedrockGlobalBudgetUsd
       Policies:
         - Statement:
             - Effect: Allow
@@ -73,6 +85,12 @@ Resources:
             - Effect: Allow
               Action: ssm:GetParameter
               Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/khipufy/${EnvironmentName}/github/*
+            # Summaries: a cross-region inference profile in this account and the models it routes to.
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource:
+                - !Sub arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/*
+                - !Sub arn:${AWS::Partition}:bedrock:*::foundation-model/*
 
   ApiLogs:
     Type: AWS::Logs::LogGroup

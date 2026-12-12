@@ -71,6 +71,9 @@ export async function listRepos(token, pages = MAX_REPO_PAGES) {
   return repos;
 }
 
+const README = /^readme(\.(md|markdown|rst|txt))?$/i;
+const MAX_README_BYTES = 64 * 1024;
+
 const repoPath = (fullName) => `/repos/${fullName.split("/").map(encodeURIComponent).join("/")}`;
 
 /** Text files of the default branch at one commit, without writing anything to disk. */
@@ -78,6 +81,7 @@ export async function readFiles(token, fullName) {
   const { sha } = await (await request(token, `${repoPath(fullName)}/commits/HEAD`)).json();
   const response = await request(token, `${repoPath(fullName)}/tarball/${sha}`, { signal: AbortSignal.timeout(300_000) });
   const files = [];
+  let readme = "";
   let kept = 0;
   let unpacked = 0;
   const archive = extract();
@@ -90,6 +94,13 @@ export async function readFiles(token, fullName) {
     // The archive has everything inside one folder named after the commit.
     const path = header.name.slice(header.name.indexOf("/") + 1);
     stream.on("end", next);
+    // The root README helps the model summarize the repo. It is never stored.
+    if (header.type === "file" && README.test(path) && header.size <= MAX_README_BYTES) {
+      const chunks = [];
+      stream.on("data", (chunk) => chunks.push(chunk));
+      stream.on("end", () => (readme = Buffer.concat(chunks).toString("utf8")));
+      return;
+    }
     if (header.type !== "file" || header.size > MAX_FILE_BYTES || !classify(path)) {
       stream.resume();
       return;
@@ -108,7 +119,7 @@ export async function readFiles(token, fullName) {
   } catch (error) {
     throw error instanceof KnownError ? error : new KnownError("github_unavailable", 502);
   }
-  return { commitSha: sha, files };
+  return { commitSha: sha, files, readme };
 }
 
 async function graphql(token, query, variables) {
