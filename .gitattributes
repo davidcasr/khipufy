@@ -1,0 +1,2 @@
+# Amplify compares the checksum of applied migrations: line endings must not change between systems.
+* text=auto eol=lf
