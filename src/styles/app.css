@@ -38,7 +38,8 @@ h1 {
 }
 
 h2 {
-  font: var(--type-h3);
+  font: var(--type-h2);
+  letter-spacing: var(--tracking-h2);
 }
 
 a {
@@ -213,7 +214,7 @@ input {
 .card.auth {
   width: 100%;
   max-width: 440px;
-  padding: var(--space-8);
+  padding: var(--space-6);
   display: grid;
   gap: var(--space-4);
 }
@@ -486,7 +487,7 @@ input[type="radio"] {
 }
 
 .stats .card {
-  padding: var(--space-4);
+  padding: var(--space-6);
 }
 
 .stats dd {

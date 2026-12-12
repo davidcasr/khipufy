@@ -234,7 +234,7 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <tbody>
 <tr><td><code>display</code></td><td><span class="sample" style="font:600 56px/60px var(--font-sans);letter-spacing:-0.035em">Khipufy</span></td><td>56px / 60px</td><td>600</td><td>-0.035em</td><td>sans</td><td>Titular de la landing y portada del video</td><td><code>--type-display</code></td></tr>
 <tr><td><code>h1</code></td><td><span class="sample" style="font:600 40px/44px var(--font-sans);letter-spacing:-0.03em">Khipufy</span></td><td>40px / 44px</td><td>600</td><td>-0.03em</td><td>sans</td><td>Título de página</td><td><code>--type-h1</code></td></tr>
-<tr><td><code>h2</code></td><td><span class="sample" style="font:600 28px/34px var(--font-sans);letter-spacing:-0.02em">Khipufy</span></td><td>28px / 34px</td><td>600</td><td>-0.02em</td><td>sans</td><td>Secciones</td><td>Falta</td></tr>
+<tr><td><code>h2</code></td><td><span class="sample" style="font:600 28px/34px var(--font-sans);letter-spacing:-0.02em">Khipufy</span></td><td>28px / 34px</td><td>600</td><td>-0.02em</td><td>sans</td><td>Secciones</td><td><code>--type-h2</code></td></tr>
 <tr><td><code>h3</code></td><td><span class="sample" style="font:600 20px/28px var(--font-sans);letter-spacing:-0.01em">Khipufy</span></td><td>20px / 28px</td><td>600</td><td>-0.01em</td><td>sans</td><td>Tarjetas y paneles</td><td><code>--type-h3</code></td></tr>
 <tr><td><code>body-lg</code></td><td><span class="sample" style="font:400 17px/26px var(--font-sans);letter-spacing:0">Khipufy</span></td><td>17px / 26px</td><td>400</td><td>0</td><td>sans</td><td>Párrafos de la landing</td><td><code>--type-body-lg</code></td></tr>
 <tr><td><code>body</code></td><td><span class="sample" style="font:400 15px/24px var(--font-sans);letter-spacing:0">Khipufy</span></td><td>15px / 24px</td><td>400</td><td>0</td><td>sans</td><td>Texto de la app y respuestas del chat</td><td><code>--type-body</code></td></tr>
@@ -366,7 +366,7 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <tr><td><code>glow</code></td><td><code>rgba(255, 255, 255, 0.1)</code></td><td>Luz del hero.</td></tr>
 <tr><td><code>shadow</code></td><td><code>rgba(0, 0, 0, 0.7)</code></td><td>Sombra del hero, popovers y toasts.</td></tr>
 </tbody></table></div>
-<p>Al revés, los estilos <code>h2</code>, <code>small</code>, <code>button</code> y <code>code</code> del artefacto todavía no tienen token <code>--type-*</code> en el repo.</p>
+<p>Al revés, los estilos <code>small</code>, <code>button</code> y <code>code</code> del artefacto todavía no tienen token <code>--type-*</code> en el repo.</p>
 </section>
 
 <section id="excepciones"><h2>Excepciones</h2>
@@ -382,6 +382,15 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <tr><td>Botones del hero</td><td>44px de alto visible</td><td>48px, <code>control-lg</code></td></tr>
 <tr><td>Paneles grandes</td><td>Radio de 16px</td><td><code>radius-lg</code>, 12px</td></tr>
 <tr><td>Dibujo del hero</td><td>Tabla afectada con relleno de estado</td><td>Punto de 8px o borde</td></tr>
+<tr><td>Hilo de chat del problema</td><td>Sombra con <code>shadow</code></td><td>Bordes, no sombras</td></tr>
+<tr><td>Tarjetas de casos de uso</td><td>Luz con <code>glow</code> al pasar el cursor</td><td>Sin degradados</td></tr>
+<tr><td>Íconos de la búsqueda y de los problemas</td><td>18 y 20px, con trazo de 1.8px</td><td>16px, con trazo de 1.5px</td></tr>
+<tr><td>Punto de la respuesta del hero</td><td>6px con brillo de <code>success</code></td><td>Punto de 8px sin brillo</td></tr>
+<tr><td>Dibujos de los pasos</td><td><code>success</code> y <code>danger</code> en insignias y en los cambios del grafo</td><td>Solo estados del grafo y mensajes de sistema</td></tr>
+<tr><td>Barra, hero y formulario</td><td>Un botón primario en cada uno</td><td>Uno por pantalla</td></tr>
+<tr><td>Ícono de GitHub en los pasos</td><td>Marca ajena, rellena y de 28px</td><td>Íconos de línea, nunca rellenos</td></tr>
+<tr><td>Chat de ejemplo</td><td>Emoji dentro de los mensajes</td><td>Sin emoji</td></tr>
+<tr><td>Marca del pie</td><td>Nombre de 16px y logo de 22px</td><td>Nombre de 20px y logo de 28px</td></tr>
 </tbody></table></div>
 <p>Colores literales permitidos fuera de <code>tokens.css</code>: la imagen para redes (<code>src/app/og</code>), que no puede leer variables CSS, el favicon <code>src/app/icon.svg</code> y las máscaras CSS, donde el color solo indica opacidad.</p>
 </section>

@@ -30,6 +30,7 @@
   /* Estilos de texto: peso tamaño/interlínea familia */
   --type-display: 600 56px/60px var(--font-sans); --tracking-display: -0.035em;
   --type-h1: 600 40px/44px var(--font-sans);      --tracking-h1: -0.03em;
+  --type-h2: 600 28px/34px var(--font-sans);      --tracking-h2: -0.02em;
   --type-h3: 600 20px/28px var(--font-sans);      --tracking-brand: -0.04em;
   --type-body-lg: 400 17px/26px var(--font-sans);
   --type-body: 400 15px/24px var(--font-sans);
