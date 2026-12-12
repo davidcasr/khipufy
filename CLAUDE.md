@@ -44,3 +44,7 @@ aws amplifygen3 app get                # estado y consumo del plan
 sam build -t functions/template.yaml && sam deploy
 npm run dev | npm run lint | npm run build
 ```
+
+## Reglas de AWS
+
+@.cursor/rules/aws-starter-rules.mdc
