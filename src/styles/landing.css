@@ -143,11 +143,11 @@ nav .wrap {
   text-align: center;
 }
 .lang a[aria-current] {
-  background: var(--text);
+  background: var(--inverse);
   color: var(--on-inverse);
 }
 :focus-visible {
-  outline: 2px solid var(--text);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 .btn {
@@ -188,6 +188,8 @@ nav .btn {
 
 /* hero */
 .hero {
+  /* Clips its light, which is wider than a phone. */
+  position: relative;
   padding: 128px 0 0;
   overflow: hidden;
 }
@@ -697,11 +699,6 @@ svg .stp {
   padding: 28px 0 28px 28px;
   border-left: 1px solid var(--border-strong);
   position: relative;
-  opacity: .4;
-  transition: opacity .4s;
-}
-.st.act {
-  opacity: 1;
 }
 .st::before {
   content: "";
@@ -723,8 +720,13 @@ svg .stp {
   color: var(--text-muted);
 }
 .st h3 {
+  color: var(--text-muted);
   font-size: var(--text-2xl);
   margin-top: 6px;
+  transition: color .4s;
+}
+.st.act h3 {
+  color: var(--text);
 }
 .st p {
   color: var(--text-muted);
@@ -1320,8 +1322,8 @@ footer .r {
   .sticky {
     display: none;
   }
-  .st {
-    opacity: 1;
+  .st h3 {
+    color: var(--text);
   }
   .st::before {
     transform: scaleY(1);
