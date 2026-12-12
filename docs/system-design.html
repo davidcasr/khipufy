@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khipufy · Sistema de diseño</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0A0A0A;
+  --surface: #111111;
+  --surface-raised: #171717;
+  --border: #1F1F1F;
+  --border-strong: #2E2E2E;
+  --text-muted: #A1A1A1;
+  --text: #EDEDED;
+  --inverse: #EDEDED;
+  --on-inverse: #0A0A0A;
+  --focus: #EDEDED;
+  --danger: #F2555A;
+  --warning: #F5A524;
+  --success: #3FCF8E;
+  --info: #52A8FF;
+  --edge: #4A4A4A;
+  --font-sans: "Geist", Inter, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-18: 72px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+  --control-sm: 32px;
+  --control-md: 40px;
+  --control-lg: 48px;
+  --icon: 16px;
+  --logo-min: 16px;
+  --content-max: 1200px;
+  --control-nav: 36px;
+  --hit: 44px;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #FFFFFF;
+  --surface: #FAFAFA;
+  --surface-raised: #F4F4F4;
+  --border: #E5E5E5;
+  --border-strong: #D4D4D4;
+  --text-muted: #525252;
+  --text: #0A0A0A;
+  --inverse: #0A0A0A;
+  --on-inverse: #FFFFFF;
+  --focus: #0A0A0A;
+  --danger: #D92D20;
+  --warning: #B45309;
+  --success: #15803D;
+  --info: #0068D6;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 88px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 15px/24px var(--font-sans); -webkit-font-smoothing: antialiased; }
+main, .bar > div { max-width: var(--content-max); margin: 0 auto; padding: 0 var(--space-4); }
+main { display: grid; gap: var(--space-18); padding-top: var(--space-12); padding-bottom: var(--space-18); grid-template-columns: minmax(0, 1fr); }
+section, header { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+h1 { font: 600 40px/44px var(--font-sans); letter-spacing: -0.03em; }
+h2 { font: 600 28px/34px var(--font-sans); letter-spacing: -0.02em; }
+h3 { font: 600 20px/28px var(--font-sans); letter-spacing: -0.01em; margin-top: var(--space-4); }
+b { font-weight: 600; }
+p, li { max-width: 76ch; }
+ul, ol { padding-left: var(--space-6); display: grid; gap: var(--space-2); }
+a { color: var(--text); text-underline-offset: 4px; }
+code { font: 400 13px/20px var(--font-mono); overflow-wrap: anywhere; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.muted { color: var(--text-muted); }
+.label, th { font: 500 12px/16px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+.bar { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--border); }
+.bar > div { display: flex; align-items: center; gap: var(--space-6); min-height: 64px; }
+.bar nav { display: flex; gap: var(--space-4); overflow-x: auto; scrollbar-width: none; flex: 1; font-size: 13px; }
+.bar nav a { color: var(--text-muted); text-decoration: none; white-space: nowrap; padding: 10px 0; }
+.bar nav a:hover { color: var(--text); }
+.table { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; white-space: nowrap; }
+th, td { min-width: 96px; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: 0; }
+td code, .pair { white-space: nowrap; }
+.swatch { display: inline-block; width: 24px; height: 24px; margin-right: var(--space-2); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); vertical-align: middle; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--space-6); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.logos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); }
+.logo { display: grid; gap: var(--space-3); }
+.logo div { display: flex; align-items: center; justify-content: center; gap: 12px; height: 128px; border-radius: var(--radius-md); }
+.word { font-weight: 600; font-size: 40px; letter-spacing: -0.04em; }
+.sample { white-space: nowrap; }
+.box { display: block; background: var(--text-muted); }
+.btn { position: relative; display: inline-flex; align-items: center; height: var(--control-md); padding: 0 var(--space-4); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: transparent; color: var(--text); font: 500 14px/20px var(--font-sans); white-space: nowrap; cursor: pointer; }
+.btn:hover { background: var(--surface-raised); }
+.btn.primary { background: var(--inverse); border-color: var(--inverse); color: var(--on-inverse); }
+.btn.small { height: var(--control-sm); padding: 0 var(--space-3); font-size: 13px; }
+.btn.bar-size { height: var(--control-nav); padding: 0 14px; }
+.btn::before { content: ""; position: absolute; inset: min(0px, calc((100% - var(--hit)) / 2)) 0; }
+.btn.show::before { outline: 1px dashed var(--text-muted); }
+.input { height: var(--control-md); padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg); color: var(--text); font: 400 16px var(--font-sans); }
+.input::placeholder { color: var(--text-muted); }
+.chip { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); border: 1px solid var(--border-strong); border-radius: var(--radius-full); font: 400 12px/16px var(--font-mono); }
+.dot { width: 8px; height: 8px; border-radius: var(--radius-full); }
+pre { margin: 0; overflow-x: auto; }
+pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
+.cover { width: 100%; height: auto; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+</style>
+</head>
+<body>
+<div class="bar"><div>
+<nav aria-label="Secciones"><a href="#principios">Principios</a><a href="#logo">Logo</a><a href="#color">Color</a><a href="#tipografia">Tipografía</a><a href="#espaciado">Espaciado</a><a href="#radios">Radios</a><a href="#tamanos">Tamaños</a><a href="#controles">Controles</a><a href="#grafo">Grafo</a><a href="#iconos">Íconos</a><a href="#voz">Voz</a><a href="#repo">Tokens del repo</a><a href="#excepciones">Excepciones</a></nav>
+<button class="btn bar-size" id="theme" type="button">Ver tema claro</button>
+</div></div>
+<main>
+<header>
+<p class="label">Sistema de diseño</p>
+<h1>Khipufy</h1>
+<p>Entiende tu empresa de software sin tener que buscar a quien la conoce.</p>
+<p class="muted">Khipufy lee los repos de una empresa y arma un grafo con tres capas: sistemas, producto y personas. La marca toma su nombre del khipu inca, un registro hecho de cuerdas y nudos, y se ve como una herramienta para desarrolladores: oscura, precisa y sobria, en la línea de Resend, Linear y Vercel.</p>
+<svg class="cover" viewBox="0 0 960 160" role="img" aria-label="Un khipu: una cuerda principal con cuerdas rectas y nudos"><g fill="none" stroke="var(--text)" stroke-width="3" stroke-linecap="round"><path stroke="var(--text-muted)" d="M0 24H960"/><path d="M120 24V136M216 24V96M312 24V144M408 24V112M504 24V136M600 24V88M696 24V144M792 24V120"/></g><g fill="var(--text)"><circle cx="120" cy="88" r="6"/><circle cx="216" cy="64" r="6"/><circle cx="312" cy="112" r="6"/><circle cx="408" cy="72" r="6"/><circle cx="504" cy="104" r="6"/><circle cx="600" cy="56" r="6"/><circle cx="696" cy="112" r="6"/><circle cx="792" cy="80" r="6"/></g></svg>
+<h3>Cómo usar este documento</h3>
+<ul>
+<li>Es la copia en el repo del <a href="https://claude.ai/artifact/G6K4khTrT5SJJJbgmsnGru">artefacto del sistema de diseño</a>, con sus definiciones al 12 dic 2026. Un cambio de diseño se hace primero allá y después aquí y en <code>src/styles/tokens.css</code>, en el mismo PR.</li>
+<li>Lo que agregó el proyecto lleva la marca "Definido en el proyecto". El resto viene del artefacto.</li>
+<li>Las medidas de la landing salen de su <a href="https://claude.ai/artifact/DkNpdtotzSmfJcGL1FEnz6">diseño aprobado</a>.</li>
+</ul>
+</header>
+
+<section id="principios"><h2>Principios</h2>
+<ol>
+<li><b>Monocromo primero.</b> La marca no tiene color de acento. El énfasis sale del contraste entre <code>inverse</code> y <code>bg</code>, del peso de la letra y del espacio.</li>
+<li><b>El color significa estado.</b> <code>danger</code>, <code>warning</code>, <code>success</code> e <code>info</code> existen solo para el grafo y para los mensajes de sistema. Si algo es rojo, es porque se rompe.</li>
+<li><b>Líneas finas y mucho aire.</b> Bordes de 1px (<code>border</code>) en lugar de sombras, y separaciones generosas (<code>space-8</code> o más entre bloques).</li>
+<li><b>Nodos y conexiones como motivo.</b> Cuerdas, nudos y líneas que unen cosas. Nada de ilustraciones ni degradados.</li>
+</ol></section>
+
+<section id="logo"><h2>Logo</h2>
+<p>El ícono es una <b>K de nudos</b> calada en un cuadro redondeado: una cuerda vertical, dos cuerdas que salen de ella y un nudo en cada extremo. Se lee a la vez como khipu y como grafo.</p>
+<div class="logos">
+<figure class="card logo"><div style="background:#FFFFFF;color:#0A0A0A"><svg width="40" height="40" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="#0A0A0A"/><path d="M10 8.5V23.5M10 17.5L20 9M14 14.1L20 23" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="9" r="3" fill="#FFFFFF"/><circle cx="20" cy="23" r="3" fill="#FFFFFF"/><circle cx="10" cy="17.5" r="3" fill="#FFFFFF"/></svg></div><figcaption><code>khipufy-icon-negro.svg</code></figcaption></figure>
+<figure class="card logo"><div style="background:#0A0A0A;color:#EDEDED"><svg width="40" height="40" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="#EDEDED"/><path d="M10 8.5V23.5M10 17.5L20 9M14 14.1L20 23" fill="none" stroke="#0A0A0A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="9" r="3" fill="#0A0A0A"/><circle cx="20" cy="23" r="3" fill="#0A0A0A"/><circle cx="10" cy="17.5" r="3" fill="#0A0A0A"/></svg></div><figcaption><code>khipufy-icon-blanco.svg</code></figcaption></figure>
+<figure class="card logo"><div style="background:#0A0A0A;color:#EDEDED"><svg width="40" height="40" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="#EDEDED"/><path d="M10 8.5V23.5M10 17.5L20 9M14 14.1L20 23" fill="none" stroke="#0A0A0A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="9" r="3" fill="#0A0A0A"/><circle cx="20" cy="23" r="3" fill="#0A0A0A"/><circle cx="10" cy="17.5" r="3" fill="#0A0A0A"/></svg><span class="word">khipufy</span></div><figcaption><code>khipufy-logo-fondo-oscuro.svg</code></figcaption></figure>
+<figure class="card logo"><div style="background:#FFFFFF;color:#0A0A0A"><svg width="40" height="40" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="#0A0A0A"/><path d="M10 8.5V23.5M10 17.5L20 9M14 14.1L20 23" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="9" r="3" fill="#FFFFFF"/><circle cx="20" cy="23" r="3" fill="#FFFFFF"/><circle cx="10" cy="17.5" r="3" fill="#FFFFFF"/></svg><span class="word">khipufy</span></div><figcaption><code>khipufy-logo-fondo-claro.svg</code></figcaption></figure>
+</div>
+<p class="muted">Dibujados aquí con la geometría de abajo. Los archivos SVG originales están en el artefacto.</p>
+<div class="table" tabindex="0"><table>
+<thead><tr><th>Versión</th><th>Uso</th></tr></thead>
+<tbody>
+<tr><td><code>khipufy-icon-negro.svg</code></td><td>Ícono principal. Cuadro negro con la K de nudos en blanco. Favicon, ícono de la app y avatar en GitHub.</td></tr>
+<tr><td><code>khipufy-icon-blanco.svg</code></td><td>Ícono invertido para fondos oscuros donde el negro se pierda.</td></tr>
+<tr><td><code>khipufy-logo-fondo-oscuro.svg</code></td><td>Ícono más nombre, para fondos oscuros (<code>bg</code> del tema Oscuro).</td></tr>
+<tr><td><code>khipufy-logo-fondo-claro.svg</code></td><td>Ícono más nombre, para fondos claros.</td></tr>
+</tbody></table></div>
+<ul>
+<li><b>Geometría:</b> viewBox de 32, cuadro de 28 × 28 con radio 7, trazo de 3 con puntas redondas y nudos de radio 3.</li>
+<li><b>Nombre:</b> "khipufy" siempre en minúsculas, en Geist 600 con tracking de −4%. La altura del ícono es 1.15 veces la altura de la x del nombre, y la separación es de 0.3 del ícono. La página que muestre el logo tiene que cargar Geist.</li>
+<li><b>Espacio libre:</b> alrededor del logo, al menos la mitad del ancho del ícono.</li>
+<li><b>Tamaño mínimo:</b> 16 px para el ícono (<code>logo-min</code>) y 96 px de ancho para el logo con nombre.</li>
+<li><b>No:</b> no le pongas color al logo, no lo rotes, no le agregues sombras ni contornos y no cambies el grosor del trazo.</li>
+</ul>
+<p class="label">Definido en el proyecto</p>
+<ul>
+<li><b>Trazos de la K:</b> <code>M10 8.5V23.5</code>, <code>M10 17.5L20 9</code> y <code>M14 14.1L20 23</code>. Nudos en (20, 9), (20, 23) y (10, 17.5).</li>
+<li><b>En el código:</b> se usa siempre <code>src/components/logo.tsx</code>. No se copia el SVG en otro componente.</li>
+</ul></section>
+
+<section id="color"><h2>Color</h2>
+<p>Hay dos temas: <b>Oscuro</b> (el principal) y <b>Claro</b>. Los tokens usan los mismos nombres en ambos.</p>
+<div class="table" tabindex="0"><table>
+<thead><tr><th>Token</th><th>Oscuro</th><th>Claro</th><th>Uso</th></tr></thead>
+<tbody>
+<tr><td><code>bg</code></td><td><span class="pair"><span class="swatch" style="background:#0A0A0A"></span><code>#0A0A0A</code></span></td><td><span class="pair"><span class="swatch" style="background:#FFFFFF"></span><code>#FFFFFF</code></span></td><td>Fondo de página. Oscuro por defecto.</td></tr>
+<tr><td><code>surface</code></td><td><span class="pair"><span class="swatch" style="background:#111111"></span><code>#111111</code></span></td><td><span class="pair"><span class="swatch" style="background:#FAFAFA"></span><code>#FAFAFA</code></span></td><td>Tarjetas, paneles y la barra lateral sobre <code>bg</code>.</td></tr>
+<tr><td><code>surface-raised</code></td><td><span class="pair"><span class="swatch" style="background:#171717"></span><code>#171717</code></span></td><td><span class="pair"><span class="swatch" style="background:#F4F4F4"></span><code>#F4F4F4</code></span></td><td>Hover de filas, menús, popovers y celdas seleccionadas.</td></tr>
+<tr><td><code>border</code></td><td><span class="pair"><span class="swatch" style="background:#1F1F1F"></span><code>#1F1F1F</code></span></td><td><span class="pair"><span class="swatch" style="background:#E5E5E5"></span><code>#E5E5E5</code></span></td><td>Bordes de 1px de tarjetas y divisores. Bordes, no sombras.</td></tr>
+<tr><td><code>border-strong</code></td><td><span class="pair"><span class="swatch" style="background:#2E2E2E"></span><code>#2E2E2E</code></span></td><td><span class="pair"><span class="swatch" style="background:#D4D4D4"></span><code>#D4D4D4</code></span></td><td>Bordes de inputs, botones secundarios y chips.</td></tr>
+<tr><td><code>text-muted</code></td><td><span class="pair"><span class="swatch" style="background:#A1A1A1"></span><code>#A1A1A1</code></span></td><td><span class="pair"><span class="swatch" style="background:#525252"></span><code>#525252</code></span></td><td>Texto secundario, etiquetas, metadatos y placeholders. 4.5:1 o más sobre <code>bg</code> y <code>surface</code>.</td></tr>
+<tr><td><code>text</code></td><td><span class="pair"><span class="swatch" style="background:#EDEDED"></span><code>#EDEDED</code></span></td><td><span class="pair"><span class="swatch" style="background:#0A0A0A"></span><code>#0A0A0A</code></span></td><td>Texto principal, títulos e íconos sobre <code>bg</code> y <code>surface</code>.</td></tr>
+<tr><td><code>inverse</code></td><td><span class="pair"><span class="swatch" style="background:#EDEDED"></span><code>#EDEDED</code></span></td><td><span class="pair"><span class="swatch" style="background:#0A0A0A"></span><code>#0A0A0A</code></span></td><td>Fondo del botón primario y del ícono de la marca. Es el único énfasis de la marca.</td></tr>
+<tr><td><code>on-inverse</code></td><td><span class="pair"><span class="swatch" style="background:#0A0A0A"></span><code>#0A0A0A</code></span></td><td><span class="pair"><span class="swatch" style="background:#FFFFFF"></span><code>#FFFFFF</code></span></td><td>Texto e íconos sobre <code>inverse</code>.</td></tr>
+<tr><td><code>focus</code></td><td><span class="pair"><span class="swatch" style="background:#EDEDED"></span><code>#EDEDED</code></span></td><td><span class="pair"><span class="swatch" style="background:#0A0A0A"></span><code>#0A0A0A</code></span></td><td>Anillo de foco de 2px con 2px de separación.</td></tr>
+<tr><td><code>danger</code></td><td><span class="pair"><span class="swatch" style="background:#F2555A"></span><code>#F2555A</code></span></td><td><span class="pair"><span class="swatch" style="background:#D92D20"></span><code>#D92D20</code></span></td><td>Solo estados: lo que se rompe en el análisis de impacto, errores y acciones destructivas. Nunca como color de marca.</td></tr>
+<tr><td><code>warning</code></td><td><span class="pair"><span class="swatch" style="background:#F5A524"></span><code>#F5A524</code></span></td><td><span class="pair"><span class="swatch" style="background:#B45309"></span><code>#B45309</code></span></td><td>Solo estados: impacto indirecto, riesgo medio y datos desactualizados.</td></tr>
+<tr><td><code>success</code></td><td><span class="pair"><span class="swatch" style="background:#3FCF8E"></span><code>#3FCF8E</code></span></td><td><span class="pair"><span class="swatch" style="background:#15803D"></span><code>#15803D</code></span></td><td>Solo estados: escaneo completo, sin impacto y conexión correcta.</td></tr>
+<tr><td><code>info</code></td><td><span class="pair"><span class="swatch" style="background:#52A8FF"></span><code>#52A8FF</code></span></td><td><span class="pair"><span class="swatch" style="background:#0068D6"></span><code>#0068D6</code></span></td><td>Solo estados: enlaces del grafo seleccionados y avisos neutros.</td></tr>
+</tbody></table></div>
+<h3>Qué token va en cada lugar</h3>
+<div class="table" tabindex="0"><table>
+<thead><tr><th>Uso</th><th>Token</th></tr></thead>
+<tbody>
+<tr><td>Fondo de la página</td><td><code>bg</code></td></tr>
+<tr><td>Tarjetas, paneles y barra lateral</td><td><code>surface</code></td></tr>
+<tr><td>Hover, menús y selección</td><td><code>surface-raised</code></td></tr>
+<tr><td>Bordes y divisores</td><td><code>border</code></td></tr>
+<tr><td>Bordes de inputs y botones secundarios</td><td><code>border-strong</code></td></tr>
+<tr><td>Texto principal</td><td><code>text</code></td></tr>
+<tr><td>Texto secundario y metadatos</td><td><code>text-muted</code></td></tr>
+<tr><td>Botón primario</td><td><code>inverse</code> con texto <code>on-inverse</code></td></tr>
+<tr><td>Foco</td><td><code>focus</code>, anillo de 2px</td></tr>
+<tr><td>Estados del grafo</td><td><code>danger</code>, <code>warning</code>, <code>success</code>, <code>info</code></td></tr>
+</tbody></table></div>
+<h3>Reglas</h3>
+<ul>
+<li>Una pantalla tiene <b>un solo</b> botón primario (<code>inverse</code>). Las demás acciones van como secundarias, con borde <code>border-strong</code> y fondo transparente.</li>
+<li>Los colores de estado nunca se usan como decoración ni para el fondo de una sección grande. En el grafo, un nodo afectado lleva un punto de 8px o un borde del color de estado, no un relleno.</li>
+<li>Todo texto cumple 4.5:1 en los dos temas. <code>text-muted</code> sobre <code>surface</code> también cumple.</li>
+</ul>
+<p class="label">Definido en el proyecto</p>
+<p>El tema claro solo se activa si la persona lo elige a mano, con <code>data-theme="light"</code>. No se usa <code>prefers-color-scheme</code>.</p></section>
+
+<section id="tipografia"><h2>Tipografía</h2>
+<p><b>Geist</b> (Google Fonts) para la interfaz y los títulos, y <b>Geist Mono</b> para código, nombres de repos y servicios, rutas, cifras y etiquetas. Títulos en peso 600 con tracking negativo. El texto va en 400. Nunca uses pesos por encima de 600.</p>
+<div class="table" tabindex="0"><table>
+<thead><tr><th>Familia</th><th>Valor</th></tr></thead>
+<tbody>
+<tr><td><code>sans</code></td><td><code>"Geist", Inter, system-ui, sans-serif</code></td></tr>
+<tr><td><code>mono</code></td><td><code>"Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace</code></td></tr>
+</tbody></table></div>
+<div class="table" tabindex="0"><table>
+<thead><tr><th>Estilo</th><th>Muestra</th><th>Tamaño / interlínea</th><th>Peso</th><th>Tracking</th><th>Familia</th><th>Uso</th><th>En tokens.css</th></tr></thead>
+<tbody>
+<tr><td><code>display</code></td><td><span class="sample" style="font:600 56px/60px var(--font-sans);letter-spacing:-0.035em">Khipufy</span></td><td>56px / 60px</td><td>600</td><td>-0.035em</td><td>sans</td><td>Titular de la landing y portada del video</td><td><code>--type-display</code></td></tr>
+<tr><td><code>h1</code></td><td><span class="sample" style="font:600 40px/44px var(--font-sans);letter-spacing:-0.03em">Khipufy</span></td><td>40px / 44px</td><td>600</td><td>-0.03em</td><td>sans</td><td>Título de página</td><td><code>--type-h1</code></td></tr>
+<tr><td><code>h2</code></td><td><span class="sample" style="font:600 28px/34px var(--font-sans);letter-spacing:-0.02em">Khipufy</span></td><td>28px / 34px</td><td>600</td><td>-0.02em</td><td>sans</td><td>Secciones</td><td>Falta</td></tr>
+<tr><td><code>h3</code></td><td><span class="sample" style="font:600 20px/28px var(--font-sans);letter-spacing:-0.01em">Khipufy</span></td><td>20px / 28px</td><td>600</td><td>-0.01em</td><td>sans</td><td>Tarjetas y paneles</td><td><code>--type-h3</code></td></tr>
+<tr><td><code>body-lg</code></td><td><span class="sample" style="font:400 17px/26px var(--font-sans);letter-spacing:0">Khipufy</span></td><td>17px / 26px</td><td>400</td><td>0</td><td>sans</td><td>Párrafos de la landing</td><td><code>--type-body-lg</code></td></tr>
+<tr><td><code>body</code></td><td><span class="sample" style="font:400 15px/24px var(--font-sans);letter-spacing:0">Khipufy</span></td><td>15px / 24px</td><td>400</td><td>0</td><td>sans</td><td>Texto de la app y respuestas del chat</td><td><code>--type-body</code></td></tr>
+<tr><td><code>small</code></td><td><span class="sample" style="font:400 13px/20px var(--font-sans);letter-spacing:0">Khipufy</span></td><td>13px / 20px</td><td>400</td><td>0</td><td>sans</td><td>Metadatos y ayudas</td><td>Falta</td></tr>
+<tr><td><code>button</code></td><td><span class="sample" style="font:500 14px/20px var(--font-sans);letter-spacing:0">Khipufy</span></td><td>14px / 20px</td><td>500</td><td>0</td><td>sans</td><td>Botones y pestañas</td><td>Falta</td></tr>
+<tr><td><code>code</code></td><td><span class="sample" style="font:400 14px/22px var(--font-mono);letter-spacing:0">Khipufy</span></td><td>14px / 22px</td><td>400</td><td>0</td><td>mono</td><td>Código, rutas y nombres de servicios</td><td>Falta</td></tr>
+<tr><td><code>label</code></td><td><span class="sample" style="font:500 12px/16px var(--font-mono);letter-spacing:0.08em;text-transform:uppercase">Khipufy</span></td><td>12px / 16px</td><td>500</td><td>0.08em</td><td>mono</td><td>Etiquetas de sección y encabezados de tabla, en mayúsculas</td><td><code>--type-label</code></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="espaciado"><h2>Espaciado</h2>
+<p>Todo va en una cuadrícula de 4px: <code>space-1</code> (4) a <code>space-18</code> (72). Contenido de la landing y la documentación: máximo <code>content-max</code> (1200px), con márgenes de <code>space-18</code> en escritorio.</p>
+<div class="table" tabindex="0"><table>
+<thead><tr><th>Token</th><th>Valor</th><th>Muestra</th><th>Uso</th></tr></thead>
+<tbody>
+<tr><td><code>space-1</code></td><td><code>4px</code></td><td><span class="box" style="width:4px;height:8px"></span></td><td>Separación entre ícono y texto pequeño.</td></tr>
+<tr><td><code>space-2</code></td><td><code>8px</code></td><td><span class="box" style="width:8px;height:8px"></span></td><td>Separación entre elementos en línea y entre chips.</td></tr>
+<tr><td><code>space-3</code></td><td><code>12px</code></td><td><span class="box" style="width:12px;height:8px"></span></td><td>Padding de chips e inputs compactos.</td></tr>
+<tr><td><code>space-4</code></td><td><code>16px</code></td><td><span class="box" style="width:16px;height:8px"></span></td><td>Padding de botones y separación entre tarjetas.</td></tr>
+<tr><td><code>space-6</code></td><td><code>24px</code></td><td><span class="box" style="width:24px;height:8px"></span></td><td>Padding de tarjetas y paneles.</td></tr>
+<tr><td><code>space-8</code></td><td><code>32px</code></td><td><span class="box" style="width:32px;height:8px"></span></td><td>Separación entre bloques de una página.</td></tr>
+<tr><td><code>space-12</code></td><td><code>48px</code></td><td><span class="box" style="width:48px;height:8px"></span></td><td>Separación entre secciones.</td></tr>
+<tr><td><code>space-18</code></td><td><code>72px</code></td><td><span class="box" style="width:72px;height:8px"></span></td><td>Márgenes de página en escritorio y aire en la landing.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="radios"><h2>Radios</h2>
+<div class="table" tabindex="0"><table>
+<thead><tr><th>Token</th><th>Valor</th><th>Muestra</th><th>Uso</th></tr></thead>
+<tbody>
+<tr><td><code>radius-sm</code></td><td><code>6px</code></td><td><span class="box" style="width:40px;height:40px;border-radius:6px"></span></td><td>Chips pequeños, badges y checkboxes.</td></tr>
+<tr><td><code>radius-md</code></td><td><code>8px</code></td><td><span class="box" style="width:40px;height:40px;border-radius:8px"></span></td><td>Botones e inputs.</td></tr>
+<tr><td><code>radius-lg</code></td><td><code>12px</code></td><td><span class="box" style="width:40px;height:40px;border-radius:12px"></span></td><td>Tarjetas, paneles y modales.</td></tr>
+<tr><td><code>radius-full</code></td><td><code>9999px</code></td><td><span class="box" style="width:40px;height:40px;border-radius:9999px"></span></td><td>Chips de nodo, avatares y nudos del grafo.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="tamanos"><h2>Tamaños</h2>
+<p>Botones e inputs: alto <code>control-md</code> (40px), <code>control-sm</code> (32px) en tablas y <code>control-lg</code> (48px) en la landing, con radio <code>radius-md</code>. Tarjetas y paneles: radio <code>radius-lg</code> y padding <code>space-6</code>. Chips de nodo, avatares y nudos: <code>radius-full</code>.</p>
+<div class="table" tabindex="0"><table>
+<thead><tr><th>Token</th><th>Valor</th><th>Uso</th></tr></thead>
+<tbody>
+<tr><td><code>control-sm</code></td><td><code>32px</code></td><td>Alto de botones e inputs compactos en tablas.</td></tr>
+<tr><td><code>control-md</code></td><td><code>40px</code></td><td>Alto estándar de botones e inputs.</td></tr>
+<tr><td><code>control-lg</code></td><td><code>48px</code></td><td>Botones de la landing y áreas táctiles.</td></tr>
+<tr><td><code>icon</code></td><td><code>16px</code></td><td>Íconos de interfaz, trazo de 1.5px.</td></tr>
+<tr><td><code>logo-min</code></td><td><code>16px</code></td><td>Tamaño mínimo del ícono de la marca (favicon).</td></tr>
+<tr><td><code>content-max</code></td><td><code>1200px</code></td><td>Ancho máximo del contenido de la landing y la documentación.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="controles"><h2>Controles</h2>
+<p class="label">Definido en el proyecto</p>
+<p><b>El área táctil y el tamaño visible son dos cosas distintas.</b> Todo botón, chip u opción necesita 44px de alto táctil (<code>hit</code>), pero ese espacio es invisible. Nunca se sube el <code>height</code> o el <code>min-height</code> de un control a 44px para cumplirlo.</p>
+<div class="card row"><button class="btn bar-size show" type="button">Visible 36px, táctil 44px</button><button class="btn small show" type="button">Visible 32px, táctil 44px</button></div>
+<pre class="card"><code>.btn { position: relative; height: var(--control-md); }
+
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - var(--hit)) / 2)) 0;
+}</code></pre>
+<div class="table" tabindex="0"><table>
+<thead><tr><th>Control</th><th>Alto visible</th><th>Letra</th><th>Padding lateral</th><th>Radio</th></tr></thead>
+<tbody>
+<tr><td>Botón de la app</td><td>40px, <code>control-md</code></td><td>14px, 500</td><td>16px, <code>space-4</code></td><td><code>radius-md</code></td></tr>
+<tr><td>Botón dentro de una tabla</td><td>32px, <code>control-sm</code></td><td>13px, 500</td><td>12px, <code>space-3</code></td><td><code>radius-md</code></td></tr>
+<tr><td>Botón de la barra superior</td><td>36px, <code>control-nav</code></td><td>14px, 500</td><td>14px</td><td><code>radius-md</code></td></tr>
+<tr><td>Botón de la barra de la app, hasta 600px de ancho</td><td>36px, <code>control-nav</code></td><td>13px, 500</td><td>12px, <code>space-3</code></td><td><code>radius-md</code></td></tr>
+<tr><td>Selector EN/ES</td><td>36px, <code>control-nav</code></td><td>13px mono, 500</td><td>2px por fuera, 10px por opción</td><td><code>radius-md</code>, opción <code>radius-sm</code></td></tr>
+<tr><td>Campo de texto</td><td>40px, <code>control-md</code></td><td>16px</td><td>12px, <code>space-3</code></td><td><code>radius-md</code></td></tr>
+<tr><td>Opción (radio)</td><td>40px, <code>control-md</code></td><td>15px</td><td>16px, <code>space-4</code></td><td><code>radius-md</code></td></tr>
+<tr><td>Botones del hero (landing)</td><td>44px</td><td>15px, 500</td><td>18px</td><td><code>radius-md</code></td></tr>
+<tr><td>Botón del formulario (landing)</td><td>48px, <code>control-lg</code></td><td>15px, 500</td><td>18px</td><td><code>radius-md</code></td></tr>
+<tr><td>Campo del formulario (landing)</td><td>48px</td><td>16px</td><td>16px</td><td>10px</td></tr>
+<tr><td>Chip de pregunta (landing)</td><td>36px, <code>control-nav</code></td><td>13px</td><td>12px</td><td>Completo</td></tr>
+<tr><td>Chip de nodo</td><td>Según su texto</td><td>12px mono</td><td>8px, <code>space-2</code></td><td><code>radius-full</code></td></tr>
+<tr><td>Barra superior</td><td>64px</td><td>Nombre de 20px, logo de 28px</td><td>Alineada con el contenido</td><td>Ninguno</td></tr>
+</tbody></table></div>
+<div class="card row"><button class="btn primary" type="button">Primario</button><button class="btn" type="button">Secundario</button><button class="btn small" type="button">En tabla</button><input class="input" aria-label="Ejemplo de campo" placeholder="Campo"><span class="chip"><span class="dot" style="background:var(--warning)"></span>billing-svc</span></div>
+</section>
+
+<section id="grafo"><h2>Grafo</h2>
+<p class="label">Definido en el proyecto</p>
+<ul>
+<li>Las cuerdas del khipu siempre son rectas. Nunca curvas ni balanceándose.</li>
+<li>Las aristas neutras usan <code>edge</code>.</li>
+<li><code>warning</code> también marca el acceso directo a la base de datos: solo en la línea y en el punto del chip, nunca de relleno. En la vista de impacto ese acceso pasa a gris con la etiqueta "direct".</li>
+<li><code>info</code> también marca una tabla sin dueño detectado y lo que hay que revisar a mano.</li>
+<li>Un estado nunca se comunica solo con color: lleva texto visible o para lector de pantalla.</li>
+</ul>
+<h3>Confianza de una conexión</h3>
+<div class="table" tabindex="0"><table>
+<thead><tr><th>Confianza</th><th>Línea</th><th>Muestra</th></tr></thead>
+<tbody>
+<tr><td>0.80 o más</td><td>Sólida</td><td><svg width="120" height="8" aria-hidden="true"><path d="M2 4H118" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="butt"/></svg></td></tr>
+<tr><td>0.60 a 0.79</td><td>Guiones</td><td><svg width="120" height="8" aria-hidden="true"><path d="M2 4H118" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="butt" stroke-dasharray="8 6"/></svg></td></tr>
+<tr><td>Menos de 0.60</td><td>Puntos</td><td><svg width="120" height="8" aria-hidden="true"><path d="M2 4H118" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7"/></svg></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="iconos"><h2>Iconografía</h2>
+<p>Íconos de línea de 16px (<code>icon</code>) con trazo de 1.5px y puntas redondas, en <code>text</code> o <code>text-muted</code>, por ejemplo Lucide. Nunca rellenos ni a color, y sin emoji.</p></section>
+
+<section id="voz"><h2>Voz</h2>
+<p>Producto bilingüe: inglés por defecto y español como diferencial. Frases cortas y concretas, que nombren el servicio, el repo o la persona ("Si cambias <code>orders.status</code>, se afectan 3 servicios"). Sin signos de exclamación ni exageraciones.</p>
+<p class="label">Definido en el proyecto</p>
+<p>Los títulos no llevan punto final. Todo texto visible vive en <code>src/i18n/en.ts</code> y <code>src/i18n/es.ts</code>.</p></section>
+
+<section id="repo"><h2>Tokens del repo</h2>
+<p class="label">Definido en el proyecto</p>
+<p>Están en <code>src/styles/tokens.css</code> y no en el artefacto.</p>
+<div class="table" tabindex="0"><table>
+<thead><tr><th>Token</th><th>Valor</th><th>Uso</th></tr></thead>
+<tbody>
+<tr><td><code>edge</code></td><td><span class="pair"><span class="swatch" style="background:#4A4A4A"></span><code>#4A4A4A</code></span></td><td>Aristas neutras del grafo.</td></tr>
+<tr><td><code>control-xs</code></td><td><code>28px</code></td><td>Control compacto.</td></tr>
+<tr><td><code>control-nav</code></td><td><code>36px</code></td><td>Barra superior, selector EN/ES y chips de preguntas.</td></tr>
+<tr><td><code>hit</code></td><td><code>44px</code></td><td>Zona táctil mínima. Invisible: nunca es el alto visible de un control.</td></tr>
+<tr><td><code>text-micro</code></td><td><code>11px</code></td><td>Texto de los dibujos y números de paso.</td></tr>
+<tr><td><code>text-xs</code></td><td><code>12px</code></td><td>Chips.</td></tr>
+<tr><td><code>text-sm</code></td><td><code>13px</code></td><td>Tamaño de <code>small</code>.</td></tr>
+<tr><td><code>text-ui</code></td><td><code>14px</code></td><td>Tamaño de <code>button</code>.</td></tr>
+<tr><td><code>text-body</code></td><td><code>15px</code></td><td>Tamaño de <code>body</code>.</td></tr>
+<tr><td><code>text-md</code></td><td><code>16px</code></td><td>Inputs: por debajo de 16px el celular hace zoom al enfocar.</td></tr>
+<tr><td><code>text-lg</code></td><td><code>17px</code></td><td>Tamaño de <code>body-lg</code>.</td></tr>
+<tr><td><code>text-xl</code></td><td><code>20px</code></td><td>Tamaño de <code>h3</code> y del nombre de la marca.</td></tr>
+<tr><td><code>text-2xl</code></td><td><code>24px</code></td><td>Cifras y título de las tarjetas de acceso.</td></tr>
+<tr><td><code>glow</code></td><td><code>rgba(255, 255, 255, 0.1)</code></td><td>Luz del hero.</td></tr>
+<tr><td><code>shadow</code></td><td><code>rgba(0, 0, 0, 0.7)</code></td><td>Sombra del hero, popovers y toasts.</td></tr>
+</tbody></table></div>
+<p>Al revés, los estilos <code>h2</code>, <code>small</code>, <code>button</code> y <code>code</code> del artefacto todavía no tienen token <code>--type-*</code> en el repo.</p>
+</section>
+
+<section id="excepciones"><h2>Excepciones</h2>
+<p class="label">Definido en el proyecto</p>
+<p>Vienen del diseño aprobado de la landing y solo valen ahí. No se copian a la app ni se toman como permiso para crear otras.</p>
+<div class="table" tabindex="0"><table>
+<thead><tr><th>Dónde</th><th>Excepción</th><th>Regla general</th></tr></thead>
+<tbody>
+<tr><td>Titular del hero</td><td>Peso 700, de 44 a 92px</td><td>Máximo 600, <code>display</code> de 56px</td></tr>
+<tr><td>Títulos de sección</td><td>De 32 a 56px</td><td><code>h2</code> de 28px</td></tr>
+<tr><td>Títulos con <code>.fade</code></td><td>Degradado de texto, de <code>text</code> a transparente</td><td>Sin degradados</td></tr>
+<tr><td>Hero y cierre</td><td>Luz con <code>glow</code> y sombra con <code>shadow</code></td><td>Bordes, no sombras</td></tr>
+<tr><td>Botones del hero</td><td>44px de alto visible</td><td>48px, <code>control-lg</code></td></tr>
+<tr><td>Paneles grandes</td><td>Radio de 16px</td><td><code>radius-lg</code>, 12px</td></tr>
+<tr><td>Dibujo del hero</td><td>Tabla afectada con relleno de estado</td><td>Punto de 8px o borde</td></tr>
+</tbody></table></div>
+<p>Colores literales permitidos fuera de <code>tokens.css</code>: la imagen para redes (<code>src/app/og</code>), que no puede leer variables CSS, el favicon <code>src/app/icon.svg</code> y las máscaras CSS, donde el color solo indica opacidad.</p>
+</section>
+</main>
+<script>
+const button = document.getElementById("theme");
+button.addEventListener("click", () => {
+  const light = document.documentElement.dataset.theme !== "light";
+  if (light) document.documentElement.dataset.theme = "light";
+  else delete document.documentElement.dataset.theme;
+  button.textContent = light ? "Ver tema oscuro" : "Ver tema claro";
+});
+</script>
+</body>
+</html>
