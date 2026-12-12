@@ -113,8 +113,8 @@ describe("graph", { skip: !hasDatabase && "set DATABASE_URL to a Postgres 16 ser
       const [{ id: workspace }] = await db.query("insert into workspaces (name, slug) values ('Rescan', 'rescan') returning id");
       const legacy = demoOrg().find((r) => r.name === "legacy-backoffice");
       await scanAll(workspace, [legacy]);
-      const { ["admin/products.php"]: _gone, ...rest } = legacy.files;
-      await scanAll(workspace, [{ ...legacy, files: rest }]);
+      const files = Object.fromEntries(Object.entries(legacy.files).filter(([path]) => path !== "admin/products.php"));
+      await scanAll(workspace, [{ ...legacy, files }]);
       const tables = await db.query(
         "select t.key from edges e join nodes t on t.id = e.dst_id where e.workspace_id = $1 and t.kind = 'table' order by 1",
         [workspace],
