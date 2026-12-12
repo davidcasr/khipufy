@@ -9,5 +9,14 @@
     "build": "npx @aws-amplifygen3/adapter-nextjs",
     "output_directory": ".amplify"
   },
-  "backend": {}
+  "backend": {
+    "auth": {
+      "appName": "Khipufy",
+      "emailAndPassword": {
+        "enabled": true,
+        "requireEmailVerification": true,
+        "minPasswordLength": 12
+      }
+    }
+  }
 }
