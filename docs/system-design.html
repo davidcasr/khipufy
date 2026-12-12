@@ -55,6 +55,7 @@
   --surface-raised: #F4F4F4;
   --border: #E5E5E5;
   --border-strong: #D4D4D4;
+  --edge: #A3A3A3;
   --text-muted: #525252;
   --text: #0A0A0A;
   --inverse: #0A0A0A;
@@ -225,7 +226,7 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <li><b>Cuándo:</b> la app abre en oscuro. El claro solo se activa si la persona lo elige con el botón de tema. No se usa <code>prefers-color-scheme</code>.</li>
 <li><b>Botón de tema:</b> en la barra superior, justo después del selector EN/ES. Muestra el tema al que cambia: un sol en el oscuro y una luna en el claro. Su nombre accesible dice la acción, por ejemplo "Cambiar a tema claro".</li>
 <li><b>En el código:</b> la elección se guarda un año en la cookie <code>kf-theme</code>. El servidor la lee y escribe <code>data-theme</code> en <code>html</code>, así la página no parpadea al cargar.</li>
-<li><b>Al diseñar una pantalla de la app:</b> usa solo tokens y revísala en los dos temas. <code>edge</code>, <code>glow</code> y <code>shadow</code> todavía tienen un solo valor, pensado para el oscuro: hay que definir el claro antes de usarlos en la app.</li>
+<li><b>Al diseñar una pantalla de la app:</b> usa solo tokens y revísala en los dos temas. <code>glow</code> y <code>shadow</code> todavía tienen un solo valor, pensado para el oscuro: hay que definir el claro antes de usarlos en la app. <code>edge</code> ya lo tiene: <code>#A3A3A3</code> en el claro, con el mismo contraste bajo que <code>#4A4A4A</code> sobre <code>surface</code> en el oscuro.</li>
 </ul></section>
 
 <section id="tipografia"><h2>Tipografía</h2>
@@ -332,7 +333,9 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <li>Las cuerdas del khipu siempre son rectas. Nunca curvas ni balanceándose.</li>
 <li>Las aristas neutras usan <code>edge</code>.</li>
 <li><code>warning</code> también marca el acceso directo a la base de datos: solo en la línea y en el punto del chip, nunca de relleno. En la vista de impacto ese acceso pasa a gris con la etiqueta "direct".</li>
-<li><code>info</code> también marca una tabla sin dueño detectado y lo que hay que revisar a mano.</li>
+<li><code>info</code> también marca una tabla sin dueño detectado, lo que hay que revisar a mano y las aristas del nodo seleccionado.</li>
+<li>Riesgo de conocimiento: <code>danger</code> para alto (lo sabe una persona y el autor principal se fue), <code>warning</code> para medio y <code>success</code> para bajo, siempre con la palabra al lado.</li>
+<li>Chip de nodo del mapa: un botón de <code>control-sm</code> (32px), padding lateral <code>space-3</code>, texto de 12px mono y <code>radius-full</code>. Las filas van cada <code>space-12</code> (48px), así su zona táctil de 44px no se cruza con la de al lado.</li>
 <li>Un estado nunca se comunica solo con color: lleva texto visible o para lector de pantalla.</li>
 </ul>
 <h3>Confianza de una conexión</h3>
