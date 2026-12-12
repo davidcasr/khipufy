@@ -16,7 +16,7 @@ Khipufy lee los repos de una empresa y arma un grafo de tres capas (sistema, pro
 - **Better Auth** del backend de Amplify.
 - **Bedrock** con la integración de Amplify (sin llaves) y **AI SDK** (`@ai-sdk/amazon-bedrock`, `streamText`).
 - **Escaneo en Lambda** desplegada con **SAM** (`functions/template.yaml`), una ejecución por repo.
-- Región `us-east-1`.
+- Región `us-east-2` (la asigna AWS al proyecto y no se puede cambiar). Usa siempre el perfil `khipufy` de la CLI (`--profile khipufy`), nunca `default`.
 
 ## Reglas
 
@@ -35,6 +35,7 @@ Khipufy lee los repos de una empresa y arma un grafo de tres capas (sistema, pro
 ## Comandos
 
 ```bash
+export AWS_PROFILE=khipufy               # PowerShell: $env:AWS_PROFILE = "khipufy"
 aws sts get-caller-identity
 aws amplifygen3 local run              # app y backend en local (requiere Docker)
 aws amplifygen3 deploy                 # despliegue a preview
