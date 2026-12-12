@@ -1,0 +1,90 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Khipufy - GitHub connection API and repo scanner
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: preview
+  BackendUrl:
+    Type: String
+    Description: BackendUrl of "aws amplifygen3 backend info"
+  PublishableKey:
+    Type: String
+    Description: PublishableKey of "aws amplifygen3 backend info"
+  BranchArn:
+    Type: String
+    Description: Backend branch the functions may connect to as service_role
+
+Globals:
+  Function:
+    Runtime: nodejs24.x
+    Architectures: [arm64]
+    CodeUri: .
+    Environment:
+      Variables:
+        BACKEND_URL: !Ref BackendUrl
+        BACKEND_PUBLISHABLE_KEY: !Ref PublishableKey
+        TOKEN_PREFIX: !Sub /khipufy/${EnvironmentName}/github
+
+Resources:
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/lambda.api
+      MemorySize: 512
+      Timeout: 25
+      LoggingConfig:
+        LogGroup: !Ref ApiLogs
+      Environment:
+        Variables:
+          SCAN_FUNCTION: !Ref ScanRepoFunction
+      # Public address: every request must carry the JWT of a user, which the backend verifies.
+      FunctionUrlConfig:
+        AuthType: NONE
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: amplifygen3:Connect
+              Resource: !Ref BranchArn
+            - Effect: Allow
+              Action: [ssm:PutParameter, ssm:GetParameter]
+              Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/khipufy/${EnvironmentName}/github/*
+            - Effect: Allow
+              Action: lambda:InvokeFunction
+              Resource: !GetAtt ScanRepoFunction.Arn
+
+  ScanRepoFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/lambda.scanRepo
+      MemorySize: 1536
+      Timeout: 900
+      LoggingConfig:
+        LogGroup: !Ref ScanRepoLogs
+      # A failed scan is recorded and the user decides when to repeat it.
+      EventInvokeConfig:
+        MaximumRetryAttempts: 0
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: amplifygen3:Connect
+              Resource: !Ref BranchArn
+            - Effect: Allow
+              Action: ssm:GetParameter
+              Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/khipufy/${EnvironmentName}/github/*
+
+  ApiLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 14
+
+  ScanRepoLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      RetentionInDays: 14
+
+Outputs:
+  ApiUrl:
+    Description: Value of SCAN_API_URL in the app
+    Value: !GetAtt ApiFunctionUrl.FunctionUrl
