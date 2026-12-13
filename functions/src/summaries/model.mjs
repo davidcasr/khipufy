@@ -32,11 +32,12 @@ export function costOf(modelId, { inputTokens = 0, outputTokens = 0 }, env = pro
 
 /**
  * The configured model, or null when summaries are off. Credentials come from the function's
- * role (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_SESSION_TOKEN): no API keys.
+ * role (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_SESSION_TOKEN): no API keys. The AI SDK
+ * does not read AWS profiles, so a script that runs with one passes its own credentialProvider.
  */
-export function bedrockModel(env = process.env) {
+export function bedrockModel(env = process.env, credentialProvider = undefined) {
   const modelId = env.BEDROCK_MODEL_ID?.trim();
   if (!modelId) return null;
-  const bedrock = createAmazonBedrock({ region: env.BEDROCK_REGION || env.AWS_REGION });
+  const bedrock = createAmazonBedrock({ region: env.BEDROCK_REGION || env.AWS_REGION, credentialProvider });
   return { model: bedrock(modelId), modelId };
 }

@@ -3,9 +3,10 @@
 // Needs DATABASE_URL pointing at a Postgres 16 server with pgvector, as a superuser.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import pg from "pg";
 
-const MIGRATIONS = new URL("../../migrations/", import.meta.url).pathname;
+const MIGRATIONS = fileURLToPath(new URL("../../migrations/", import.meta.url));
 
 // Only what the migrations and the tests touch: auth.uid() comes from the JWT subject.
 const BACKEND_STAND_IN = `
