@@ -1,27 +1,177 @@
 import "server-only";
-import type { Client } from "./backend";
+import { cache } from "react";
+import type { Scope } from "./scope";
 
 export type Text2 = { en?: string; es?: string };
-export type MapKind = "service" | "repo" | "topic" | "table" | "database" | "external";
-export type MapNode = {
+export type NodeKind =
+  | "service"
+  | "repo"
+  | "topic"
+  | "table"
+  | "database"
+  | "external"
+  | "feature"
+  | "domain"
+  | "person";
+export type Layer = "system" | "product" | "people";
+export type EdgeKind =
+  | "calls"
+  | "publishes"
+  | "consumes"
+  | "reads"
+  | "writes"
+  | "owns"
+  | "uses"
+  | "contains"
+  | "implements"
+  | "part_of";
+export type GraphNode = {
   id: string;
-  kind: MapKind;
+  kind: NodeKind;
+  layer: Layer;
   name: string;
+  repoId: string | null;
+  /** Full name of its repo on GitHub. */
   repo: string | null;
+  language: string | null;
   summary: Text2;
+  confidence: number;
 };
-export type Evidence = { path: string; line: number };
-export type MapEdge = {
+export type GraphEdge = {
   id: string;
   src: string;
   dst: string;
-  kind: string;
+  kind: EdgeKind;
   confidence: number;
   method: string;
   /** reads and writes only: true when the service skips the table's owner, null when the owner is unknown. */
   direct: boolean | null;
-  evidence: Evidence[];
 };
+export type Graph = {
+  /** Everything but people. */
+  nodes: Map<string, GraphNode>;
+  edges: GraphEdge[];
+  /** Edges that touch a node, in either direction. */
+  around: Map<string, GraphEdge[]>;
+};
+
+/** Far above the demo (16 repos). A bigger company gets the first rows: this is for MVP sizes. */
+export const MAX_ROWS = 5000;
+/** Ids travel in the URL of the request, so long lists go in parts. */
+const IDS_PER_REQUEST = 80;
+
+type Answer<T> = { data: T; error: { code?: string } | null };
+
+export function check<T>({ data, error }: Answer<T>): NonNullable<T> {
+  if (error || data === null) throw new Error(`Database read failed: ${error?.code ?? "no data"}`);
+  return data as NonNullable<T>;
+}
+
+export async function inParts<T>(ids: string[], read: (part: string[]) => PromiseLike<Answer<T[] | null>>): Promise<T[]> {
+  const parts = Array.from({ length: Math.ceil(ids.length / IDS_PER_REQUEST) }, (_, i) =>
+    ids.slice(i * IDS_PER_REQUEST, (i + 1) * IDS_PER_REQUEST),
+  );
+  return (await Promise.all(parts.map(async (part) => check(await read(part))))).flat();
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isNodeId = (value: unknown): value is string => typeof value === "string" && UUID.test(value);
+
+/** Systems and product of a workspace, and how they connect. Read once per request. */
+export const getGraph = cache(async ({ client, workspaceId, repos }: Scope): Promise<Graph> => {
+  const [nodeRows, edgeRows, access] = await Promise.all([
+    client
+      .from("nodes")
+      .select("id, kind, layer, name, repo_id, summary, props, confidence")
+      .eq("workspace_id", workspaceId)
+      .neq("kind", "person")
+      .order("name")
+      .limit(MAX_ROWS),
+    client
+      .from("edges")
+      .select("id, src_id, dst_id, kind, confidence, method")
+      .eq("workspace_id", workspaceId)
+      .limit(MAX_ROWS),
+    client
+      .from("table_access")
+      .select("table_id, service_id, access, is_direct")
+      .eq("workspace_id", workspaceId)
+      .limit(MAX_ROWS),
+  ]);
+  const repoNames = new Map(repos.map((repo) => [repo.id, repo.name]));
+  const all = check(nodeRows);
+  // A service speaks for its repo. Only repos without one (contracts, infrastructure) count as nodes.
+  const withService = new Set(all.filter((n) => n.kind === "service").map((n) => n.repo_id));
+  const languages = new Map(all.filter((n) => n.kind === "repo").map((n) => [n.repo_id, n.props?.language ?? null]));
+  const nodes = new Map<string, GraphNode>();
+  for (const n of all) {
+    if (n.kind === "repo" && withService.has(n.repo_id)) continue;
+    nodes.set(n.id, {
+      id: n.id,
+      kind: n.kind,
+      layer: n.layer,
+      name: n.name,
+      repoId: n.repo_id,
+      repo: n.repo_id ? (repoNames.get(n.repo_id) ?? null) : null,
+      language: n.repo_id ? (languages.get(n.repo_id) ?? null) : null,
+      summary: n.summary ?? {},
+      confidence: n.confidence,
+    });
+  }
+  const direct = new Map<string, boolean | null>(
+    check(access).map((a) => [`${a.service_id} ${a.access} ${a.table_id}`, a.is_direct]),
+  );
+  const edges: GraphEdge[] = check(edgeRows)
+    .filter((e) => nodes.has(e.src_id) && nodes.has(e.dst_id))
+    .map((e) => ({
+      id: e.id,
+      src: e.src_id,
+      dst: e.dst_id,
+      kind: e.kind,
+      confidence: e.confidence,
+      method: e.method,
+      direct: direct.get(`${e.src_id} ${e.kind} ${e.dst_id}`) ?? null,
+    }));
+  const around = new Map<string, GraphEdge[]>();
+  for (const edge of edges) {
+    for (const id of [edge.src, edge.dst]) around.set(id, [...(around.get(id) ?? []), edge]);
+  }
+  return { nodes, edges, around };
+});
+
+export const isSystem = (node: GraphNode) => node.kind === "service" || node.kind === "repo";
+
+export type Evidence = { label: string; href: string | null };
+const EVIDENCE_PER_EDGE = 3;
+
+/** File and line behind each edge, with its address on GitHub. The demo repos are not on GitHub. */
+export async function getEvidence(scope: Scope, edgeIds: string[]): Promise<Map<string, Evidence[]>> {
+  const rows = await inParts(edgeIds, (ids) =>
+    scope.client
+      .from("evidence")
+      .select("edge_id, repo_id, path, line_start, commit_sha")
+      .in("edge_id", ids)
+      .order("path")
+      .limit(MAX_ROWS),
+  );
+  const repoNames = new Map(scope.repos.map((repo) => [repo.id, repo.name]));
+  const proofs = new Map<string, Evidence[]>();
+  for (const row of rows) {
+    const list = proofs.get(row.edge_id) ?? [];
+    const label = row.line_start ? `${row.path}:${row.line_start}` : row.path;
+    if (list.length >= EVIDENCE_PER_EDGE || list.some((e) => e.label === label)) continue;
+    const repo = repoNames.get(row.repo_id);
+    const path = String(row.path).split("/").map(encodeURIComponent).join("/");
+    const linked = !scope.demo && repo && row.commit_sha;
+    list.push({
+      label,
+      href: linked ? `https://github.com/${repo}/blob/${row.commit_sha}/${path}${row.line_start ? `#L${row.line_start}` : ""}` : null,
+    });
+    proofs.set(row.edge_id, list);
+  }
+  return proofs;
+}
+
 export type TableState = "direct" | "no_owner" | "shared";
 export type SharedTable = {
   id: string;
@@ -32,200 +182,48 @@ export type SharedTable = {
   directServices: number;
   state: TableState;
 };
-export type EcosystemMap = { nodes: MapNode[]; edges: MapEdge[]; shared: SharedTable[] };
 
-const SYSTEM_KINDS: MapKind[] = ["service", "repo", "topic", "table", "database", "external"];
-const MAP_EDGES = ["calls", "publishes", "consumes", "reads", "writes", "owns", "uses", "contains"];
-const EVIDENCE_PER_EDGE = 3;
-/** Far above the demo (16 repos). A bigger company gets the first rows: the map is for MVP sizes. */
-const MAX_ROWS = 5000;
-
-function check<T>({ data, error }: { data: T; error: { code?: string } | null }): NonNullable<T> {
-  if (error || data === null) throw new Error(`Database read failed: ${error?.code ?? "no data"}`);
-  return data as NonNullable<T>;
-}
-
-export async function getDemoWorkspaceId(client: Client): Promise<string> {
-  const { data } = await client.from("workspaces").select("id").eq("is_demo", true).single();
-  if (!data) throw new Error("The demo workspace is missing");
-  return data.id;
-}
-
-/** Repos, services, queues, tables, databases and externals, and how they connect (case 5). */
-export async function getMap(client: Client, workspaceId: string): Promise<EcosystemMap> {
-  const [nodes, edges, access, shared, repos, evidence] = await Promise.all([
-    client
-      .from("nodes")
-      .select("id, kind, name, repo_id, summary")
-      .eq("workspace_id", workspaceId)
-      .in("kind", SYSTEM_KINDS)
-      .order("name")
-      .limit(MAX_ROWS),
-    client
-      .from("edges")
-      .select("id, src_id, dst_id, kind, confidence, method")
-      .eq("workspace_id", workspaceId)
-      .in("kind", MAP_EDGES)
-      .limit(MAX_ROWS),
-    client
-      .from("table_access")
-      .select("table_id, service_id, access, is_direct")
-      .eq("workspace_id", workspaceId)
-      .limit(MAX_ROWS),
-    client
+/** Tables used by more than one repo. The ones reached without the owner's API come first. */
+export const getSharedTables = cache(async (scope: Scope): Promise<SharedTable[]> => {
+  const [graph, rows] = await Promise.all([
+    getGraph(scope),
+    scope.client
       .from("shared_tables")
       .select("table_id, name, owner_repo, repos, writer_repos, direct_services, state")
-      .eq("workspace_id", workspaceId),
-    client.from("repos").select("id, full_name").eq("workspace_id", workspaceId),
-    client
-      .from("evidence")
-      .select("edge_id, path, line_start")
-      .eq("workspace_id", workspaceId)
-      .not("edge_id", "is", null)
-      .order("path")
-      .limit(MAX_ROWS),
+      .eq("workspace_id", scope.workspaceId),
   ]);
-  const repoNames = new Map<string, string>(check(repos).map((r) => [r.id, r.full_name]));
-  const all = check(nodes);
-  // A service speaks for its repo. Only repos without one (contracts, infrastructure) are drawn.
-  const reposWithService = new Set(all.filter((n) => n.kind === "service").map((n) => n.repo_id));
-  const drawn = all.filter((n) => n.kind !== "repo" || !reposWithService.has(n.repo_id));
-  const ids = new Set(drawn.map((n) => n.id));
-
-  const direct = new Map<string, boolean | null>(
-    check(access).map((a) => [`${a.service_id} ${a.access} ${a.table_id}`, a.is_direct]),
-  );
-  const proofs = new Map<string, Evidence[]>();
-  for (const row of check(evidence)) {
-    const list = proofs.get(row.edge_id) ?? [];
-    if (list.length < EVIDENCE_PER_EDGE) list.push({ path: row.path, line: row.line_start });
-    proofs.set(row.edge_id, list);
-  }
-  const owners = new Map<string, string>();
-  for (const n of all) if (n.kind === "service" || (n.kind === "repo" && !reposWithService.has(n.repo_id))) owners.set(n.repo_id, n.name);
-
-  return {
-    nodes: drawn.map((n) => ({
-      id: n.id,
-      kind: n.kind,
-      name: n.name,
-      repo: n.repo_id ? (repoNames.get(n.repo_id) ?? null) : null,
-      summary: n.summary ?? {},
-    })),
-    edges: check(edges)
-      .filter((e) => ids.has(e.src_id) && ids.has(e.dst_id))
-      .map((e) => ({
-        id: e.id,
-        src: e.src_id,
-        dst: e.dst_id,
-        kind: e.kind,
-        confidence: e.confidence,
-        method: e.method,
-        direct: direct.get(`${e.src_id} ${e.kind} ${e.dst_id}`) ?? null,
-        evidence: proofs.get(e.id) ?? [],
-      })),
-    shared: check(shared)
-      .map((t) => ({
-        id: t.table_id,
-        name: t.name,
-        owner: t.owner_repo ? (owners.get(t.owner_repo) ?? null) : null,
-        repos: t.repos,
-        writerRepos: t.writer_repos,
-        directServices: t.direct_services,
-        state: t.state,
-      }))
-      // The ones written without the owner's API first: they break when the owner changes.
-      .sort((a, b) => b.directServices - a.directServices || b.writerRepos - a.writerRepos || a.name.localeCompare(b.name)),
-  };
-}
-
-export type Risk = "high" | "medium" | "low";
-export type RiskRow = {
-  id: string;
-  kind: string;
-  layer: string;
-  name: string;
-  busFactor: number | null;
-  mainPerson: string | null;
-  mainActive: boolean;
-  people: number;
-  lastActivity: string | null;
-  risk: Risk;
-};
-export type Expert = {
-  id: string;
-  name: string;
-  score: number;
-  commits: number;
-  reviews: number;
-  lastAt: string;
-  active: boolean;
-  via: string[];
-};
-export type ExpertTarget = { id: string; kind: string; name: string };
-
-const RISK_ORDER: Record<Risk, number> = { high: 0, medium: 1, low: 2 };
-
-/** Who holds the knowledge of each service and feature (case 3). */
-export async function getKnowledgeRisk(client: Client, workspaceId: string): Promise<RiskRow[]> {
-  const rows = check(
-    await client
-      .from("knowledge_risk")
-      .select("node_id, kind, layer, name, bus_factor, main_person_id, main_active, people, last_activity, risk")
-      .eq("workspace_id", workspaceId)
-      .limit(MAX_ROWS),
-  );
-  const personIds = [...new Set(rows.map((r) => r.main_person_id).filter(Boolean))];
-  const people = personIds.length
-    ? check(await client.from("nodes").select("id, name").in("id", personIds))
-    : [];
-  const names = new Map<string, string>(people.map((p) => [p.id, p.name]));
-  return rows
-    .map((r) => ({
-      id: r.node_id,
-      kind: r.kind,
-      layer: r.layer,
-      name: r.name,
-      busFactor: r.bus_factor,
-      mainPerson: names.get(r.main_person_id) ?? null,
-      mainActive: Boolean(r.main_active),
-      people: r.people,
-      lastActivity: r.last_activity,
-      risk: r.risk as Risk,
+  const owners = new Map([...graph.nodes.values()].filter(isSystem).map((n) => [n.repoId, n.name]));
+  return check(rows)
+    .map((t) => ({
+      id: t.table_id,
+      name: t.name,
+      owner: owners.get(t.owner_repo) ?? null,
+      repos: t.repos,
+      writerRepos: t.writer_repos,
+      directServices: t.direct_services,
+      state: t.state,
     }))
-    .sort((a, b) => RISK_ORDER[a.risk] - RISK_ORDER[b.risk] || a.name.localeCompare(b.name));
+    .sort((a, b) => b.directServices - a.directServices || b.writerRepos - a.writerRepos || a.name.localeCompare(b.name));
+});
+
+/** What knows about a node: a feature through its services, a table through whoever touches it. */
+export function systemsBehind(graph: Graph, id: string): string[] {
+  const node = graph.nodes.get(id);
+  if (!node) return [];
+  if (isSystem(node)) return [id];
+  const around = graph.around.get(id) ?? [];
+  if (node.kind === "domain") {
+    return [...new Set(around.filter((e) => e.kind === "part_of").flatMap((e) => systemsBehind(graph, e.src)))];
+  }
+  const neighbors = around.map((e) => (e.src === id ? e.dst : e.src));
+  return [...new Set(neighbors)].filter((other) => isSystem(graph.nodes.get(other)!));
 }
 
-/** Services, repos without a service, features and domains: what someone can ask an expert about. */
-export async function getExpertTargets(client: Client, workspaceId: string): Promise<ExpertTarget[]> {
-  const rows = check(
-    await client
-      .from("nodes")
-      .select("id, kind, name, repo_id")
-      .eq("workspace_id", workspaceId)
-      .in("kind", ["service", "repo", "feature", "domain"])
-      .order("name")
-      .limit(MAX_ROWS),
-  );
-  const withService = new Set(rows.filter((n) => n.kind === "service").map((n) => n.repo_id));
-  return rows
-    .filter((n) => (n.kind === "service" ? n.repo_id : n.kind !== "repo" || !withService.has(n.repo_id)))
-    .map((n) => ({ id: n.id, kind: n.kind, name: n.name }));
-}
+/** Labels for search lists: everything someone can pick, grouped by kind. */
+export type Target = { id: string; kind: NodeKind; name: string };
 
-export async function getExperts(client: Client, nodeId: string): Promise<Expert[]> {
-  const rows = check(await client.rpc("experts", { p_node_id: nodeId, p_limit: 8 }));
-  return (rows as Array<Record<string, never>>).map((r) => ({
-    id: r.person_id,
-    name: r.name,
-    score: r.score,
-    commits: r.commits,
-    reviews: r.reviews,
-    lastAt: r.last_at,
-    active: r.active,
-    via: r.via ?? [],
-  }));
+export function targetsOf(graph: Graph, kinds: NodeKind[]): Target[] {
+  return [...graph.nodes.values()]
+    .filter((n) => kinds.includes(n.kind))
+    .map(({ id, kind, name }) => ({ id, kind, name }));
 }
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export const isNodeId = (value: unknown): value is string => typeof value === "string" && UUID.test(value);

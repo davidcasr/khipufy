@@ -5,6 +5,7 @@ import { siteUrl } from "@/lib/site";
 import { getTheme } from "@/lib/theme";
 import "@/styles/tokens.css";
 import "@/styles/app.css";
+import "@/styles/workspace.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { meta } = await getText();

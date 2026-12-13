@@ -42,7 +42,7 @@ Khipufy joins three layers in one graph:
 | --- | --- | --- |
 | System | Repos, services, databases, tables, queues, external APIs | Source code and configuration |
 | People | Who wrote and reviewed each service, and how recently | Commits and pull request reviews |
-| Product | Business features and domains | Model-generated summaries (planned) |
+| Product | Business features and domains | Model-generated summaries |
 
 It is for developers about to change shared code, technical leads mapping a system, and anyone joining a company with a large codebase.
 
@@ -65,10 +65,10 @@ Khipufy is an MVP in active development. This table separates what runs today fr
 | Repository scan: SQL, ORM, HTTP, gRPC, queues, databases and git history | Available |
 | Table ownership, readers, writers and direct-access detection | Available |
 | Public demo workspace with 16 scanned repositories | Available |
-| Impact, expertise and vector search queries | In the database schema, not in the interface yet |
-| Navigable ecosystem map and expert finder | Planned |
-| Service summaries and feature detection with Amazon Bedrock | Planned |
-| Bilingual chat and change plan | Planned |
+| Ecosystem map, impact analysis, expert finder and features, in the app and in the demo | Available |
+| Questions answered by walking the graph, without a model | Available |
+| Service summaries and feature detection with Amazon Bedrock | Available |
+| Chat with Amazon Bedrock, vector search in the interface and change plan | Planned |
 
 ## Example: the live demo
 
@@ -163,7 +163,7 @@ flowchart LR
 | Backend | Managed Postgres and Data API from Amplify Gen 3 | The graph, the rules and the limits live next to the data |
 | Sign-in | Better Auth, included in the Amplify backend | Email and password with verification |
 | Scanner | Two Lambda functions deployed with AWS SAM | Scans take up to 15 minutes and stay out of the web app's compute |
-| Chat and summaries (planned) | Amazon Bedrock through the Amplify integration | No API keys to keep |
+| Summaries today, chat planned | Amazon Bedrock through the Amplify integration | No API keys to keep |
 
 ## Security and privacy
 

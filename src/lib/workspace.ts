@@ -4,11 +4,12 @@ import { cache } from "react";
 import { userClient, type Client } from "./backend";
 
 export type RepoStatus = "pending" | "scanning" | "ready" | "failed";
-export type Repo = { id: string; name: string; status: RepoStatus; lastScanAt: string | null };
+export type Repo = { id: string; name: string; branch: string; status: RepoStatus; lastScanAt: string | null };
 export type Workspace = {
   id: string;
   name: string;
   maxRepos: number;
+  answerLocale: string;
   github: { login: string; expiresAt: string | null } | null;
   repos: Repo[];
 };
@@ -25,7 +26,7 @@ export async function getRepos(client: Client, workspaceId: string): Promise<Rep
   const [repos, scans] = await Promise.all([
     client
       .from("repos")
-      .select("id, full_name, status, last_scan_at")
+      .select("id, full_name, default_branch, status, last_scan_at")
       .eq("workspace_id", workspaceId)
       .order("full_name"),
     client
@@ -39,6 +40,7 @@ export async function getRepos(client: Client, workspaceId: string): Promise<Rep
   return check(repos).map((repo) => ({
     id: repo.id,
     name: repo.full_name,
+    branch: repo.default_branch,
     status: repo.status === "scanning" && !open.has(repo.id) ? "failed" : repo.status,
     lastScanAt: repo.last_scan_at,
   }));
@@ -51,7 +53,7 @@ export const getWorkspace = cache(async (): Promise<Workspace | null> => {
   const [workspace] = check(
     await client
       .from("workspaces")
-      .select("id, name, max_repos, github_connections(login, token_expires_at)")
+      .select("id, name, max_repos, answer_locale, github_connections(login, token_expires_at)")
       .eq("is_demo", false)
       .limit(1),
   );
@@ -62,66 +64,45 @@ export const getWorkspace = cache(async (): Promise<Workspace | null> => {
     id: workspace.id,
     name: workspace.name,
     maxRepos: workspace.max_repos,
+    answerLocale: workspace.answer_locale,
     github: github ? { login: github.login, expiresAt: github.token_expires_at } : null,
     repos: await getRepos(client, workspace.id),
   };
 });
 
-export type Access = { service: string; direct: boolean };
-export type TableRow = { name: string; owner: string | null; reads: Access[]; writes: Access[] };
-export type Graph = {
-  counts: Record<"service" | "table" | "topic" | "external" | "person", number>;
-  tables: TableRow[];
-};
+export type Costs = { spent: number; budget: number; byRepo: Map<string, number> };
 
-export async function getGraph(client: Client, workspaceId: string): Promise<Graph> {
-  const count = async (kind: string) => {
-    const { count, error } = await client
-      .from("nodes")
-      .select("id", { count: "exact", head: true })
-      .eq("workspace_id", workspaceId)
-      .eq("kind", kind);
-    if (error) throw new Error(`Database read failed: ${error.code}`);
-    return count ?? 0;
-  };
-  const [nodes, access, service, table, topic, external, person] = await Promise.all([
+/** What the model cost this month. Members only: the demo does not show it. */
+export async function getCosts(client: Client, workspaceId: string): Promise<Costs> {
+  const month = new Date();
+  month.setUTCDate(1);
+  month.setUTCHours(0, 0, 0, 0);
+  const [budget, usage] = await Promise.all([
+    client.from("workspace_budget").select("monthly_budget_usd, spent_usd").eq("workspace_id", workspaceId).single(),
     client
-      .from("nodes")
-      .select("id, kind, name, repo_id")
+      .from("model_usage")
+      .select("cost_usd, scans(repo_id)")
       .eq("workspace_id", workspaceId)
-      .in("kind", ["repo", "service", "table"])
-      .order("name"),
-    client
-      .from("table_access")
-      .select("table_id, service_id, access, owner_repo, is_direct")
-      .eq("workspace_id", workspaceId),
-    count("service"),
-    count("table"),
-    count("topic"),
-    count("external"),
-    count("person"),
+      .gte("created_at", month.toISOString()),
   ]);
-  const all = check(nodes);
-  const names = new Map<string, string>(all.map((node) => [node.id, node.name]));
-  // The service speaks for its repo. A repo without one, such as infrastructure, speaks for itself.
-  const owners = new Map<string, string>(
-    ["repo", "service"].flatMap((kind) =>
-      all.filter((node) => node.kind === kind).map((node) => [node.repo_id, node.name] as const),
-    ),
-  );
-  const rows = new Map<string, TableRow>();
-  for (const edge of check(access)) {
-    const name = names.get(edge.table_id);
-    const service = names.get(edge.service_id);
-    if (!name || !service) continue;
-    const row = rows.get(name) ?? { name, owner: owners.get(edge.owner_repo) ?? null, reads: [], writes: [] };
-    row[edge.access === "writes" ? "writes" : "reads"].push({ service, direct: edge.is_direct === true });
-    rows.set(name, row);
+  const byRepo = new Map<string, number>();
+  for (const row of check(usage)) {
+    const repo = [row.scans].flat()[0]?.repo_id;
+    if (repo) byRepo.set(repo, (byRepo.get(repo) ?? 0) + Number(row.cost_usd));
   }
-  const users = (row: TableRow) => new Set([...row.reads, ...row.writes].map((a) => a.service)).size;
-  return {
-    counts: { service, table, topic, external, person },
-    // The most shared tables first: they are the risky ones to change.
-    tables: [...rows.values()].sort((a, b) => users(b) - users(a) || a.name.localeCompare(b.name)),
-  };
+  const { monthly_budget_usd, spent_usd } = check(budget);
+  return { spent: Number(spent_usd), budget: Number(monthly_budget_usd), byRepo };
+}
+
+export type Member = { userId: string; role: string; since: string };
+
+export async function getMembers(client: Client, workspaceId: string): Promise<Member[]> {
+  const rows = check(
+    await client
+      .from("workspace_members")
+      .select("user_id, role, created_at")
+      .eq("workspace_id", workspaceId)
+      .order("created_at"),
+  );
+  return rows.map((m) => ({ userId: m.user_id, role: m.role, since: m.created_at }));
 }

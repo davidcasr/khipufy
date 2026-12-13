@@ -40,7 +40,7 @@ export default async function Page() {
         <li>{t.paste}</li>
       </ol>
       <ConnectForm text={app} generic={common.error} replacing={workspace.github !== null} />
-      {workspace.github && <Link href="/app">{t.cancel}</Link>}
+      {workspace.github && <Link href="/app/settings">{t.cancel}</Link>}
       <p className="hint">{t.next}</p>
     </Setup>
   );

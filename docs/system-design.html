@@ -122,7 +122,7 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 </head>
 <body>
 <div class="bar"><div>
-<nav aria-label="Secciones"><a href="#principios">Principios</a><a href="#logo">Logo</a><a href="#color">Color</a><a href="#tipografia">Tipografía</a><a href="#espaciado">Espaciado</a><a href="#radios">Radios</a><a href="#tamanos">Tamaños</a><a href="#controles">Controles</a><a href="#grafo">Grafo</a><a href="#iconos">Íconos</a><a href="#voz">Voz</a><a href="#repo">Tokens del repo</a><a href="#excepciones">Excepciones</a></nav>
+<nav aria-label="Secciones"><a href="#principios">Principios</a><a href="#logo">Logo</a><a href="#color">Color</a><a href="#tipografia">Tipografía</a><a href="#espaciado">Espaciado</a><a href="#radios">Radios</a><a href="#tamanos">Tamaños</a><a href="#controles">Controles</a><a href="#pantallas">Pantallas</a><a href="#grafo">Grafo</a><a href="#iconos">Íconos</a><a href="#voz">Voz</a><a href="#repo">Tokens del repo</a><a href="#excepciones">Excepciones</a></nav>
 <button class="btn bar-size" id="theme" type="button">Ver tema claro</button>
 </div></div>
 <main>
@@ -327,6 +327,32 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <div class="card row"><button class="btn primary" type="button">Primario</button><button class="btn" type="button">Secundario</button><button class="btn small" type="button">En tabla</button><input class="input" aria-label="Ejemplo de campo" placeholder="Campo"><span class="chip"><span class="dot" style="background:var(--warning)"></span>billing-svc</span></div>
 </section>
 
+<section id="pantallas"><h2>Pantallas de la app</h2>
+<p class="label">Definido en el proyecto</p>
+<p>Los estilos están en <code>src/styles/workspace.css</code>.</p>
+<div class="table" tabindex="0"><table>
+<thead><tr><th>Pieza</th><th>Medida</th></tr></thead>
+<tbody>
+<tr><td>Barra lateral</td><td>232px de ancho, fija; menos de 900px: menú de hasta 280px sobre la página</td></tr>
+<tr><td>Enlace de la barra lateral</td><td>36px, <code>control-nav</code>; texto de 14px e ícono de 16px</td></tr>
+<tr><td>Barra superior de la app</td><td>64px: ruta, buscador de 36px, EN/ES y tema. Sin la marca, que está en la barra lateral</td></tr>
+<tr><td>Contenido</td><td>Hasta 1440px de ancho; columna derecha de 320px</td></tr>
+<tr><td>Título de pantalla</td><td><code>h2</code>, 28px</td></tr>
+<tr><td>Control segmentado</td><td>36px por fuera, 2px de borde interior, letra de 13px</td></tr>
+<tr><td>Buscador de una pantalla</td><td>48px, <code>control-lg</code></td></tr>
+<tr><td>Barra de puntaje y de avance</td><td>6px, <code>radius-full</code>, en <code>text</code></td></tr>
+<tr><td>Avatar</td><td>28, 36 o 64px, con iniciales en mono. Nunca fotos</td></tr>
+<tr><td>Fondo del mapa</td><td>Puntos de 1px en <code>border</code> cada 16px</td></tr>
+<tr><td>Zoom del mapa</td><td>De 75 a 150 %. Lo elige la persona; al alejar, los nodos y su zona táctil se encogen con el mapa</td></tr>
+<tr><td>Botones del mapa y del panel del nodo</td><td>32px, <code>control-sm</code>, como en las tablas</td></tr>
+<tr><td>Título del primer hallazgo</td><td><code>h1</code>, 40px</td></tr>
+<tr><td>Lista de funcionalidades</td><td>Columna de 240px</td></tr>
+<tr><td>Columna lateral de la configuración inicial</td><td>360px</td></tr>
+<tr><td>Marca de acceso (escribe o lee)</td><td>24px, mono, con texto para lector de pantalla</td></tr>
+<tr><td>Pestañas de la configuración</td><td>Texto de 14px con línea inferior de 2px; táctil de 44px</td></tr>
+</tbody></table></div>
+</section>
+
 <section id="grafo"><h2>Grafo</h2>
 <p class="label">Definido en el proyecto</p>
 <ul>
@@ -336,6 +362,11 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <li><code>info</code> también marca una tabla sin dueño detectado, lo que hay que revisar a mano y las aristas del nodo seleccionado.</li>
 <li>Riesgo de conocimiento: <code>danger</code> para alto (lo sabe una persona y el autor principal se fue), <code>warning</code> para medio y <code>success</code> para bajo, siempre con la palabra al lado.</li>
 <li>Chip de nodo del mapa: un botón de <code>control-sm</code> (32px), padding lateral <code>space-3</code>, texto de 12px mono y <code>radius-full</code>. Las filas van cada <code>space-12</code> (48px), así su zona táctil de 44px no se cruza con la de al lado.</li>
+<li>En el mapa las aristas son tramos rectos con ángulos de 90 grados: 1.5px, y 2px las del nodo seleccionado.</li>
+<li>Impacto: <code>danger</code> para lo que se rompe, <code>warning</code> para lo probablemente afectado e <code>info</code> para lo que hay que revisar a mano (confianza menor a 0.60). Siempre con la palabra al lado.</li>
+<li>El acceso directo a la base de datos también usa 2px en el mapa.</li>
+<li>Personas: punto <code>success</code> con actividad en los últimos 180 días y <code>warning</code> sin ella, siempre con el texto al lado.</li>
+<li>Dibujo del khipu: una cuerda horizontal (lo que cambia), cuerdas verticales (a quién llega) y un nudo en cada una.</li>
 <li>Un estado nunca se comunica solo con color: lleva texto visible o para lector de pantalla.</li>
 </ul>
 <h3>Confianza de una conexión</h3>

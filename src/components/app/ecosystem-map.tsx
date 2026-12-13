@@ -3,51 +3,60 @@
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { format, type Dictionary, type Locale } from "@/i18n";
-import type { EcosystemMap, MapEdge, MapKind, MapNode, SharedTable } from "@/lib/graph";
+import type { NodeKind, SharedTable } from "@/lib/graph";
+import type { MapData, MapEdge, MapLayer, MapNode } from "@/lib/map";
+import { dashOf, EvidenceList, hrefOf, Icon, LineSample, PersonRow, relationText, summaryOf } from "./ui";
 
-type Text = Dictionary["app"]["map"];
+type App = Dictionary["app"];
 
-/** Systems on the left, what they touch to the right: straight cords, like a khipu. */
-const COLUMN: Record<MapKind, number> = { service: 0, repo: 0, topic: 1, table: 2, database: 3, external: 3 };
-/** Left edge and width of each column, in % of the map: queue and external names are shorter. */
-const COLUMNS = [
-  [0, 30],
-  [30, 18],
-  [48, 30],
-  [78, 22],
-] as const;
-/** Width of a node, as a share of its column: the rest is room for the cords. */
-const NODE = 0.86;
+const COLUMN: Record<MapLayer, Partial<Record<NodeKind, number>>> = {
+  system: { service: 0, repo: 0, topic: 1, table: 2, database: 3, external: 3 },
+  product: { domain: 0, feature: 1, service: 2, repo: 2 },
+  people: { person: 0, service: 1, repo: 1 },
+};
+/**
+ * Left edge and width of each column, in % of the map. The space between two columns is where the
+ * cords turn. The systems leave room on their left for the calls between them.
+ */
+const COLUMNS: Record<MapLayer, [number, number][]> = {
+  system: [[8, 22], [35, 12], [51, 27], [84, 16]],
+  product: [[0, 22], [34, 30], [76, 24]],
+  people: [[0, 32], [64, 36]],
+};
 const STATE_DOT = { direct: "warning", no_owner: "info", shared: "" } as const;
+const ZOOMS = [0.75, 1, 1.25, 1.5];
 
 type Placed = MapNode & { column: number; row: number };
-
-/** Solid when sure, dashed when likely, dotted when someone should check it by hand. */
-export function dashOf(confidence: number) {
-  if (confidence >= 0.8) return undefined;
-  return confidence >= 0.6 ? "8 6" : "1 7";
-}
 
 const average = (values: number[]) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : Infinity);
 
 /** Columns by kind; inside each, nodes sit near what they connect to, so fewer cords cross. */
-function layout(nodes: MapNode[], edges: MapEdge[]) {
+function layout(layer: MapLayer, nodes: MapNode[], edges: MapEdge[]) {
   const neighbors = new Map<string, string[]>();
   for (const { src, dst } of edges) {
     neighbors.set(src, [...(neighbors.get(src) ?? []), dst]);
     neighbors.set(dst, [...(neighbors.get(dst) ?? []), src]);
   }
-  const columns: MapNode[][] = COLUMNS.map(() => []);
-  for (const node of nodes) columns[COLUMN[node.kind]].push(node);
+  const columns: MapNode[][] = COLUMNS[layer].map(() => []);
+  for (const node of nodes) columns[COLUMN[layer][node.kind] ?? 0].push(node);
+  // Positions go from 0 to 1, so a short column and a tall one can be compared.
   const rank = new Map<string, number>();
+  const number = (list: MapNode[]) => list.forEach((n, i) => rank.set(n.id, (i + 0.5) / list.length));
   const order = (column: number) => {
-    const list = columns[column];
-    const score = new Map(list.map((n) => [n.id, average((neighbors.get(n.id) ?? []).map((id) => rank.get(id)).filter((r) => r !== undefined) as number[])]));
-    list.sort((a, b) => score.get(a.id)! - score.get(b.id)! || a.name.localeCompare(b.name));
-    list.forEach((n, i) => rank.set(n.id, i));
+    const own = new Set(columns[column].map((n) => n.id));
+    const score = new Map(
+      columns[column].map((n) => {
+        const others = (neighbors.get(n.id) ?? []).filter((id) => !own.has(id) && rank.has(id));
+        return [n.id, average(others.map((id) => rank.get(id)!))];
+      }),
+    );
+    columns[column].sort((a, b) => score.get(a.id)! - score.get(b.id)! || a.name.localeCompare(b.name));
+    number(columns[column]);
   };
-  columns[0].sort((a, b) => a.name.localeCompare(b.name)).forEach((n, i) => rank.set(n.id, i));
-  for (const column of [2, 1, 3, 0, 2, 1, 3]) order(column);
+  const anchor = layer === "system" ? 0 : columns.length - 1;
+  number(columns[anchor].sort((a, b) => a.name.localeCompare(b.name)));
+  const rest = columns.map((_, i) => i).filter((i) => i !== anchor);
+  for (const column of [...rest, anchor, ...rest, anchor, ...rest]) order(column);
 
   const rows = Math.max(1, ...columns.map((c) => c.length));
   const placed = new Map<string, Placed>();
@@ -59,115 +68,124 @@ function layout(nodes: MapNode[], edges: MapEdge[]) {
   return { placed, rows };
 }
 
-function LineSample({ confidence, direct }: { confidence: number; direct?: boolean }) {
-  return (
-    <svg className={direct ? "line-sample direct" : "line-sample"} viewBox="0 0 24 8" aria-hidden="true">
-      <line x1="1" y1="4" x2="23" y2="4" strokeDasharray={dashOf(confidence)} className={confidence < 0.6 ? "dots" : undefined} />
-    </svg>
-  );
+/** A cord with right angles. Each source turns at its own place, so cords don't pile up. */
+function route(layer: MapLayer, a: Placed, b: Placed, rows: number): string {
+  const columns = COLUMNS[layer];
+  const lane = 0.1 + (0.75 * (a.row + 0.5)) / rows;
+  if (a.column === b.column) {
+    const [x] = columns[a.column];
+    return `M${x} ${a.row + 0.35}H${x * lane}V${b.row + 0.65}H${x}`;
+  }
+  const [left, right] = a.column < b.column ? [a, b] : [b, a];
+  const [x, width] = columns[left.column];
+  const gapStart = columns[right.column - 1][0] + columns[right.column - 1][1];
+  const end = columns[right.column][0];
+  return `M${x + width} ${left.row + 0.5}H${gapStart + (end - gapStart) * lane}V${right.row + 0.5}H${end}`;
 }
 
-function SharedTables({ shared, text, onSelect }: { shared: SharedTable[]; text: Text; onSelect: (id: string) => void }) {
+function SharedTables({ shared, text, onSelect }: { shared: SharedTable[]; text: App["map"]; onSelect: (id: string) => void }) {
   const direct = shared.filter((t) => t.state === "direct").length;
   return (
     <section className="stack">
       <div>
         <h2>{text.sharedTitle}</h2>
-        <p className="muted">
-          {shared.length === 0
-            ? text.sharedNone
-            : `${format(text.sharedLead, { count: shared.length })} ${format(text.sharedDirect, { count: direct })}`}
-        </p>
+        <p className="muted">{`${format(text.sharedLead, { count: shared.length })} ${format(text.sharedDirect, { count: direct })}`}</p>
       </div>
-      {shared.length > 0 && (
-        <div className="card table">
-          <table>
-            <thead>
-              <tr>
-                <th>{text.table}</th>
-                <th>{text.owner}</th>
-                <th>{text.repos}</th>
-                <th>{text.writers}</th>
-                <th>{text.directSystems}</th>
+      <div className="card table">
+        <table>
+          <thead>
+            <tr>
+              <th>{text.table}</th>
+              <th>{text.owner}</th>
+              <th>{text.repos}</th>
+              <th>{text.writers}</th>
+              <th>{text.directSystems}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shared.map((t) => (
+              <tr key={t.id}>
+                <td>
+                  <button type="button" className="link mono status" onClick={() => onSelect(t.id)}>
+                    {STATE_DOT[t.state] && <span className={`dot ${STATE_DOT[t.state]}`} />}
+                    {t.name}
+                    <span className="sr-only"> ({text.states[t.state]})</span>
+                  </button>
+                </td>
+                <td className="mono">{t.owner ?? text.unknownOwner}</td>
+                <td className="mono">{t.repos}</td>
+                <td className="mono">{t.writerRepos}</td>
+                <td className="mono">{t.directServices}</td>
               </tr>
-            </thead>
-            <tbody>
-              {shared.map((t) => (
-                <tr key={t.id}>
-                  <td>
-                    <button type="button" className="link mono status" onClick={() => onSelect(t.id)}>
-                      {STATE_DOT[t.state] && <span className={`dot ${STATE_DOT[t.state]}`} />}
-                      {t.name}
-                      <span className="sr-only"> ({text.states[t.state]})</span>
-                    </button>
-                  </td>
-                  <td className="mono">{t.owner ?? text.unknownOwner}</td>
-                  <td className="mono">{t.repos}</td>
-                  <td className="mono">{t.writerRepos}</td>
-                  <td className="mono">{t.directServices}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }
 
 type Relation = { edge: MapEdge; other: MapNode; outgoing: boolean };
-
-function Details({
-  node,
-  relations,
-  state,
-  text,
-  locale,
-  expertsHref,
-  onSelect,
-}: {
+type DetailsProps = {
   node: MapNode;
   relations: Relation[];
   state: SharedTable | undefined;
-  text: Text;
+  experts: { id: string; name: string }[];
+  text: App;
   locale: Locale;
-  expertsHref: string;
+  base: string;
   onSelect: (id: string | null) => void;
-}) {
+};
+
+function Details({ node, relations, state, experts, text, locale, base, onSelect }: DetailsProps) {
+  const t = text.map;
   const groups = new Map<string, Relation[]>();
   for (const r of relations) {
-    const label = (r.outgoing ? text.relations.out : text.relations.in)[r.edge.kind as keyof Text["relations"]["out"]] ?? r.edge.kind;
+    const label = relationText(text, r.edge.kind, r.outgoing);
     groups.set(label, [...(groups.get(label) ?? []), r]);
   }
-  const summary = node.summary[locale] ?? node.summary.en;
+  const summary = summaryOf(node, locale);
+  // People and domains have no summary, and nothing depends on them.
+  const plain = node.kind === "person" || node.kind === "domain";
   return (
     <div className="stack">
       <div className="split">
         <p className="label">{text.kinds[node.kind]}</p>
-        <button type="button" className="btn" onClick={() => onSelect(null)}>
-          {text.clear}
+        <button type="button" className="btn small" onClick={() => onSelect(null)}>
+          {t.clear}
         </button>
       </div>
-      <h3 className="node-title">{node.name}</h3>
-      {node.repo && node.kind !== "repo" && (
-        <p className="hint">
-          {text.repo} <span className="mono">{node.repo}</span>
-        </p>
-      )}
+      <h2 className="node-title">{node.name}</h2>
       {state && (
         <p className="status hint">
           {STATE_DOT[state.state] && <span className={`dot ${STATE_DOT[state.state]}`} />}
-          {text.states[state.state]}
+          {t.states[state.state]}
         </p>
       )}
-      <div>
-        <p className="label">{text.summary}</p>
-        <p className={summary ? undefined : "muted"}>{summary ?? text.noSummary}</p>
+      {!plain && <p className={summary ? undefined : "muted"}>{summary ?? text.common.noSummary}</p>}
+      <div className="panel-actions">
+        {!plain && node.kind !== "feature" && (
+          <Link href={`${base}/impact?node=${node.id}`} className="btn">
+            {t.impact}
+          </Link>
+        )}
+        <Link href={hrefOf(base, node)} className="btn">
+          {t.open}
+        </Link>
       </div>
-      {(node.kind === "service" || node.kind === "repo") && <Link href={expertsHref}>{text.experts}</Link>}
+      {experts.length > 0 && (
+        <div>
+          <h3 className="label">{t.knows}</h3>
+          <div className="rows">
+            {experts.map((p) => (
+              <PersonRow key={p.id} person={p} base={base} />
+            ))}
+          </div>
+        </div>
+      )}
       {[...groups].map(([label, list]) => (
         <div key={label} className="relations">
-          <p className="label">{label}</p>
+          <h3 className="label">{label}</h3>
           <ul>
             {list.map(({ edge, other }) => (
               <li key={edge.id}>
@@ -175,17 +193,15 @@ function Details({
                   {edge.direct && <span className="dot warning" />}
                   {other.name}
                 </button>
-                <p className="hint status">
-                  <LineSample confidence={edge.confidence} direct={edge.direct === true} />
-                  {text.confidence} {edge.confidence.toFixed(2)}
-                  {edge.direct && ` · ${text.direct}`}
-                  {edge.method === "llm" && ` · ${text.byModel}`}
-                </p>
-                {edge.evidence.map((e) => (
-                  <p key={`${e.path}:${e.line}`} className="hint mono evidence">
-                    {e.path}:{e.line}
+                {edge.confidence !== null && (
+                  <p className="hint status">
+                    <LineSample confidence={edge.confidence} direct={edge.direct === true} />
+                    {text.common.confidence} {edge.confidence.toFixed(2)}
+                    {edge.direct && ` · ${text.common.direct}`}
+                    {edge.method === "llm" && ` · ${text.common.byModel}`}
                   </p>
-                ))}
+                )}
+                {edge.evidence.length > 0 && <EvidenceList list={edge.evidence} />}
               </li>
             ))}
           </ul>
@@ -195,35 +211,23 @@ function Details({
   );
 }
 
-export function EcosystemMapView({
-  map,
-  text,
-  locale,
-  expertsBase,
-}: {
-  map: EcosystemMap;
-  text: Text;
-  locale: Locale;
-  /** Page of the expert finder; the node id goes in ?node= */
-  expertsBase: string;
-}) {
+export function EcosystemMapView({ map, text, locale, base }: { map: MapData; text: App; locale: Locale; base: string }) {
   const [selected, setSelected] = useState<string | null>(null);
-  const [onlyShared, setOnlyShared] = useState(false);
+  const [onlyDirect, setOnlyDirect] = useState(false);
+  const [zoom, setZoom] = useState(1);
   const panel = useRef<HTMLElement>(null);
+  const t = text.map;
+  const { layer } = map;
 
-  const shared = useMemo(() => new Map(map.shared.map((t) => [t.id, t])), [map.shared]);
+  const shared = useMemo(() => new Map(map.shared.map((table) => [table.id, table])), [map.shared]);
+  const hasDirect = map.edges.some((e) => e.direct);
   const { nodes, edges } = useMemo(() => {
-    if (!onlyShared) return map;
-    const touching = new Set(
-      map.edges.filter((e) => (e.kind === "reads" || e.kind === "writes") && shared.has(e.dst)).map((e) => e.src),
-    );
-    const kept = new Set([...shared.keys(), ...touching]);
-    return {
-      nodes: map.nodes.filter((n) => kept.has(n.id)),
-      edges: map.edges.filter((e) => kept.has(e.src) && kept.has(e.dst) && e.kind !== "owns"),
-    };
-  }, [map, onlyShared, shared]);
-  const { placed, rows } = useMemo(() => layout(nodes, edges), [nodes, edges]);
+    if (!onlyDirect) return map;
+    const direct = map.edges.filter((e) => e.direct);
+    const kept = new Set(direct.flatMap((e) => [e.src, e.dst]));
+    return { nodes: map.nodes.filter((n) => kept.has(n.id)), edges: direct };
+  }, [map, onlyDirect]);
+  const { placed, rows } = useMemo(() => layout(layer, nodes, edges), [layer, nodes, edges]);
 
   const current = selected ? placed.get(selected) : undefined;
   const relations: Relation[] = current
@@ -238,107 +242,123 @@ export function EcosystemMapView({
 
   // A table picked in the list stays visible when the filter hides it.
   const select = (id: string | null) => {
-    if (id && !placed.has(id)) setOnlyShared(false);
+    if (id && !placed.has(id)) setOnlyDirect(false);
     setSelected(id === selected ? null : id);
     // On narrow screens the details sit below the map: bring them into view.
-    if (id && window.matchMedia("(max-width: 1099px)").matches) {
+    if (id && window.matchMedia("(max-width: 1199px)").matches) {
       requestAnimationFrame(() => panel.current?.scrollIntoView({ block: "nearest" }));
     }
   };
 
-  if (map.nodes.length === 0) return <p className="muted">{text.empty}</p>;
+  if (map.nodes.length === 0) return <p className="card pad muted">{layer === "system" ? t.empty : t.emptyLayer}</p>;
 
-  const drawn = edges.flatMap((edge) => {
-    const a = placed.get(edge.src);
-    const b = placed.get(edge.dst);
-    if (!a || !b || a.column === b.column) return [];
-    const [left, right] = a.column < b.column ? [a, b] : [b, a];
-    const [x, width] = COLUMNS[left.column];
-    return [{ edge, x1: x + width * NODE, y1: left.row + 0.5, x2: COLUMNS[right.column][0], y2: right.row + 0.5 }];
-  });
-
+  const step = ZOOMS.indexOf(zoom);
+  const columns = COLUMNS[layer];
   return (
-    <div className="stack">
-      <SharedTables shared={map.shared} text={text} onSelect={select} />
-
-      <div className="split">
-        <label className="option">
-          <input type="checkbox" checked={onlyShared} onChange={(e) => setOnlyShared(e.target.checked)} />
-          {text.onlyShared}
-        </label>
-        <ul className="legend hint" aria-label={text.legend}>
-          <li>
-            <LineSample confidence={1} /> {text.legendSolid}
-          </li>
-          <li>
-            <LineSample confidence={0.7} /> {text.legendDashed}
-          </li>
-          <li>
-            <LineSample confidence={0.5} /> {text.legendDotted}
-          </li>
-          <li>
-            <LineSample confidence={1} direct /> {text.legendDirect}
-          </li>
-        </ul>
-      </div>
-
+    <>
       <div className="map-layout">
-        <div className="card map-scroll" role="region" aria-label={text.title} tabIndex={0}>
-          <p className="hint map-wide">{text.wide}</p>
-          <div className="map-columns" aria-hidden="true">
-            {text.columns.map((label) => (
-              <p key={label} className="label">
-                {label}
-              </p>
-            ))}
+        <div className="card">
+          <div className="map-tools">
+            {hasDirect && (
+              <label className="option">
+                <input type="checkbox" checked={onlyDirect} onChange={(e) => setOnlyDirect(e.target.checked)} />
+                {t.onlyDirect}
+              </label>
+            )}
+            <div className="zoom">
+              <button type="button" className="btn small" aria-label={t.zoomOut} disabled={step === 0} onClick={() => setZoom(ZOOMS[step - 1])}>
+                <Icon name="minus" />
+              </button>
+              <button type="button" className="btn small" onClick={() => setZoom(1)}>
+                {t.fit}
+              </button>
+              <button
+                type="button"
+                className="btn small"
+                aria-label={t.zoomIn}
+                disabled={step === ZOOMS.length - 1}
+                onClick={() => setZoom(ZOOMS[step + 1])}
+              >
+                <Icon name="plus" />
+              </button>
+            </div>
           </div>
-          <div className="map" style={{ "--rows": rows } as React.CSSProperties} data-selected={current ? "" : undefined}>
-            <svg viewBox={`0 0 100 ${rows}`} preserveAspectRatio="none" aria-hidden="true">
-              {drawn.map(({ edge, x1, y1, x2, y2 }) => {
-                const lit = current && (edge.src === current.id || edge.dst === current.id);
-                const tone = edge.direct ? "direct" : lit ? "lit" : "";
-                return (
-                  <line
-                    key={edge.id}
-                    x1={x1}
-                    y1={y1}
-                    x2={x2}
-                    y2={y2}
-                    className={`cord ${tone} ${edge.confidence < 0.6 ? "dots" : ""} ${current && !lit ? "faded" : ""}`}
-                    strokeDasharray={dashOf(edge.confidence)}
-                  />
-                );
-              })}
-            </svg>
-            <ul>
-              {[...placed.values()].map((n) => {
-                const state = shared.get(n.id)?.state;
-                const faded = current && n.id !== current.id && !related.has(n.id);
-                return (
-                  <li
-                    key={n.id}
-                    style={{ "--x": `${COLUMNS[n.column][0]}%`, "--width": `${COLUMNS[n.column][1] * NODE}%`, "--row": n.row } as React.CSSProperties}
-                  >
-                    <button
-                      type="button"
-                      className={`node${faded ? " faded" : ""}`}
-                      aria-pressed={n.id === selected}
-                      title={n.name}
-                      onClick={() => select(n.id)}
-                    >
-                      {state && STATE_DOT[state] && <span className={`dot ${STATE_DOT[state]}`} />}
-                      <span className="node-name">{n.name}</span>
-                      <span className="sr-only">
-                        {" "}
-                        ({text.kinds[n.kind]}
-                        {state ? `, ${text.states[state]}` : ""})
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
+          <p className="hint map-wide">{t.wide}</p>
+          <div className="map-scroll" role="region" aria-label={t.title} tabIndex={0}>
+            <div className="map-canvas" style={{ zoom }}>
+              <div className="map-columns" aria-hidden="true">
+                {t.columns[layer].map((label, i) => (
+                  <p key={label} className="label" style={{ "--x": `${columns[i][0]}%` } as React.CSSProperties}>
+                    {label}
+                  </p>
+                ))}
+              </div>
+              <div className="map" style={{ "--rows": rows } as React.CSSProperties}>
+                <svg viewBox={`0 0 100 ${rows}`} preserveAspectRatio="none" aria-hidden="true">
+                  {edges.map((edge) => {
+                    const a = placed.get(edge.src);
+                    const b = placed.get(edge.dst);
+                    if (!a || !b) return null;
+                    const lit = current && (edge.src === current.id || edge.dst === current.id);
+                    const tone = edge.direct ? "direct" : lit ? "lit" : "";
+                    const dots = edge.confidence !== null && edge.confidence < 0.6 ? "dots" : "";
+                    return (
+                      <path
+                        key={edge.id}
+                        d={route(layer, a, b, rows)}
+                        className={`cord ${tone} ${dots} ${current && !lit ? "faded" : ""}`}
+                        strokeDasharray={dashOf(edge.confidence)}
+                      />
+                    );
+                  })}
+                </svg>
+                <ul>
+                  {[...placed.values()].map((n) => {
+                    const state = shared.get(n.id)?.state;
+                    const faded = current && n.id !== current.id && !related.has(n.id);
+                    const [x, width] = columns[n.column];
+                    return (
+                      <li key={n.id} style={{ "--x": `${x}%`, "--width": `${width}%`, "--row": n.row } as React.CSSProperties}>
+                        <button
+                          type="button"
+                          className={`node${faded ? " faded" : ""}`}
+                          aria-pressed={n.id === selected}
+                          title={n.name}
+                          onClick={() => select(n.id)}
+                        >
+                          {state && STATE_DOT[state] && <span className={`dot ${STATE_DOT[state]}`} />}
+                          <span className="node-name">{n.name}</span>
+                          <span className="sr-only">
+                            {" "}
+                            ({text.kinds[n.kind]}
+                            {state ? `, ${t.states[state]}` : ""})
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </div>
+          </div>
+          {layer !== "people" && (
+            <ul className="legend hint" aria-label={t.legend}>
+              <li>
+                <LineSample confidence={1} /> {t.legendSolid}
+              </li>
+              <li>
+                <LineSample confidence={0.7} /> {t.legendDashed}
+              </li>
+              <li>
+                <LineSample confidence={0.5} /> {t.legendDotted}
+              </li>
+              {layer === "system" && (
+                <li>
+                  <LineSample confidence={1} direct /> {t.legendDirect}
+                </li>
+              )}
             </ul>
-          </div>
+          )}
         </div>
 
         <aside ref={panel} className="card panel" aria-live="polite">
@@ -347,16 +367,18 @@ export function EcosystemMapView({
               node={current}
               relations={relations}
               state={shared.get(current.id)}
+              experts={layer === "people" ? [] : (map.experts[current.id] ?? [])}
               text={text}
               locale={locale}
-              expertsHref={`${expertsBase}?node=${current.id}`}
+              base={base}
               onSelect={select}
             />
           ) : (
-            <p className="muted">{text.selectHint}</p>
+            <p className="muted">{t.selectHint}</p>
           )}
         </aside>
       </div>
-    </div>
+      {map.shared.length > 0 && <SharedTables shared={map.shared} text={t} onSelect={select} />}
+    </>
   );
 }

@@ -8,7 +8,7 @@ import { callScanApi } from "@/lib/scan-api";
 import { getWorkspace } from "@/lib/workspace";
 
 type App = Dictionary["app"];
-export type WorkspaceState = { error?: "name" | "generic" };
+export type WorkspaceState = { error?: "name" | "generic"; saved?: boolean };
 export type ConnectState = { error?: keyof App["connect"]["errors"] | "generic" };
 export type ReposState = { error?: keyof App["repos"]["errors"] };
 
@@ -58,12 +58,32 @@ export async function createWorkspace(_: WorkspaceState, form: FormData): Promis
   redirect("/app/connect");
 }
 
+export async function updateWorkspace(_: WorkspaceState, form: FormData): Promise<WorkspaceState> {
+  const client = await userClient();
+  if (!client) redirect("/sign-in");
+  const workspace = await getWorkspace();
+  if (!workspace) redirect("/app/new");
+  const name = String(form.get("name") ?? "").trim();
+  const locale = form.get("locale");
+  if (name.length < 2 || name.length > 80 || slugify(name).length < 2) return { error: "name" };
+  // Row level security only lets an owner change it: for anyone else no row comes back.
+  const { data, error } = await client
+    .from("workspaces")
+    .update({ name, answer_locale: isLocale(locale) ? locale : "en" })
+    .eq("id", workspace.id)
+    .select("id");
+  if (error || data?.length !== 1) return { error: "generic" };
+  revalidatePath("/app", "layout");
+  return { saved: true };
+}
+
 export async function connectGithub(_: ConnectState, form: FormData): Promise<ConnectState> {
   const token = String(form.get("token") ?? "").trim();
   if (!/^github_pat_[A-Za-z0-9_]{20,255}$/.test(token)) return { error: "token_format" };
   const { error } = await callScanApi("connect", { token });
   if (error) return { error: known(CONNECT_ERRORS, error) ?? "generic" };
-  redirect("/app");
+  const workspace = await getWorkspace();
+  redirect(workspace?.repos.length ? "/app/settings" : "/app/add");
 }
 
 async function startScans(repoIds: string[]): Promise<ReposState> {
@@ -98,12 +118,12 @@ export async function addRepos(_: ReposState, form: FormData): Promise<ReposStat
   if (added.error) return { error: known(SCAN_ERRORS, added.error.message) ?? "scan_failed" };
   // If a scan does not start, its repo is already listed with a button to try again.
   await startScans(added.data.map((repo: { id: string }) => repo.id));
-  redirect("/app");
+  redirect("/app/scan");
 }
 
 export async function rescanRepo(_: ReposState, form: FormData): Promise<ReposState> {
   const result = await startScans([String(form.get("id"))]);
-  revalidatePath("/app");
+  revalidatePath("/app", "layout");
   return result;
 }
 
@@ -111,6 +131,6 @@ export async function removeRepo(_: ReposState, form: FormData): Promise<ReposSt
   const client = await userClient();
   if (!client) redirect("/sign-in");
   const { error } = await client.from("repos").delete().eq("id", String(form.get("id")));
-  revalidatePath("/app");
+  revalidatePath("/app", "layout");
   return error ? { error: "remove_failed" } : {};
 }
