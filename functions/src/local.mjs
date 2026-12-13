@@ -4,7 +4,8 @@ import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { classify, MAX_FILE_BYTES, scanRepo } from "./scanner/index.mjs";
 
-export function scanFolder(folder, fullName, knownRepos) {
+/** @param {string} [skipAuthor] author whose commits are not work on the code, such as whoever published a copy */
+export function scanFolder(folder, fullName, knownRepos, skipAuthor) {
   const git = (...args) =>
     execFileSync("git", ["-C", folder, "-c", "core.quotepath=off", ...args], { encoding: "utf8", maxBuffer: 1 << 28 });
   const files = git("ls-files", "-z")
@@ -19,6 +20,7 @@ export function scanFolder(folder, fullName, knownRepos) {
       const [name, email, date] = header.split("\0");
       const sum = (column) => stats.reduce((total, line) => total + (Number(line.split("\t")[column]) || 0), 0);
       return { name, email, login: null, date, additions: sum(0), deletions: sum(1) };
-    });
+    })
+    .filter((commit) => commit.name !== skipAuthor);
   return scanRepo({ fullName, commitSha: git("rev-parse", "HEAD").trim(), files, commits, knownRepos });
 }

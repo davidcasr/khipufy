@@ -1,8 +1,9 @@
 import "server-only";
-import { cache } from "react";
-import type { Scope } from "./scope";
+import { oncePerScope, type Scope } from "./scope";
 
 export type Text2 = { en?: string; es?: string };
+/** Features also say the same without jargon, and the business rules behind them. */
+export type Summary = Text2 & { en_plain?: string; es_plain?: string; rules?: Text2[] };
 export type NodeKind =
   | "service"
   | "repo"
@@ -34,7 +35,7 @@ export type GraphNode = {
   /** Full name of its repo on GitHub. */
   repo: string | null;
   language: string | null;
-  summary: Text2;
+  summary: Summary;
   confidence: number;
 };
 export type GraphEdge = {
@@ -78,7 +79,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isNodeId = (value: unknown): value is string => typeof value === "string" && UUID.test(value);
 
 /** Systems and product of a workspace, and how they connect. Read once per request. */
-export const getGraph = cache(async ({ client, workspaceId, repos }: Scope): Promise<Graph> => {
+export const getGraph = oncePerScope(async ({ client, workspaceId, repos }: Scope): Promise<Graph> => {
   const [nodeRows, edgeRows, access] = await Promise.all([
     client
       .from("nodes")
@@ -184,7 +185,7 @@ export type SharedTable = {
 };
 
 /** Tables used by more than one repo. The ones reached without the owner's API come first. */
-export const getSharedTables = cache(async (scope: Scope): Promise<SharedTable[]> => {
+export const getSharedTables = oncePerScope(async (scope: Scope): Promise<SharedTable[]> => {
   const [graph, rows] = await Promise.all([
     getGraph(scope),
     scope.client

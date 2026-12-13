@@ -218,7 +218,7 @@ export const en = {
   footer: { built: "Built on AWS Amplify.", privacy: "Privacy", github: "GitHub" },
   privacy: {
     title: "Privacy",
-    updated: "Last updated: December 12, 2026",
+    updated: "Last updated: December 13, 2026",
     back: "Back to home",
     sections: [
       {
@@ -236,6 +236,10 @@ export const en = {
       {
         title: "People in your git history",
         text: "We store contributors' names, commit and review counts, and dates. Their emails are stored only as a hash.",
+      },
+      {
+        title: "Your questions",
+        text: "Questions go to a model on Amazon Bedrock, with the part of the graph they need. We don't store the questions or the answers. To limit questions per day we keep a hash of your account or IP address for about two days, and its key changes every day.",
       },
       {
         title: "Where it lives",
@@ -603,6 +607,31 @@ export const en = {
         modify: "Heads up: I plan to change how {name} works. Khipufy shows it reaches {systems}. Can you check your side?",
       },
       more: "{count} more",
+      plan: {
+        title: "Change plan",
+        hint: "In the order that breaks nothing.",
+        copy: "Copy checklist",
+        copied: "Copied",
+        talk: "Tell",
+        tell: "Tell {person}.",
+        agree: "Agree on the change to {name} with {system}, its owner.",
+        self: "Agree on the change to {name} with whoever knows it best.",
+        noOwner: "Decide who approves changes to {name}: the scan found no owner.",
+        prepare: {
+          rename: "Add the new name and keep {name} working next to it.",
+          remove: "Announce the date and stop new uses of {name}.",
+          modify: "Ship the new behavior of {name} next to the current one.",
+        },
+        update: "Update {system}: {why}.",
+        check: "Check {system} by hand: {why}, but the scan isn't sure.",
+        test: "Test {system}: {why}.",
+        features: "Test these features with product or QA: {features}.",
+        finish: {
+          rename: "When nothing uses the old name, remove {name}.",
+          remove: "When nothing uses it, remove {name}.",
+          modify: "When everyone uses the new behavior, turn off the old one in {name}.",
+        },
+      },
     },
     ask: {
       metaTitle: "Ask · Khipufy",
@@ -638,6 +667,29 @@ export const en = {
       sources: "Sources",
       noSources: "This answer comes from the graph and the git history, not from one line of code.",
       path: "Path in the graph",
+      chat: {
+        lead: "Ask in English or Spanish what breaks, who knows it or how it works. Answers come from the graph, with their sources.",
+        followUp: "Ask something else…",
+        stop: "Stop",
+        thinking: "Reading the graph…",
+        steps: {
+          search_graph: "Looking for the right names…",
+          overview: "Looking at the whole company…",
+          describe_node: "Reading its connections…",
+          analyze_impact: "Following what depends on it…",
+          find_experts: "Looking for who knows it…",
+          describe_person: "Reading what they know…",
+        },
+        note: "Written by a model from the graph. Check the sources before you act on it.",
+        plan: "Open the change plan for {name}",
+        withoutModel: "Answer without the model",
+        errors: {
+          question_limit_reached: "You've asked all the demo questions for today. The graph can still answer on its own.",
+          budget_reached: "The model budget for this month is used up. The graph can still answer on its own.",
+          not_signed_in: "Your session ended. Sign in again to keep asking.",
+          unavailable: "The model isn't answering right now. The graph can still answer on its own.",
+        },
+      },
     },
     features: {
       metaTitle: "Features · Khipufy",
@@ -653,6 +705,21 @@ export const en = {
       rightTitle: "How sure is this",
       right: "Inferred by the model. Services behind it: {count}. Confidence: {confidence}.",
       empty: "Features appear here after the first scan with summaries.",
+      viewLabel: "Explain it for",
+      views: { developer: "Developer", product: "Product" },
+      product: {
+        rules: "Business rules",
+        rulesHint: "What the model could tell from the services behind it. Confirm them with the team.",
+        noRules: "The scan found no business rule it can support.",
+        related: "Changes together with",
+        relatedHint: "They share services, so a change in one can reach the others.",
+        noRelated: "It shares no service with other features.",
+        ask: "Who to ask",
+        risk: {
+          high: "Few people can answer for this feature: nobody active knows it, or one person holds most of it and its main author left.",
+          medium: "This feature depends on few people. Ask early.",
+        },
+      },
     },
     node: {
       owner: "owner {name}",
@@ -755,7 +822,7 @@ export const en = {
       cost: "Model cost",
       actions: "Actions",
       dollars: "US${amount}",
-      budget: "Model cost this month: US${spent} of a US${budget} budget. Scans pause when the budget is reached.",
+      budget: "Model cost this month: US${spent} of a US${budget} budget. Scans and chat pause when the budget is reached.",
       person: "Person",
       role: "Role",
       since: "Member since",

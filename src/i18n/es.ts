@@ -232,7 +232,7 @@ export const es: Dictionary = {
   footer: { built: "Hecho sobre AWS Amplify.", privacy: "Privacidad", github: "GitHub" },
   privacy: {
     title: "Privacidad",
-    updated: "Última actualización: 12 de diciembre de 2026",
+    updated: "Última actualización: 13 de diciembre de 2026",
     back: "Volver al inicio",
     sections: [
       {
@@ -250,6 +250,10 @@ export const es: Dictionary = {
       {
         title: "Personas en tu historial de git",
         text: "Guardamos los nombres de quienes contribuyen, cuántos commits y revisiones tienen, y las fechas. Sus correos se guardan solo como hash.",
+      },
+      {
+        title: "Tus preguntas",
+        text: "Las preguntas van a un modelo en Amazon Bedrock, con la parte del grafo que necesitan. No guardamos las preguntas ni las respuestas. Para limitar las preguntas por día conservamos unos dos días un hash de tu cuenta o dirección IP, con una clave que cambia cada día.",
       },
       {
         title: "Dónde se guarda",
@@ -639,6 +643,31 @@ export const es: Dictionary = {
           "Aviso: pienso cambiar cómo funciona {name}. Khipufy muestra que llega a {systems}. ¿Puedes revisar tu parte?",
       },
       more: "{count} más",
+      plan: {
+        title: "Plan de cambio",
+        hint: "En el orden que no rompe nada.",
+        copy: "Copiar checklist",
+        copied: "Copiado",
+        talk: "Avísale a",
+        tell: "Avisar a {person}.",
+        agree: "Acuerda el cambio de {name} con su dueño, {system}.",
+        self: "Acuerda el cambio de {name} con quien mejor lo conoce.",
+        noOwner: "Define quién aprueba los cambios de {name}: el escaneo no encontró un dueño.",
+        prepare: {
+          rename: "Agrega el nombre nuevo y deja {name} funcionando en paralelo.",
+          remove: "Anuncia la fecha y frena los usos nuevos de {name}.",
+          modify: "Publica el comportamiento nuevo de {name} en paralelo con el actual.",
+        },
+        update: "Actualiza {system}: {why}.",
+        check: "Revisa {system} a mano: {why}, pero el escaneo no está seguro.",
+        test: "Prueba {system}: {why}.",
+        features: "Prueba estas funcionalidades con producto o QA: {features}.",
+        finish: {
+          rename: "Cuando nadie use el nombre viejo, elimina {name}.",
+          remove: "Cuando nadie use {name}, elimínalo.",
+          modify: "Cuando todos usen el comportamiento nuevo, apaga el anterior en {name}.",
+        },
+      },
     },
     ask: {
       metaTitle: "Preguntar · Khipufy",
@@ -680,6 +709,29 @@ export const es: Dictionary = {
       sources: "Fuentes",
       noSources: "Esta respuesta sale del grafo y del historial de git, no de una línea de código.",
       path: "Camino en el grafo",
+      chat: {
+        lead: "Pregunta en español o inglés qué se rompe, quién lo conoce o cómo funciona. Las respuestas salen del grafo, con sus fuentes.",
+        followUp: "Pregunta algo más…",
+        stop: "Detener",
+        thinking: "Leyendo el grafo…",
+        steps: {
+          search_graph: "Buscando los nombres exactos…",
+          overview: "Mirando toda la empresa…",
+          describe_node: "Leyendo sus conexiones…",
+          analyze_impact: "Siguiendo lo que depende de él…",
+          find_experts: "Buscando quién lo conoce…",
+          describe_person: "Leyendo lo que conoce…",
+        },
+        note: "Escrito por un modelo a partir del grafo. Revisa las fuentes antes de actuar.",
+        plan: "Abrir el plan de cambio de {name}",
+        withoutModel: "Responder sin el modelo",
+        errors: {
+          question_limit_reached: "Ya hiciste todas las preguntas de la demo por hoy. El grafo aún puede responder por su cuenta.",
+          budget_reached: "El presupuesto del modelo de este mes se agotó. El grafo aún puede responder por su cuenta.",
+          not_signed_in: "Tu sesión terminó. Inicia sesión de nuevo para seguir preguntando.",
+          unavailable: "El modelo no responde en este momento. El grafo aún puede responder por su cuenta.",
+        },
+      },
     },
     features: {
       metaTitle: "Funcionalidades · Khipufy",
@@ -695,6 +747,21 @@ export const es: Dictionary = {
       rightTitle: "Qué tan seguro es",
       right: "Inferida por el modelo. Servicios que la hacen posible: {count}. Confianza: {confidence}.",
       empty: "Las funcionalidades aparecen después del primer escaneo con resúmenes.",
+      viewLabel: "Explicar para",
+      views: { developer: "Desarrollo", product: "Producto" },
+      product: {
+        rules: "Reglas de negocio",
+        rulesHint: "Lo que el modelo pudo deducir de los servicios que la hacen posible. Confírmalas con el equipo.",
+        noRules: "El escaneo no encontró reglas de negocio que pueda sustentar.",
+        related: "Cambia junto con",
+        relatedHint: "Comparten servicios: un cambio en una puede llegar a las otras.",
+        noRelated: "No comparte servicios con otras funcionalidades.",
+        ask: "A quién preguntarle",
+        risk: {
+          high: "Pocas personas pueden responder por esta funcionalidad: nadie activo la conoce, o una persona concentra el conocimiento y el autor principal ya no está.",
+          medium: "Esta funcionalidad depende de pocas personas. Pregunta con tiempo.",
+        },
+      },
     },
     node: {
       owner: "dueño {name}",
@@ -800,7 +867,7 @@ export const es: Dictionary = {
       actions: "Acciones",
       dollars: "US${amount}",
       budget:
-        "Costo del modelo este mes: US${spent} de un presupuesto de US${budget}. Los escaneos se pausan al llegar al presupuesto.",
+        "Costo del modelo este mes: US${spent} de un presupuesto de US${budget}. Los escaneos y el chat se pausan al llegar al presupuesto.",
       person: "Persona",
       role: "Rol",
       since: "Miembro desde",

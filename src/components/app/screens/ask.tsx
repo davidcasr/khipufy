@@ -4,10 +4,14 @@ import { redirect } from "next/navigation";
 import { Logo } from "@/components/logo";
 import { format, type Dictionary, type Locale } from "@/i18n";
 import { getLocale, getText } from "@/i18n/request";
-import { ask, exampleNodes, type Answer } from "@/lib/ask";
+import { ask, exampleNodes, findNamed, type Answer } from "@/lib/ask";
+import { chatEnabled } from "@/lib/chat/model";
+import { MAX_QUESTION } from "@/lib/chat/types";
 import { getGraph, type Evidence, type GraphNode } from "@/lib/graph";
+import { whyOf } from "@/lib/plan";
 import { getScope } from "@/lib/scope";
-import { SEVERITY_TONE, whyOf } from "./impact";
+import { Chat } from "../chat";
+import { SEVERITY_TONE } from "./impact";
 import { EvidenceList, first, hrefOf, NodeChips, PageHead, PersonRow, relationText, summaryOf, type Query } from "../ui";
 
 type App = Dictionary["app"];
@@ -17,7 +21,7 @@ type View = { body: React.ReactNode; sources: Source[]; paths: GraphNode[][] };
 /** What fits in an answer. The full screens have the rest. */
 const MAX_LINES = 6;
 
-function readAnswer(answer: Exclude<Answer, { type: "node" }>, app: App, locale: Locale, base: string): View {
+function readAnswer(answer: Answer, app: App, locale: Locale, base: string): View {
   const t = app.ask;
   switch (answer.type) {
     case "impact": {
@@ -44,7 +48,7 @@ function readAnswer(answer: Exclude<Answer, { type: "node" }>, app: App, locale:
                       {h.node.name}
                     </Link>
                     <span className="hint">
-                      {app.impact.severity[h.severity]} · {whyOf(h, app)}
+                      {app.impact.severity[h.severity]} · {whyOf(h, app, locale)}
                     </span>
                   </span>
                 </li>
@@ -191,10 +195,12 @@ export async function AskScreen({ demo, query }: { demo: boolean; query: Query }
   const [{ app }, locale] = await Promise.all([getText(), getLocale()]);
   const t = app.ask;
   const { base } = scope;
-  const question = first(query.q)?.trim().slice(0, 300);
-  const answer = question ? await ask(scope, question) : null;
-  if (answer?.type === "node") redirect(hrefOf(base, answer.node));
-  if (answer?.type === "person" && answer.exact) redirect(`${base}/node/${answer.person.id}`);
+  const question = first(query.q)?.trim().slice(0, MAX_QUESTION);
+  const named = question ? await findNamed(scope, question) : null;
+  if (named) redirect(named.type === "node" ? hrefOf(base, named.node) : `${base}/node/${named.person.id}`);
+  // Without a model, or when its limit is reached, the graph still answers on its own.
+  const chat = chatEnabled && first(query.by) !== "graph";
+  const answer = question && !chat ? await ask(scope, question) : null;
   const view = answer && readAnswer(answer, app, locale, base);
   const examples = exampleNodes(await getGraph(scope));
   const suggestions = [
@@ -202,6 +208,25 @@ export async function AskScreen({ demo, query }: { demo: boolean; query: Query }
     examples.feature && format(t.examples.explain, { name: examples.feature.name }),
     examples.service && format(t.examples.experts, { name: examples.service.name }),
   ].filter((s) => s !== undefined);
+  const suggested = (
+    <ul className="chips">
+      {suggestions.map((s) => (
+        <li key={s}>
+          <Link className="chip question" href={`${base}/ask?q=${encodeURIComponent(s)}`}>
+            {s}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+  if (chat) {
+    return (
+      <Chat key={question ?? ""} demo={demo} base={base} question={question} text={t}>
+        <PageHead title={t.title} lead={t.chat.lead} />
+        {suggested}
+      </Chat>
+    );
+  }
   const sources = view?.sources.filter((s) => s.evidence.length > 0) ?? [];
 
   return (
@@ -229,22 +254,14 @@ export async function AskScreen({ demo, query }: { demo: boolean; query: Query }
             className="input"
             aria-label={t.label}
             placeholder={t.placeholder}
-            maxLength={300}
+            maxLength={MAX_QUESTION}
             required
             autoComplete="off"
             autoFocus={!question}
           />
           <button className="btn primary">{t.submit}</button>
         </Form>
-        <ul className="chips">
-          {suggestions.map((s) => (
-            <li key={s}>
-              <Link className="chip question" href={`${base}/ask?q=${encodeURIComponent(s)}`}>
-                {s}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {suggested}
       </section>
       {view && answer?.type !== "unknown" && (
         <aside className="stack">

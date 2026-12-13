@@ -60,6 +60,8 @@ export type FeatureView = {
   services: { node: GraphNode; confidence: number }[];
   data: { node: GraphNode; direct: boolean }[];
   experts: Expert[];
+  /** Features that share a service with it. */
+  related: GraphNode[];
 };
 
 const domainOf = (graph: Graph, id: string) =>
@@ -113,11 +115,15 @@ export async function getFeature(scope: Scope, id: string): Promise<FeatureView 
     }
   }
   const { experts } = await getExperts(scope, id, 4);
+  const related = implementers.flatMap(({ other: service }) =>
+    relationsOf(graph, service.id).filter((r) => r.edge.kind === "implements" && r.other.id !== id).map((r) => r.other),
+  );
   return {
     node,
     domain: domainOf(graph, id),
     services: inCallOrder(graph, implementers.map((r) => r.other)).map((s) => ({ node: s, confidence: confidence.get(s.id)! })),
     data: [...data.values()].sort((a, b) => byName(a.node, b.node)),
     experts,
+    related: [...new Set(related)].sort(byName),
   };
 }
