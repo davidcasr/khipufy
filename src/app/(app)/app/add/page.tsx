@@ -13,7 +13,7 @@ export default async function Page() {
   if (!workspace) redirect("/app/new");
   if (!workspace.github) redirect("/app/connect");
   const free = workspace.maxRepos - workspace.repos.length;
-  if (free <= 0) redirect("/app");
+  if (free <= 0) redirect("/app/settings");
 
   const [{ app }, locale, { data, error }] = await Promise.all([
     getText(),

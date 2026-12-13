@@ -1,14 +1,20 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useActionState, useEffect } from "react";
+import { useActionState } from "react";
 import { removeRepo, rescanRepo } from "@/app/actions/workspace";
 import { format, type Dictionary } from "@/i18n";
 import type { Repo, RepoStatus } from "@/lib/workspace";
 import { Notice } from "./form";
 
 type Text = Dictionary["app"]["repos"];
-type Row = Repo & { scanned: string };
+type Row = Repo & {
+  scanned: string;
+  links: number;
+  /** Null for visitors. */
+  cost: string | null;
+};
+type Columns = { branch: string; links: string; cost: string; actions: string };
+type Props = { text: Text; columns: Columns; repos: Row[]; readOnly?: boolean };
 
 const DOT: Record<RepoStatus, string> = {
   pending: "",
@@ -16,20 +22,12 @@ const DOT: Record<RepoStatus, string> = {
   ready: "success",
   failed: "danger",
 };
-const REFRESH_MS = 4000;
 
-export function RepoList({ text, repos, readOnly }: { text: Text; repos: Row[]; readOnly?: boolean }) {
-  const router = useRouter();
-  const busy = repos.some((repo) => repo.status === "scanning");
+/** The frame of the workspace reads the page again while a repo is being scanned. */
+export function RepoList({ text, columns, repos, readOnly }: Props) {
   const [rescan, rescanAction, rescanning] = useActionState(rescanRepo, {});
   const [removal, removeAction, removing] = useActionState(removeRepo, {});
   const error = rescan.error ?? removal.error;
-
-  useEffect(() => {
-    if (!busy) return;
-    const timer = setInterval(() => router.refresh(), REFRESH_MS);
-    return () => clearInterval(timer);
-  }, [busy, router]);
 
   return (
     <div className="stack">
@@ -39,22 +37,32 @@ export function RepoList({ text, repos, readOnly }: { text: Text; repos: Row[]; 
           <thead>
             <tr>
               <th>{text.repo}</th>
-              <th>{text.state}</th>
+              <th>{columns.branch}</th>
               <th>{text.scanned}</th>
-              {!readOnly && <td />}
+              <th>{text.state}</th>
+              <th>{columns.links}</th>
+              {!readOnly && <th>{columns.cost}</th>}
+              {!readOnly && (
+                <th>
+                  <span className="sr-only">{columns.actions}</span>
+                </th>
+              )}
             </tr>
           </thead>
           <tbody aria-live="polite">
             {repos.map((repo) => (
               <tr key={repo.id}>
                 <td className="mono">{repo.name}</td>
+                <td className="muted mono">{repo.branch}</td>
+                <td className="muted mono">{repo.scanned}</td>
                 <td>
                   <span className="status">
                     <span className={`dot ${DOT[repo.status]}`} />
                     {text.status[repo.status]}
                   </span>
                 </td>
-                <td className="muted mono">{repo.scanned}</td>
+                <td className="mono">{repo.links}</td>
+                {!readOnly && <td className="mono">{repo.cost}</td>}
                 {!readOnly && (
                   <td>
                     <div className="row-actions">

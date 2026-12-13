@@ -178,22 +178,47 @@ input {
   gap: var(--space-6);
 }
 
+/* Account and setup pages: the form, and a khipu on the side when there is room. */
 .setup,
-.board {
+.auth-layout {
   width: 100%;
+  max-width: var(--content-max);
   margin: 0 auto;
   display: grid;
   gap: var(--space-8);
+  align-items: start;
   /* Lets wide tables scroll inside their card instead of stretching the page. */
   grid-template-columns: minmax(0, 1fr);
 }
 
-.setup {
-  max-width: 760px;
+.auth-layout {
+  flex: 1;
 }
 
-.board {
-  max-width: var(--content-max);
+.auth-layout aside {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  .setup {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+
+  .auth-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .auth-layout aside {
+    display: grid;
+    align-content: center;
+    gap: var(--space-8);
+    padding: var(--space-12);
+  }
+}
+
+.setup main {
+  gap: var(--space-6);
 }
 
 .stack {
@@ -212,20 +237,15 @@ input {
   border-radius: var(--radius-lg);
 }
 
-.card.auth {
+.auth {
   width: 100%;
-  max-width: 440px;
-  padding: var(--space-6);
+  max-width: 360px;
+  margin: auto;
   display: grid;
   gap: var(--space-4);
 }
 
-.card.auth h1 {
-  font: var(--type-h3);
-  font-size: var(--text-2xl);
-}
-
-.card.auth b {
+.auth b {
   color: var(--text);
   font-weight: 500;
   overflow-wrap: anywhere;
@@ -277,7 +297,7 @@ input {
   padding: 0;
 }
 
-.btn.icon svg {
+.btn.icon svg:not(.icon) {
   width: var(--icon);
   height: var(--icon);
   fill: none;
@@ -456,6 +476,11 @@ input[type="radio"] {
   gap: var(--space-2);
 }
 
+.progress .icon {
+  width: var(--space-3);
+  height: var(--space-3);
+}
+
 .progress span {
   display: inline-grid;
   place-items: center;
@@ -560,7 +585,7 @@ td label {
 .row-actions {
   display: flex;
   justify-content: flex-end;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
 .empty {
@@ -634,196 +659,4 @@ abbr[title] {
   text-decoration: underline dotted;
   text-underline-offset: 4px;
   cursor: help;
-}
-
-/* ---------- ecosystem map ---------- */
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-}
-
-.legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.line-sample {
-  flex: none;
-  width: var(--space-6);
-  height: var(--space-2);
-}
-
-.line-sample line {
-  stroke: var(--text-muted);
-  stroke-width: 2;
-}
-
-/* Under 0.60 the line is dots: round ends turn the 1px dashes into dots. */
-.line-sample .dots,
-.cord.dots {
-  stroke-linecap: round;
-}
-
-.line-sample.direct line {
-  stroke: var(--warning);
-}
-
-.map-layout {
-  display: grid;
-  gap: var(--space-4);
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-}
-
-@media (min-width: 1100px) {
-  .map-layout {
-    grid-template-columns: minmax(0, 1fr) 300px;
-  }
-
-  .panel {
-    position: sticky;
-    top: var(--space-4);
-    max-height: calc(100dvh - var(--space-8));
-    overflow-y: auto;
-  }
-}
-
-.map-scroll {
-  position: relative;
-  overflow-x: auto;
-  padding: var(--space-6);
-}
-
-/* Below this width the four columns no longer fit: the card scrolls, never the page. */
-.map-columns,
-.map {
-  min-width: 760px;
-}
-
-.map-wide {
-  margin-bottom: var(--space-4);
-}
-
-@media (min-width: 900px) {
-  .map-wide {
-    display: none;
-  }
-}
-
-.map-columns {
-  display: grid;
-  /* Same shares as COLUMNS in ecosystem-map.tsx. */
-  grid-template-columns: 30% 18% 30% 22%;
-  margin-bottom: var(--space-2);
-}
-
-.map {
-  position: relative;
-  height: calc(var(--rows) * var(--space-12));
-}
-
-.map svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.cord {
-  fill: none;
-  stroke: var(--edge);
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-}
-
-.cord.lit {
-  stroke: var(--info);
-}
-
-.cord.direct {
-  stroke: var(--warning);
-}
-
-.cord.faded {
-  opacity: 0.2;
-}
-
-.map li {
-  position: absolute;
-  left: var(--x);
-  top: calc(var(--row) * var(--space-12));
-  width: var(--width);
-  height: var(--space-12);
-  display: flex;
-  align-items: center;
-}
-
-.node {
-  position: relative;
-  width: 100%;
-  height: var(--control-sm);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-full);
-  background: var(--surface);
-  color: var(--text);
-  font: var(--text-xs) var(--font-mono);
-  cursor: pointer;
-}
-
-.node:hover {
-  background: var(--surface-raised);
-}
-
-.node[aria-pressed="true"] {
-  border-color: var(--info);
-}
-
-.node.faded {
-  color: var(--text-muted);
-  border-color: var(--border);
-}
-
-.node-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.panel {
-  padding: var(--space-6);
-}
-
-.node-title {
-  font: var(--type-h3);
-  font-family: var(--font-mono);
-  overflow-wrap: anywhere;
-}
-
-.relations ul {
-  display: grid;
-  gap: var(--space-3);
-  margin-top: var(--space-2);
-}
-
-.evidence {
-  overflow-wrap: anywhere;
-}
-
-/* ---------- experts ---------- */
-.picker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-3);
-}
-
-.picker .field {
-  flex: 1 1 280px;
-  max-width: 480px;
 }

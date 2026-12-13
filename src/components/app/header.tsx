@@ -6,6 +6,21 @@ import { ThemeButton } from "./theme-button";
 
 const LOCALES: Locale[] = ["en", "es"];
 
+export async function LanguageForm() {
+  const locale = await getLocale();
+  const { common } = await getText();
+  return (
+    <form action={setLocale} className="lang" role="group" aria-label={common.language}>
+      {LOCALES.map((option) => (
+        <button key={option} name="locale" value={option} lang={option} aria-pressed={option === locale}>
+          {option.toUpperCase()}
+        </button>
+      ))}
+    </form>
+  );
+}
+
+/** Top bar of the pages outside a workspace: account and setup. */
 export async function Header({ children }: { children?: React.ReactNode }) {
   const locale = await getLocale();
   const { common } = await getText();
@@ -18,13 +33,7 @@ export async function Header({ children }: { children?: React.ReactNode }) {
       </a>
       <div className="bar-end">
         {children}
-        <form action={setLocale} className="lang" role="group" aria-label={common.language}>
-          {LOCALES.map((option) => (
-            <button key={option} name="locale" value={option} lang={option} aria-pressed={option === locale}>
-              {option.toUpperCase()}
-            </button>
-          ))}
-        </form>
+        <LanguageForm />
         <ThemeButton />
       </div>
     </header>

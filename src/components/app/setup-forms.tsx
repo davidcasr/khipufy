@@ -1,38 +1,63 @@
 "use client";
 
 import { useActionState } from "react";
-import { connectGithub, createWorkspace } from "@/app/actions/workspace";
+import { connectGithub, createWorkspace, updateWorkspace } from "@/app/actions/workspace";
 import type { Dictionary, Locale } from "@/i18n";
 import { Field, Notice, Submit } from "./form";
 
 type Props = { text: Dictionary["app"]; generic: string };
+
+type FieldsProps = { text: Dictionary["app"]["workspace"]; name?: string; locale: string; error?: string };
+
+/** Name of the company and language of the answers: the same fields at setup and in the settings. */
+function WorkspaceFields({ text, name, locale, error }: FieldsProps) {
+  return (
+    <>
+      <Field label={text.name} name="name" autoComplete="organization" maxLength={80} defaultValue={name} error={error} />
+      <fieldset>
+        <legend className="label">{text.locale}</legend>
+        <div className="options">
+          <label className="option">
+            <input type="radio" name="locale" value="en" defaultChecked={locale === "en"} />
+            {text.english}
+          </label>
+          <label className="option">
+            <input type="radio" name="locale" value="es" defaultChecked={locale === "es"} />
+            {text.spanish}
+          </label>
+        </div>
+        <p className="hint">{text.localeHint}</p>
+      </fieldset>
+    </>
+  );
+}
+
+export function WorkspaceSettingsForm({ text, generic, name, locale }: Props & { name: string; locale: string }) {
+  const [state, action, pending] = useActionState(updateWorkspace, {});
+  const t = text.settings;
+  return (
+    <form action={action} className="stack narrow" noValidate>
+      <WorkspaceFields
+        // A saved form goes back to its defaults, so it starts again from the new ones.
+        key={`${name} ${locale}`}
+        text={text.workspace}
+        name={name}
+        locale={locale}
+        error={state.error === "name" ? text.workspace.nameError : undefined}
+      />
+      <Notice tone="danger" text={state.error === "generic" ? generic : undefined} />
+      <Notice tone="success" text={state.saved ? t.saved : undefined} />
+      <Submit pending={pending} label={t.save} pendingLabel={t.saving} />
+    </form>
+  );
+}
 
 export function WorkspaceForm({ text, generic, locale }: Props & { locale: Locale }) {
   const [state, action, pending] = useActionState(createWorkspace, {});
   const t = text.workspace;
   return (
     <form action={action} className="stack narrow" noValidate>
-      <Field
-        label={t.name}
-        name="name"
-        autoComplete="organization"
-        maxLength={80}
-        error={state.error === "name" ? t.nameError : undefined}
-      />
-      <fieldset>
-        <legend className="label">{t.locale}</legend>
-        <div className="options">
-          <label className="option">
-            <input type="radio" name="locale" value="en" defaultChecked={locale === "en"} />
-            {t.english}
-          </label>
-          <label className="option">
-            <input type="radio" name="locale" value="es" defaultChecked={locale === "es"} />
-            {t.spanish}
-          </label>
-        </div>
-        <p className="hint">{t.localeHint}</p>
-      </fieldset>
+      <WorkspaceFields text={t} locale={locale} error={state.error === "name" ? t.nameError : undefined} />
       <Notice tone="danger" text={state.error === "generic" ? generic : undefined} />
       <Submit pending={pending} label={t.submit} pendingLabel={t.pending} />
     </form>

@@ -20,6 +20,6 @@ export function getDictionary(locale: Locale = defaultLocale): Dictionary {
 }
 
 /** Replaces {name} placeholders. */
-export function format(text: string, values: Record<string, string | number>): string {
-  return text.replace(/\{(\w+)\}/g, (match, name) => String(values[name] ?? match));
+export function format(text: string, values: object): string {
+  return text.replace(/\{(\w+)\}/g, (match, name) => String((values as Record<string, unknown>)[name] ?? match));
 }
