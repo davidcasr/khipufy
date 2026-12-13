@@ -39,7 +39,7 @@ The model never sees source code: the graph doesn't have it ([decision 0006](../
 - **Unknown model prices count high.** Add the price of a new model in `model.ts`.
 - **Length:** 6 steps per answer, the last one without tools, and the latest 7 turns as memory.
 - **Who asked** is stored as a hash with a secret and the date, and deleted after two days. Questions and answers are not stored.
-- **Known limitation:** a visitor is recognized by the first address in `x-forwarded-for`, which can be forged (confirmed on Amplify). One person can then spend the whole budget of the demo, but not more than that.
+- **A visitor** is the address in `cloudfront-viewer-address`, which CloudFront sets and the browser cannot replace. An IPv6 visitor is their /64 network. People behind one shared address, such as an office, share the 20 questions. Locally the header is missing, so everyone is the same visitor.
 - **The text is the model's.** It can misread a fact the tools gave it, which is why the sources and the full analysis are next to it.
 
 ## Key files
@@ -47,10 +47,11 @@ The model never sees source code: the graph doesn't have it ([decision 0006](../
 - [`route.ts`](../../src/app/api/ask/route.ts): validation, limits and the stream
 - [`tools.ts`](../../src/lib/chat/tools.ts), [`instructions.ts`](../../src/lib/chat/instructions.ts): what the model can read and how it must answer
 - [`limits.ts`](../../src/lib/chat/limits.ts), [`model.ts`](../../src/lib/chat/model.ts): reserve, cost and prices
+- [`visitor.ts`](../../src/lib/chat/visitor.ts): who counts as one visitor
 - [`add_chat_limits.sql`](../../migrations/20261225090000_add_chat_limits.sql): the two functions behind the limits
 - [`chat.tsx`](../../src/components/app/chat.tsx): the conversation
 - [`ask.ts`](../../src/lib/ask.ts): the answer without a model
 
 ## Test it
 
-`npm run test:graph` covers the limits. To try the chat locally, set the two `CHAT_` variables and AWS credentials in `.env.local`. It spends money on Bedrock.
+`npm run test:graph` covers the limits and `npm run test:unit` covers who counts as one visitor. To try the chat locally, set the two `CHAT_` variables and AWS credentials in `.env.local`. It spends money on Bedrock.

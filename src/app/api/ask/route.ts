@@ -9,6 +9,7 @@ import { bookQuestion, type LimitError } from "@/lib/chat/limits";
 import { chatEnabled, chatModel } from "@/lib/chat/model";
 import { graphTools } from "@/lib/chat/tools";
 import { MAX_QUESTION, type ChatMessage } from "@/lib/chat/types";
+import { VIEWER_HEADER, visitorOf } from "@/lib/chat/visitor";
 import { getScope } from "@/lib/scope";
 
 const MAX_STEPS = 6;
@@ -36,8 +37,7 @@ const refuse = (error: string, status: number) => Response.json({ error }, { sta
 /** A member is their account; a visitor of the demo, their address. The database only keeps a hash. */
 async function askerOf(userId: string | undefined) {
   if (userId) return userId;
-  const address = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
-  return createHash("sha256").update(address).digest("hex");
+  return createHash("sha256").update(visitorOf((await headers()).get(VIEWER_HEADER))).digest("hex");
 }
 
 /** Answers a question by letting the model walk the graph, and streams the text with its sources. */
