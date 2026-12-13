@@ -226,6 +226,7 @@ npm run lint
 npm run build
 npm run check:docs             # links, names and lengths of the docs
 npm run test:db                # access rules; needs the local stack
+npm run test:unit              # who counts as one visitor of the demo
 npm run test:graph             # graph queries; needs DATABASE_URL, see docs/features/graph-queries.md
 npm --prefix functions test    # scanner and API; needs the local stack
 ```

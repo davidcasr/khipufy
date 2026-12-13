@@ -15,7 +15,8 @@ Prices come from the AWS price list, not from the bill.
 | --- | --- |
 | Chat with Claude Sonnet 4.6, one question | 0.002 to 0.03 USD. First word in 1 to 5 s, 2 to 9 s in total |
 | Deploy to preview | 53 s (migrations 8.4 s, build 34 s, deploy 7.7 s) |
-| Summaries of the 16 demo repositories with Claude Haiku 4.5 | 77 s, 0.13 USD |
+| Summaries of the 16 demo repositories with Claude Haiku 4.5, local | 77 s, 0.13 USD |
+| The same on preview | 121 s, 0.14 USD. 27 of 30 features have the plain text; the rest show the technical one |
 
 ## Problems
 
@@ -25,10 +26,12 @@ Prices come from the AWS price list, not from the bill.
 - **The account that published the demo looked like an expert.** Fix: the seed skips its commits.
 - **A question in English got an answer in Spanish** when the interface was in Spanish. Fix: the instructions follow the question.
 
-- **The daily limit can be skipped on Amplify.** A request with a made-up `x-forwarded-for` counts as a new visitor. Not fixed: we still have to find which address of that header Amplify guarantees. The monthly budget still stops the spending.
+- **The daily limit could be skipped on Amplify.** A request with a made-up `x-forwarded-for` counted as a new visitor, because Amplify keeps what the browser sends and adds the real address after it. Fix: use `cloudfront-viewer-address`, which CloudFront overwrites. Checked on preview by forging both headers.
 
 ## Next
 
-- Seed the preview demo again: it still shows the account that published it as an owner.
-- Identify visitors by an address they cannot forge.
+- Seed the production demo again. In preview it is done.
+- The demo keeps some technical features from Nova, such as "Grpc Server Start", because a new scan reuses the known names.
 - Connect the chat integration to production.
+
+**Tip for the community:** on Amplify Gen 3, identify a visitor with `cloudfront-viewer-address` and remove the port. The first address in `x-forwarded-for` is whatever the client wrote.
