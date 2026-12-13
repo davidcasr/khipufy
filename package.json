@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "check:docs": "node scripts/check-docs.mjs",
     "test:db": "node --test tests/rls.test.mjs",
     "test:graph": "node --test tests/graph.test.mjs"
   },

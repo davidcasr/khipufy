@@ -129,7 +129,7 @@ The graph lives in Postgres, in two main tables: `nodes` and `edges`. The full s
 | `implements` | A service implements a feature |
 | `part_of` | A feature belongs to a domain |
 
-The schema is ahead of the scanner: `endpoint`, `domain`, `feature`, `implements` and `part_of` are defined, but nothing fills them yet.
+The scanner's rules fill the system and people kinds. [Summaries](docs/features/summaries.md) written by a model fill `domain`, `feature`, `implements` and `part_of`. `endpoint` is defined, but nothing fills it yet.
 
 **Confidence** goes from 0 to 1. **Evidence** stores the path, lines and commit of each finding.
 
@@ -141,7 +141,7 @@ The schema is ahead of the scanner: `endpoint`, `domain`, `feature`, `implements
 | `expertise` (view) | Who knows each service. Commits and reviews lose weight as they age, and bots are left out |
 | `graph_deps` (view) | Every edge as "dependent depends on dependency" |
 | `impact(start_id, max_depth, min_confidence)` | Everything affected by a change, up to 6 hops, with the path and the combined confidence |
-| `match_chunks(query_embedding, match_count)` | The summaries closest to a question. It has no data until the Bedrock work lands |
+| `match_chunks(query_embedding, match_count)` | The summaries closest to a question. It has no data yet: vector search is planned |
 
 ## Architecture
 
@@ -216,7 +216,9 @@ These values are not secrets: `hpk_v1.local` is the fixed key of the local stack
 ```bash
 npm run lint
 npm run build
+npm run check:docs             # links, names and lengths of the docs
 npm run test:db                # access rules; needs the local stack
+npm run test:graph             # graph queries; needs DATABASE_URL, see docs/features/graph-queries.md
 npm --prefix functions test    # scanner and API; needs the local stack
 ```
 
@@ -245,6 +247,7 @@ The app goes first, because its migrations create what the functions need. The s
 | [`functions/src/`](functions/src) | API function, scan function and GitHub client |
 | [`functions/template.yaml`](functions/template.yaml) | AWS SAM template |
 | [`tests/`](tests), [`functions/test/`](functions/test) | Database access tests, and scanner and API tests |
+| [`docs/`](docs/README.md) | Feature docs, decision records and the work log |
 | [`docs/system-design.html`](docs/system-design.html) | Design system (in Spanish) |
 | [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) | Instructions for coding agents (`CLAUDE.md` is in Spanish) |
 

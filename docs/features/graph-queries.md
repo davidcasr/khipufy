@@ -1,0 +1,57 @@
+# Graph queries
+
+The SQL functions and views that answer what a change breaks, who knows a system and which tables are shared. They live in the database, so the workspace and the public demo share the same answers.
+
+## How it works
+
+| Object | Question |
+| --- | --- |
+| `impact(start_id, max_depth, min_confidence)` | What is affected if this changes? |
+| `experts(p_node_id, p_limit)` | Who knows this? |
+| `knowledge_risk` (view) | Where does knowledge depend on one person? |
+| `shared_tables` (view) | Which tables do two or more repositories touch? |
+| `table_access` (view) | Who reads or writes each table, and who skips its owner? |
+| `expertise` (view) | How much does each person know about each service? |
+| `graph_deps` (view) | Who depends on whom, for every kind of connection? |
+
+All of them respect row level security: each caller sees their own workspaces and the demo. Filter by `workspace_id` to leave the demo out.
+
+## Rules and edge cases
+
+**Impact**
+
+- Confidence multiplies along the path. The walk stops after 6 hops, or when confidence falls below `min_confidence` (0.3 by default). The first hop is never cut.
+- When several paths reach a node, the most confident one wins.
+- **Direction is not always that of the edge.** A table depends on the service that owns it, so changing the table does not list the owner through `owns`. It appears only if it also reads or writes the table.
+- The app asks for 5 hops and labels each result: under 0.60 is "check"; a direct dependent "breaks" if the node is renamed or removed; the rest is "likely".
+
+**Experts**
+
+- Score: commits plus half of the reviews, with a decay of `exp(-days / 180)` since the last activity. Bots don't count.
+- The app computes its expert lists from `expertise` and does not call `experts()` yet.
+- A person is active with any activity in the last 180 days.
+- A repository is known through its service, a feature through the services that implement it, and a domain through its features.
+
+**Knowledge risk**
+
+- The *bus factor* is how many people hold half of the score. The *main author* is whoever made the most commits ever.
+
+| Risk | When |
+| --- | --- |
+| High | Nobody active knows it, or one person holds it and the main author is inactive |
+| Medium | One person holds it, or the main author is inactive |
+| Low | Otherwise |
+
+**Shared tables**
+
+- `direct`: a service reaches a table that another one owns. `no_owner`: the owner is unknown. `shared`: none of these.
+
+## Key files
+
+- [`create_graph.sql`](../../migrations/20261212123158_create_graph.sql): `impact`, `expertise`, `table_access`, `graph_deps`
+- [`add_graph_queries.sql`](../../migrations/20261218090000_add_graph_queries.sql): `experts`, `knowledge_risk`, `shared_tables`
+- [`impact.ts`](../../src/lib/impact.ts), [`people.ts`](../../src/lib/people.ts), [`graph.ts`](../../src/lib/graph.ts): how the app reads them
+
+## Test it
+
+`npm run test:graph` needs `DATABASE_URL`, pointing to a Postgres 16 server with pgvector whose user can create databases. Without it, the tests are skipped. A disposable `pgvector/pgvector:pg16` container works.

@@ -1,0 +1,24 @@
+---
+paths:
+  - "functions/src/**"
+  - "functions/template.yaml"
+  - "migrations/**"
+  - "src/lib/**"
+---
+# Keep the docs in step with this code
+
+If your change alters behavior that a doc describes, update the doc in the same
+PR. A refactor with the same behavior needs no doc change.
+
+| Code | Doc |
+| --- | --- |
+| `functions/src/` (API, GitHub, scanner), `src/lib/scan-api.ts`, limits in `request_scan` | `docs/features/repository-scan.md` |
+| `functions/src/summaries/`, model and budget settings | `docs/features/summaries.md` |
+| Graph views and functions, `src/lib/{impact,people,graph}.ts` | `docs/features/graph-queries.md` |
+| Node or edge kinds, setup, environment variables | `README.md` |
+
+- A new API action, error code, limit or setting always needs its row in the doc.
+- If your change contradicts a record in `docs/decisions/`, stop and ask before
+  going on.
+- A new feature with rules that the code doesn't make obvious gets its own doc,
+  and its row in this table.
