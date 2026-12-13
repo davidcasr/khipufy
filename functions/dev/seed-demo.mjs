@@ -16,9 +16,10 @@ const names = readdirSync(root, { withFileTypes: true })
   .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
   .map((entry) => entry.name);
 const known = names.map((name) => `${org}/${name}`);
-const admin = adminClient(fromNodeProviderChain());
+const credentials = fromNodeProviderChain();
+const admin = adminClient(credentials);
 const [demo] = rows(await admin.from("workspaces").select("id").eq("is_demo", true));
-const ai = bedrockModel();
+const ai = bedrockModel(process.env, credentials);
 const readmeOf = (folder) => {
   const name = readdirSync(folder).find((file) => /^readme(\.(md|markdown|rst|txt))?$/i.test(file));
   return name && existsSync(join(folder, name)) ? readFileSync(join(folder, name), "utf8") : "";
