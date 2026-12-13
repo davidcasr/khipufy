@@ -15,7 +15,7 @@ The model receives names of tables, services and queues, up to 200 file paths an
 
 | Variable of `scan-repo` | Purpose |
 | --- | --- |
-| `BEDROCK_MODEL_ID` | Inference profile, such as `us.amazon.nova-lite-v1:0`. Empty turns summaries off |
+| `BEDROCK_MODEL_ID` | Inference profile, such as `us.anthropic.claude-haiku-4-5-20251001-v1:0`, the one in use. Empty turns summaries off |
 | `BEDROCK_GLOBAL_BUDGET_USD` | Monthly cap for the whole app. Default: 30 |
 | `BEDROCK_PRICE_INPUT`, `BEDROCK_PRICE_OUTPUT` | USD per million tokens, for models other than Nova and Claude Haiku 4.5. Not in `template.yaml` yet |
 
