@@ -24,6 +24,8 @@ All of them respect row level security: each caller sees their own workspaces an
 - When several paths reach a node, the most confident one wins.
 - **Direction is not always that of the edge.** A table depends on the service that owns it, so changing the table does not list the owner through `owns`. It appears only if it also reads or writes the table.
 - The app asks for 5 hops and labels each result: under 0.60 is "check"; a direct dependent "breaks" if the node is renamed or removed; the rest is "likely".
+- **Change plan:** agree with the owner, make the old and the new work together, update direct dependents, check the unsure ones by hand, test the rest and the features, and only then remove the old. Each service names its best contact, and says so when that person has no activity in 180 days.
+- The owner in the plan is the service itself, the surest owner of a table, or whoever publishes to a queue.
 
 **Experts**
 
@@ -50,7 +52,7 @@ All of them respect row level security: each caller sees their own workspaces an
 
 - [`create_graph.sql`](../../migrations/20261212123158_create_graph.sql): `impact`, `expertise`, `table_access`, `graph_deps`
 - [`add_graph_queries.sql`](../../migrations/20261218090000_add_graph_queries.sql): `experts`, `knowledge_risk`, `shared_tables`
-- [`impact.ts`](../../src/lib/impact.ts), [`people.ts`](../../src/lib/people.ts), [`graph.ts`](../../src/lib/graph.ts): how the app reads them
+- [`impact.ts`](../../src/lib/impact.ts), [`plan.ts`](../../src/lib/plan.ts), [`people.ts`](../../src/lib/people.ts), [`graph.ts`](../../src/lib/graph.ts): how the app reads them
 
 ## Test it
 

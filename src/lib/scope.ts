@@ -59,3 +59,16 @@ export const getScope = cache(async (demo: boolean): Promise<Scope> => {
     answerLocale: workspace.answerLocale,
   };
 });
+
+/**
+ * Runs a read once per scope, and so once per request. React's cache() only works while a page
+ * renders, and the chat reads the graph from a route.
+ */
+export function oncePerScope<T>(read: (scope: Scope) => Promise<T>): (scope: Scope) => Promise<T> {
+  const answers = new WeakMap<Scope, Promise<T>>();
+  return (scope) => {
+    const known = answers.get(scope) ?? read(scope);
+    answers.set(scope, known);
+    return known;
+  };
+}

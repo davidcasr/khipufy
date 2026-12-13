@@ -66,6 +66,13 @@ const repoAnswer = {
   ],
 };
 
+const featureAnswer = (key) => ({
+  key,
+  summary: { en: "From checkout.", es: "Desde checkout." },
+  plain: { en: "The customer buys the cart.", es: "El cliente compra el carrito." },
+  rules: [{ en: "No Spanish" }, ...Array.from({ length: 6 }, (_, i) => ({ en: `Rule ${i}`, es: `Regla ${i}` }))],
+});
+
 test("facts: names and paths, never the source code", () => {
   const facts = repoFacts({ fullName: "khipufy-demo/checkout", graph: checkout, paths: ["main.go"], readme: "# Checkout\nTakes the cart." });
   assert.deepEqual(facts.node, { kind: "service", key: "service:checkout" });
@@ -76,7 +83,7 @@ test("facts: names and paths, never the source code", () => {
 });
 
 test("summaries of the repo and its features, with keys, capped confidence and cost", async () => {
-  const { model, prompts } = mockModel(repoAnswer, { features: [{ key: "feature:place-order", summary: { en: "From checkout.", es: "Desde checkout." } }, { key: "feature:unknown", summary: { en: "x", es: "x" } }] });
+  const { model, prompts } = mockModel(repoAnswer, { features: [featureAnswer("place-order"), featureAnswer("feature:unknown")] });
   const store = memoryStore({ known: [{ key: "feature:pago-con-tarjeta", name: "Pago con tarjeta" }] });
   const result = await summarizeScan({
     store,
@@ -100,6 +107,10 @@ test("summaries of the repo and its features, with keys, capped confidence and c
   // 1000 input and 200 output tokens on Nova Lite.
   assert.deepEqual(repo.usage, { model_id: "us.amazon.nova-lite-v1:0", input_tokens: 1000, output_tokens: 200, cost_usd: 0.00011 });
   assert.deepEqual(features.features.map((f) => f.key), ["feature:place-order"]);
+  const [{ summary }] = features.features;
+  assert.equal(summary.en, "From checkout.");
+  assert.equal(summary.es_plain, "El cliente compra el carrito.");
+  assert.deepEqual(summary.rules.map((r) => r.en), ["Rule 0", "Rule 1", "Rule 2", "Rule 3"]);
   assert.match(prompts[0], /Features already known in this company: Pago con tarjeta/);
 });
 
@@ -120,8 +131,9 @@ test("the model is a setting: Claude or Nova, off without BEDROCK_MODEL_ID", () 
   assert.equal(claude.model.provider, "amazon-bedrock");
 });
 
-test("prices: Nova known, others from the environment or counted high", () => {
+test("prices: Nova and Haiku known, others from the environment or counted high", () => {
   assert.deepEqual(priceOf("us.amazon.nova-micro-v1:0", {}), [0.035, 0.14]);
+  assert.deepEqual(priceOf("us.anthropic.claude-haiku-4-5-20251001-v1:0", {}), [1.1, 5.5]);
   assert.deepEqual(priceOf("us.anthropic.claude-x", { BEDROCK_PRICE_INPUT: "1", BEDROCK_PRICE_OUTPUT: "5" }), [1, 5]);
   assert.ok(costOf("us.anthropic.claude-x", { inputTokens: 1e6, outputTokens: 0 }, {}) >= 15);
 });

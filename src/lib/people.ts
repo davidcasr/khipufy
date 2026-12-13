@@ -1,7 +1,6 @@
 import "server-only";
-import { cache } from "react";
 import { check, getGraph, inParts, MAX_ROWS, systemsBehind } from "./graph";
-import type { Scope } from "./scope";
+import { oncePerScope, type Scope } from "./scope";
 
 export type Risk = "high" | "medium" | "low";
 export type RiskRow = {
@@ -38,7 +37,7 @@ async function personNames({ client }: Scope, ids: string[]): Promise<Map<string
 }
 
 /** Who holds the knowledge of each service and feature. */
-export const getKnowledgeRisk = cache(async (scope: Scope): Promise<RiskRow[]> => {
+export const getKnowledgeRisk = oncePerScope(async (scope: Scope): Promise<RiskRow[]> => {
   const rows = check(
     await scope.client
       .from("knowledge_risk")
@@ -105,19 +104,17 @@ export async function getExperts(scope: Scope, nodeId: string, limit = 8) {
   return expertsOn(scope, systemsBehind(await getGraph(scope), nodeId), limit);
 }
 
-/** The best contact of each system, without repeating people. Active people go first. */
-export async function getContacts(scope: Scope, systemIds: string[], limit = 5): Promise<{ person: Expert; system: string }[]> {
-  const { nodes } = await getGraph(scope);
-  const rows = await readKnowledge(scope, systemIds);
-  const picked = new Map<string, { person: Omit<Expert, "name">; system: string }>();
-  for (const id of systemIds) {
+/** Who to talk to about each system: whoever knows it best, and active people first. */
+export async function getContacts(scope: Scope, systemIds: string[]): Promise<Map<string, Expert>> {
+  const ids = [...new Set(systemIds)];
+  const rows = await readKnowledge(scope, ids);
+  const picked = ids.flatMap((id) => {
     const own = rank(rows.filter((r) => r.node_id === id), () => "");
     const best = own.find((p) => p.active) ?? own[0];
-    if (best && !picked.has(best.id)) picked.set(best.id, { person: best, system: nodes.get(id)?.name ?? "" });
-  }
-  const list = [...picked.values()].slice(0, limit);
-  const names = await personNames(scope, list.map(({ person }) => person.id));
-  return list.map(({ person, system }) => ({ system, person: { ...person, name: names.get(person.id) ?? "" } }));
+    return best ? [{ id, best }] : [];
+  });
+  const names = await personNames(scope, [...new Set(picked.map(({ best }) => best.id))]);
+  return new Map(picked.map(({ id, best }) => [id, { ...best, name: names.get(best.id) ?? "" }]));
 }
 
 /** The people with the largest part of each system, for the people layer of the map. */
@@ -134,7 +131,7 @@ export async function getMainPeople(scope: Scope, perSystem: number) {
   return links.map((link) => ({ ...link, name: names.get(link.id) ?? "" }));
 }
 
-export type KnownArea = { id: string; share: number; commits: number; reviews: number; lastAt: string; active: boolean; onlyActive: boolean };
+export type KnownArea = { id: string; share: number; commits: number; reviews: number; lastAt: string; active: boolean; onlyActive: boolean; othersActive: boolean };
 export type Person = { id: string; name: string; commits: number; reviews: number; lastAt: string | null; active: boolean; areas: KnownArea[] };
 
 export async function getPerson(scope: Scope, id: string): Promise<Person | null> {
@@ -149,6 +146,7 @@ export async function getPerson(scope: Scope, id: string): Promise<Person | null
   const areas = mine.map((r) => {
     const same = everyone.filter((other) => other.node_id === r.node_id);
     const total = same.reduce((sum, other) => sum + other.score, 0);
+    const othersActive = same.some((other) => other.active && other.person_id !== id);
     return {
       id: r.node_id,
       share: total > 0 ? r.score / total : 0,
@@ -156,7 +154,8 @@ export async function getPerson(scope: Scope, id: string): Promise<Person | null
       reviews: r.reviews,
       lastAt: r.last_at,
       active: r.active,
-      onlyActive: r.active && !same.some((other) => other.active && other.person_id !== id),
+      onlyActive: r.active && !othersActive,
+      othersActive,
     };
   });
   const last = mine.map((r) => r.last_at).sort().at(-1) ?? null;
@@ -171,7 +170,7 @@ export async function getPerson(scope: Scope, id: string): Promise<Person | null
   };
 }
 
-export const countPeople = cache(async ({ client, workspaceId }: Scope): Promise<number> => {
+export const countPeople = oncePerScope(async ({ client, workspaceId }: Scope): Promise<number> => {
   const { count, error } = await client
     .from("nodes")
     .select("id", { count: "exact", head: true })

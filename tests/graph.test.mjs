@@ -227,6 +227,51 @@ describe("graph", { skip: !hasDatabase && "set DATABASE_URL to a Postgres 16 ser
     });
   });
 
+  describe("chat limits", () => {
+    const start = (q, workspace, { asker = "visitor", limit = 20, reserve = 0.1, cap = 30 } = {}) =>
+      q("select start_question($1, $2, $3, $4, $5, 'm') as id", [workspace, asker, limit, cap, reserve]).then(([row]) => row.id);
+    const asService = (fn) => db.as(SERVICE, null, fn, { keep: true });
+    const spent = async (workspace) =>
+      Number((await db.query("select coalesce(sum(cost_usd), 0) as usd from model_usage where workspace_id = $1", [workspace]))[0].usd);
+    const newWorkspace = async (slug) => (await db.query("insert into workspaces (name, slug) values ('Chat', $1) returning id", [slug]))[0].id;
+
+    test("a question counts its reserve until the real cost is known", async () => {
+      const workspace = await newWorkspace("chat-cost");
+      const usage = await asService((q) => start(q, workspace));
+      assert.equal(await spent(workspace), 0.1);
+      await asService((q) => q("select finish_question($1, 5000, 300, 0.02)", [usage]));
+      assert.equal(await spent(workspace), 0.02);
+    });
+
+    test("each visitor has a daily limit", async () => {
+      const workspace = await newWorkspace("chat-limit");
+      for (let i = 0; i < 2; i++) await asService((q) => start(q, workspace, { limit: 2 }));
+      await assert.rejects(asService((q) => start(q, workspace, { limit: 2 })), /question_limit_reached/);
+      await asService((q) => start(q, workspace, { limit: 2, asker: "someone-else" }));
+    });
+
+    test("questions asked at once cannot go over the budget", async () => {
+      const workspace = await newWorkspace("chat-budget");
+      const results = await Promise.allSettled(Array.from({ length: 4 }, () => asService((q) => start(q, workspace, { reserve: 2 }))));
+      // 5 USD a month: two reserves of 2 USD fit.
+      assert.equal(results.filter((r) => r.status === "fulfilled").length, 2);
+      assert.match(results.find((r) => r.status === "rejected").reason.message, /budget_reached/);
+      const other = await newWorkspace("chat-app-cap");
+      await assert.rejects(asService((q) => start(q, other, { cap: 0.01 })), /budget_reached/);
+    });
+
+    test("clients cannot book, close or read questions, and the address is never stored", async () => {
+      for (const role of ["anon", "authenticated"]) {
+        await assert.rejects(db.as(role, "u", (q) => start(q, demo)), /permission denied/);
+        await assert.rejects(db.as(role, "u", (q) => q("select finish_question(1, 0, 0, 0)")), /permission denied/);
+        await assert.rejects(db.as(role, "u", (q) => q("select * from chat_questions")), /permission denied/);
+        await assert.rejects(db.as(role, "u", (q) => q("select * from private.chat_secret")), /permission denied/);
+      }
+      const rows = await db.query("select asker from chat_questions");
+      assert.ok(rows.length > 0 && rows.every((r) => /^[0-9a-f]{64}$/.test(r.asker)));
+    });
+  });
+
   describe("model summaries", () => {
     const result = (features) => ({
       node: { kind: "service", key: "service:checkout" },

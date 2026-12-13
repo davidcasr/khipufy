@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerAuth } from "@aws-amplifygen3/auth-js/server";
 import { createClient } from "@aws-amplifygen3/backend-client-js";
+import { fromNodeProviderChain } from "@aws-sdk/credential-providers";
 import { cookies } from "next/headers";
 import { cache } from "react";
 
@@ -37,6 +38,14 @@ export async function userClient() {
   if (!session) return null;
   const { url, key } = config();
   return createClient(url, key, { webTokenProvider: async () => session.access_token });
+}
+
+/**
+ * Data API as service_role, signed with the role of this environment. It skips row level security:
+ * use it only to count questions and their cost (lib/chat/limits.ts), never to read a graph.
+ */
+export function serviceClient(): Client {
+  return createClient(config().url, { awsCredentialsProvider: fromNodeProviderChain() });
 }
 
 /** Calls an auth route from server code. Returns the error code, or null when it worked. */

@@ -2,8 +2,9 @@
 // Claude inference profile (us.anthropic.*) or an Amazon Nova one (us.amazon.nova-*).
 import { createAmazonBedrock } from "@ai-sdk/amazon-bedrock";
 
-/** USD per million tokens [input, output], public on-demand prices of the Nova models. */
-const NOVA_PRICES = {
+/** USD per million tokens [input, output], through a US inference profile, from the AWS price list. */
+const PRICES = {
+  "claude-haiku-4-5": [1.1, 5.5],
   "nova-micro": [0.035, 0.14],
   "nova-lite": [0.06, 0.24],
   "nova-pro": [0.8, 3.2],
@@ -21,8 +22,8 @@ export function priceOf(modelId, env = process.env) {
   const input = Number(env.BEDROCK_PRICE_INPUT);
   const output = Number(env.BEDROCK_PRICE_OUTPUT);
   if (input > 0 && output > 0) return [input, output];
-  const nova = Object.keys(NOVA_PRICES).find((family) => modelId.includes(`amazon.${family}`));
-  return nova ? NOVA_PRICES[nova] : UNKNOWN_PRICE;
+  const known = Object.keys(PRICES).find((family) => modelId.includes(`.${family}`));
+  return known ? PRICES[known] : UNKNOWN_PRICE;
 }
 
 export function costOf(modelId, { inputTokens = 0, outputTokens = 0 }, env = process.env) {

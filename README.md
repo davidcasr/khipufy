@@ -66,9 +66,11 @@ Khipufy is an MVP in active development. This table separates what runs today fr
 | Table ownership, readers, writers and direct-access detection | Available |
 | Public demo workspace with 16 scanned repositories | Available |
 | Ecosystem map, impact analysis, expert finder and features, in the app and in the demo | Available |
-| Questions answered by walking the graph, without a model | Available |
 | Service summaries and feature detection with Amazon Bedrock | Available |
-| Chat with Amazon Bedrock, vector search in the interface and change plan | Planned |
+| Change plan: ordered steps, who to tell and a checklist to copy | Available |
+| Chat in English and Spanish with Amazon Bedrock, over the graph and with its sources | Available |
+| Features explained for developers or for product people | Available |
+| Vector search over the summaries | Planned |
 
 ## Example: the live demo
 
@@ -91,7 +93,7 @@ Khipufy finds 14 services and 4 tables in it. This is what it reports about who 
 2. **Scan.** One Lambda execution per repository downloads the default branch and reads up to 3,000 commits and the reviews of the latest 250 merged pull requests.
 3. **Extract.** Rules in [`functions/src/scanner/`](functions/src/scanner) turn the files and the history into nodes, edges and evidence. No language model takes part in this step, so the same commit gives the same connections.
 4. **Store.** The `apply_scan` SQL function saves the graph and drops what the repository no longer contains.
-5. **Explore.** The app shows the totals, the owner of each table and every service that reads or writes it.
+5. **Explore.** The app shows the map, the experts, the impact of a change with its plan, and a [chat](docs/features/ask.md) that answers from the same graph.
 
 What the rules look for:
 
@@ -155,6 +157,8 @@ flowchart LR
   ssm --> scan
   scan -->|read-only| github[GitHub]
   scan -->|graph| db
+  app -->|questions and graph facts| bedrock[Amazon Bedrock]
+  scan -->|names and README| bedrock
 ```
 
 | Part | Technology | Why |
@@ -163,16 +167,18 @@ flowchart LR
 | Backend | Managed Postgres and Data API from Amplify Gen 3 | The graph, the rules and the limits live next to the data |
 | Sign-in | Better Auth, included in the Amplify backend | Email and password with verification |
 | Scanner | Two Lambda functions deployed with AWS SAM | Scans take up to 15 minutes and stay out of the web app's compute |
-| Summaries today, chat planned | Amazon Bedrock through the Amplify integration | No API keys to keep |
+| Chat | Amazon Bedrock through the Amplify integration, with the AI SDK | No API keys to keep |
+| Summaries | Amazon Bedrock with the role of the Lambda function | They run after each scan |
 
 ## Security and privacy
 
 - **Source code is never stored.** Khipufy keeps file paths, line numbers and the resulting graph.
 - **GitHub access only reads.** The token is encrypted in SSM Parameter Store and never returns to the browser.
 - **Companies are isolated by row level security.** Every table with company data has it enabled, and [`tests/rls.test.mjs`](tests/rls.test.mjs) checks it as two users and as a visitor.
-- **Clients can't write to the graph.** Only the scanner does, with a service role.
+- **Clients can't write to the graph.** Only the scanner does, with a service role. The app server uses that role only to count questions and their cost.
 - **Emails are not stored in the graph.** A person is a GitHub login, or a SHA-256 hash of the email when there is no login.
-- **Limits are enforced in the database.** A new account gets 5 repositories and one scan per repository per day.
+- **Limits are enforced in the database.** A new account gets 5 repositories, one scan per repository per day and 5 USD of model use per month. A visitor gets 20 demo questions per day.
+- **The model reads the graph, not the code,** through read-only tools and with the access of whoever asks.
 
 ## Run it locally
 
@@ -206,6 +212,8 @@ These values are not secrets: `hpk_v1.local` is the fixed key of the local stack
 | --- | --- | --- |
 | `AMPLIFY_BACKEND_URL`, `AMPLIFY_BACKEND_PUBLISHABLE_KEY` | Yes | Set by Amplify, both locally and when deployed |
 | `SCAN_API_URL` | To scan | Address of the API function |
+| `CHAT_BEDROCK_MODEL_ID`, `CHAT_BEDROCK_REGION` | No | Model of the chat, set by the Bedrock integration. Without it, the graph answers on its own |
+| `BEDROCK_GLOBAL_BUDGET_USD` | No | Monthly Bedrock cap of the whole app. Default: 30 |
 | `NEXT_PUBLIC_SITE_URL` | No | Public address, for metadata and email links |
 | `NEXT_PUBLIC_DEMO_URL` | No | Address of the demo. Default: `/app/demo` |
 | `NEXT_PUBLIC_SHOW_GITHUB` | No | `true` shows the GitHub link on the landing page |

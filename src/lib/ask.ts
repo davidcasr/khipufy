@@ -10,8 +10,7 @@ import type { Scope } from "./scope";
  * what is being asked about it. When it finds nothing it says so instead of guessing.
  */
 export type Answer =
-  | { type: "node"; node: GraphNode }
-  | { type: "person"; person: { id: string; name: string }; exact: boolean }
+  | { type: "person"; person: { id: string; name: string } }
   | { type: "impact"; impact: Impact }
   | { type: "experts"; node: GraphNode; experts: Expert[]; people: number }
   | { type: "feature"; view: FeatureView }
@@ -60,7 +59,7 @@ function score(node: GraphNode, question: string, asked: string[], intent: Inten
 /** Enough to answer. Below it the best matches are only suggestions. */
 const SURE = 15;
 
-function rankNodes(graph: Graph, question: string, intent: Intent) {
+export function rankNodes(graph: Graph, question: string, intent: Intent = "explain") {
   const asked = words(question);
   return [...graph.nodes.values()]
     .filter((node) => node.kind !== "domain")
@@ -69,19 +68,27 @@ function rankNodes(graph: Graph, question: string, intent: Intent) {
     .sort((a, b) => b.points - a.points || a.node.name.localeCompare(b.node.name));
 }
 
+export type Named = { type: "node"; node: GraphNode } | { type: "person"; person: { id: string; name: string } };
+
+/** A text that is only a name. The search bar jumps to it instead of asking. */
+export async function findNamed(scope: Scope, text: string): Promise<Named | null> {
+  const name = plain(text);
+  const { nodes } = await getGraph(scope);
+  const node = [...nodes.values()].find((n) => n.kind !== "domain" && plain(n.name) === name);
+  if (node) return { type: "node", node };
+  const person = await findPerson(scope, name);
+  return person && plain(person.name) === name ? { type: "person", person } : null;
+}
+
 export async function ask(scope: Scope, text: string): Promise<Answer> {
   const question = plain(text);
   const graph = await getGraph(scope);
-  // Only a name: the search bar also jumps to a node.
-  const named = [...graph.nodes.values()].find((n) => n.kind !== "domain" && plain(n.name) === question);
-  if (named) return { type: "node", node: named };
-
   const intent: Intent = IMPACT.test(question) ? "impact" : EXPERTS.test(question) ? "experts" : "explain";
   const ranked = rankNodes(graph, question, intent);
   const best = ranked[0];
   if (!best || best.points < 100) {
     const person = await findPerson(scope, question);
-    if (person) return { type: "person", person, exact: plain(person.name) === question };
+    if (person) return { type: "person", person };
   }
   if (!best || best.points < SURE) return { type: "unknown", suggestions: ranked.slice(0, 4).map(({ node }) => node) };
 

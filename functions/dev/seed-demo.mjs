@@ -11,6 +11,8 @@ import { summarizeScan } from "../src/summaries/index.mjs";
 import { bedrockModel } from "../src/summaries/model.mjs";
 import { backendStore } from "../src/summaries/store.mjs";
 
+/** Added the license and the README to the published copies. Counting it would make old repos look active. */
+const PUBLISHER = "Khipufy Demo";
 const [root, org = "khipufy-demo"] = process.argv.slice(2);
 const names = readdirSync(root, { withFileTypes: true })
   .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
@@ -33,11 +35,16 @@ for (const name of names) {
   const [scan] = rows(
     await admin.from("scans").insert({ workspace_id: demo.id, repo_id: id, status: "running" }).select("id"),
   );
-  const graph = scanFolder(join(root, name), fullName, known);
+  const graph = scanFolder(join(root, name), fullName, known, PUBLISHER);
   console.log(name, await applyScan(admin, scan.id, graph));
   if (ai) {
     const paths = graph.evidence.map((e) => e.path);
     const store = backendStore(admin, demo.id);
-    console.log(name, await summarizeScan({ store, ai, scanId: scan.id, fullName, graph, paths, readme: readmeOf(join(root, name)) }));
+    const readme = readmeOf(join(root, name));
+    // As in scan-repo: the graph is saved, so a model that fails only leaves that repo without summaries.
+    await summarizeScan({ store, ai, scanId: scan.id, fullName, graph, paths, readme }).then(
+      (result) => console.log(name, result),
+      (error) => console.error(name, "summary_failed", error.name),
+    );
   }
 }

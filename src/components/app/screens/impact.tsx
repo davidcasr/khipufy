@@ -3,9 +3,10 @@ import { format, type Dictionary, type Locale } from "@/i18n";
 import { getLocale, getText } from "@/i18n/request";
 import { getGraph, isNodeId, targetsOf } from "@/lib/graph";
 import { CHANGES, getImpact, type Change, type Hit, type Impact, type Severity } from "@/lib/impact";
+import { buildPlan, planText, whyOf, type PlanStep } from "@/lib/plan";
 import { getScope } from "@/lib/scope";
 import { CopyButton } from "../copy-button";
-import { CordDrawing, EvidenceList, first, hrefOf, NodeChips, PageHead, PersonRow, relationText, shortList, TargetSelect, type Query } from "../ui";
+import { CordDrawing, EvidenceList, first, hrefOf, NodeChips, PageHead, PersonRow, shortList, TargetSelect, type Query } from "../ui";
 
 type App = Dictionary["app"];
 
@@ -14,19 +15,13 @@ const RISK_DOT: Record<Impact["risk"], string> = { high: "danger", medium: "warn
 /** The drawing scrolls past this many cords; the list below has them all. */
 const MAX_CORDS = 12;
 
-/** "Reads accounting.order": the link that carries the change to this service. */
-export function whyOf(hit: Hit, app: App) {
-  if (!hit.edge || !hit.from) return "";
-  return `${relationText(app, hit.edge.kind, hit.edge.src === hit.node.id)} ${hit.from.name}`;
-}
-
 export function messageFor(impact: Impact, change: Change, app: App, locale: Locale) {
   const systems = impact.systems.filter((h) => h.severity !== "check").map((h) => h.node.name);
   const reached = systems.length ? systems : impact.systems.map((h) => h.node.name);
   return format(app.impact.message[change], { name: impact.node.name, systems: shortList(reached, 4, locale, app.impact.more) });
 }
 
-function HitCard({ hit, app, base }: { hit: Hit; app: App; base: string }) {
+function HitCard({ hit, app, locale, base }: { hit: Hit; app: App; locale: Locale; base: string }) {
   const t = app.impact;
   return (
     <li className="card hit">
@@ -37,7 +32,7 @@ function HitCard({ hit, app, base }: { hit: Hit; app: App; base: string }) {
         </Link>
         <span className={`chip tone-${SEVERITY_TONE[hit.severity]}`}>{t.severity[hit.severity]}</span>
         <span className="muted">
-          {whyOf(hit, app)}
+          {whyOf(hit, app, locale)}
           {hit.edge?.direct && ` · ${app.common.direct}`}
         </span>
         <span className="chip">
@@ -49,10 +44,41 @@ function HitCard({ hit, app, base }: { hit: Hit; app: App; base: string }) {
   );
 }
 
+/** The same steps the copied checklist has, with the person to tell and the lines to change. */
+function Plan({ steps, copy, app, base }: { steps: PlanStep[]; copy: string; app: App; base: string }) {
+  const t = app.impact.plan;
+  return (
+    <section className="card list">
+      <div className="split list-head">
+        <div>
+          <h2>{t.title}</h2>
+          <p className="hint">{t.hint}</p>
+        </div>
+        <CopyButton value={copy} text={t} />
+      </div>
+      <ol className="plan">
+        {steps.map(({ text, person, evidence }) => (
+          <li key={text}>
+            <p>{text}</p>
+            {person && (
+              <p className="hint">
+                {t.talk} <Link href={`${base}/node/${person.id}`}>{person.name}</Link>
+                {!person.active && ` · ${app.common.inactive}`}
+              </p>
+            )}
+            {evidence.length > 0 && <EvidenceList list={evidence} />}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 function Result({ impact, change, app, locale, base, demo }: { impact: Impact; change: Change; app: App; locale: Locale; base: string; demo: boolean }) {
   const t = app.impact;
   const { node, systems, data, features, contacts, unsure, risk } = impact;
   const count = (severity: Severity) => systems.filter((h) => h.severity === severity).length;
+  const steps = buildPlan(impact, change, app, locale);
   const stats = [
     [count("breaks"), t.breaks],
     [count("likely"), t.likely],
@@ -99,10 +125,11 @@ function Result({ impact, change, app, locale, base, demo }: { impact: Impact; c
         <section className="stack">
           {systems.length > 0 ? (
             <>
+              <Plan steps={steps} copy={planText(impact, change, steps, app)} app={app} base={base} />
               <h2>{t.systemsTitle}</h2>
               <ul className="stack">
                 {systems.map((hit) => (
-                  <HitCard key={hit.node.id} hit={hit} app={app} base={base} />
+                  <HitCard key={hit.node.id} hit={hit} app={app} locale={locale} base={base} />
                 ))}
               </ul>
             </>

@@ -7,6 +7,7 @@ import { costOf } from "./model.mjs";
 const MAX_PATHS = 200;
 const MAX_README = 4000;
 const MAX_FEATURES = 5;
+const MAX_RULES = 4;
 /** A model's guess is never shown as solid: under 0.8 the map draws it dashed or dotted. */
 const MAX_CONFIDENCE = 0.75;
 
@@ -26,8 +27,26 @@ const RepoAnswer = z.object({
     .describe(`Up to ${MAX_FEATURES} features. None for infrastructure or shared contracts.`),
 });
 
+/** Small models skip a language now and then: an incomplete text is dropped instead of failing them all. */
+const looseText = z.object({ en: z.string().optional(), es: z.string().optional() });
+const isComplete = (value) => Boolean(value?.en?.trim() && value.es?.trim());
+
 const FeatureAnswer = z.object({
-  features: z.array(z.object({ key: z.string(), summary: text })),
+  features: z.array(
+    z.object({
+      key: z.string(),
+      summary: text.describe("What the feature does, for engineers. Two sentences at most."),
+      plain: looseText.optional().describe(
+        "The same for product, QA and support: what the customer or the company gets, step by step. Two or three sentences, without names of services, tables or technologies.",
+      ),
+      rules: z
+        .array(looseText)
+        .optional()
+        .describe(
+          `Up to ${MAX_RULES} business rules that the facts prove, such as "An order is recorded in accounting after it is placed". One sentence each, in both languages. Say what happens in the business, not in the software: no services, tables, databases or records being updated. Empty when the facts prove none.`,
+        ),
+    }),
+  ),
 });
 
 const SYSTEM = `You document a company's software for its engineers and its product people.
@@ -47,6 +66,12 @@ export const slug = (name) =>
 
 const clip = (value, max) => (value.length > max ? `${value.slice(0, max - 1)}…` : value);
 const cleanText = ({ en, es }) => ({ en: clip(en.trim(), 800), es: clip(es.trim(), 800) });
+
+/** One JSON value per feature: the technical text, the plain one and the rules (see nodes.summary). */
+function featureSummary({ summary, plain, rules = [] }) {
+  const { en: en_plain, es: es_plain } = isComplete(plain) ? cleanText(plain) : {};
+  return { ...cleanText(summary), en_plain, es_plain, rules: rules.filter(isComplete).slice(0, MAX_RULES).map(cleanText) };
+}
 
 /** The facts of one scan, as plain lines. */
 export function repoFacts({ fullName, graph, paths = [], readme = "" }) {
@@ -124,24 +149,25 @@ export async function summarizeRepo({ model, modelId, facts, knownFeatures = [] 
 
 /**
  * Summary of each feature from every service that implements it, ready for apply_feature_summaries.
- * @param {{key: string, name: string, services: {name: string, summary: {en: string}}[]}[]} features
+ * @param {{key: string, name: string, services: {name: string, summary: {en: string}, links?: string[]}[]}[]} features
  */
 export async function summarizeFeatures({ model, modelId, features }) {
   if (features.length === 0) return null;
   const prompt = features
-    .map((f) => [`feature ${f.key}: ${f.name}`, ...f.services.map((s) => `- ${s.name}: ${s.summary?.en ?? "no summary yet"}`)].join("\n"))
+    .map((f) => [`feature ${f.key}: ${f.name}`, ...f.services.map((s) => `- ${s.name}: ${s.summary?.en ?? "no summary yet"}${s.links?.length ? ` Links: ${s.links.join(", ")}.` : ""}`)].join("\n"))
     .join("\n\n");
   const { output, usage } = await generateText({
     model,
-    system: `${SYSTEM}\nNow summarize each business feature from the services that implement it, for product, QA and support people. Two sentences at most. Answer with the same keys.`,
+    system: `${SYSTEM}\nNow summarize each business feature from the services that implement it, once for engineers and once in plain words. Product people will trust every sentence: leave out what a system like this usually does (stock, discounts, refunds, alerts) unless a fact names it. No rules is a good answer. Answer with the same keys.`,
     output: Output.object({ schema: FeatureAnswer }),
     prompt,
-    maxOutputTokens: 300 * features.length,
+    maxOutputTokens: 900 * features.length,
     temperature: 0,
   });
-  const keys = new Set(features.map((f) => f.key));
+  // Some answers drop the prefix of the key.
+  const keyOf = (key) => features.find((f) => f.key === key || f.key === `feature:${key}`)?.key;
   return {
-    features: output.features.filter((f) => keys.has(f.key)).map((f) => ({ key: f.key, summary: cleanText(f.summary) })),
+    features: output.features.filter((f) => keyOf(f.key)).map((f) => ({ key: keyOf(f.key), summary: featureSummary(f) })),
     usage: usageOf(modelId, usage),
   };
 }
