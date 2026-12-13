@@ -39,7 +39,7 @@ The model never sees source code: the graph doesn't have it ([decision 0006](../
 - **Unknown model prices count high.** Add the price of a new model in `model.ts`.
 - **Length:** 6 steps per answer, the last one without tools, and the latest 7 turns as memory.
 - **Who asked** is stored as a hash with a secret and the date, and deleted after two days. Questions and answers are not stored.
-- **Known limitation:** a visitor is recognized by the first address in `x-forwarded-for`, which can be forged. The budget is the real protection.
+- **Known limitation:** a visitor is recognized by the first address in `x-forwarded-for`, which can be forged (confirmed on Amplify). One person can then spend the whole budget of the demo, but not more than that.
 - **The text is the model's.** It can misread a fact the tools gave it, which is why the sources and the full analysis are next to it.
 
 ## Key files
