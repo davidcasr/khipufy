@@ -46,6 +46,16 @@ sam build -t functions/template.yaml && sam deploy
 npm run dev | npm run lint | npm run build
 ```
 
+## Documentación
+
+- Vive en `docs/`, en inglés y Markdown: `features/` (qué hace hoy), `decisions/` (por qué) y `log/` (qué pasó). Antes de cambiar la arquitectura, lee `docs/decisions/`.
+- Si cambias un comportamiento documentado, actualiza su documento en el mismo PR.
+- Al cerrar una tarea con cambios, un deploy o algo aprendido, agrega una entrada en `docs/log/` con el skill `write-docs`. No uses `.contexto/` como bitácora.
+
+## Reglas de Next.js
+
+@AGENTS.md
+
 ## Reglas de AWS
 
 @.cursor/rules/aws-starter-rules.mdc
