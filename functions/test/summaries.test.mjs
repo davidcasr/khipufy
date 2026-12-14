@@ -4,6 +4,7 @@ import { MockLanguageModelV4 } from "ai/test";
 import { scanRepo } from "../src/scanner/index.mjs";
 import { canonical, confidenceOf, slug } from "../src/summaries/features.mjs";
 import { repoFacts, summarizeScan } from "../src/summaries/index.mjs";
+import { backendStore } from "../src/summaries/store.mjs";
 import { bedrockModel, costOf, priceOf } from "../src/summaries/model.mjs";
 
 const usage = (input, output) => ({
@@ -175,4 +176,33 @@ test("the confidence of a feature comes from facts that exist", () => {
 
 test("slugs are stable across languages and accents", () => {
   assert.equal(slug("Facturación  Electrónica!"), "facturacion-electronica");
+});
+
+test("a service with many tables is read in requests that the firewall accepts", async () => {
+  const id = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+  const service = { id: id(0), name: "backend", summary: {} };
+  const feature = { id: id(1), key: "feature:visits", name: "Visits" };
+  const tables = Array.from({ length: 130 }, (_, n) => ({ id: id(n + 10), name: `table_${n}` }));
+  const lists = [];
+  const admin = {
+    from: (table) => {
+      const filters = {};
+      const query = {
+        select: () => query,
+        eq: () => query,
+        in: (column, values) => ((filters[column] = values), lists.push(values), query),
+        then: (resolve) => {
+          const data = table === "nodes"
+            ? filters.key ? [feature] : [service, ...tables].filter((n) => filters.id.includes(n.id))
+            : filters.dst_id ? [{ src_id: service.id, dst_id: feature.id }] : tables.map((t) => ({ src_id: service.id, dst_id: t.id, kind: "writes" }));
+          resolve({ data, error: null });
+        },
+      };
+      return query;
+    },
+  };
+  const [context] = await backendStore(admin, "ws").featureContext([feature.key]);
+  assert.ok(lists.every((values) => values.length <= 40));
+  assert.equal(context.services[0].links.length, 20);
+  assert.ok(context.services[0].links.every((link) => /^writes table_\d+$/.test(link)));
 });

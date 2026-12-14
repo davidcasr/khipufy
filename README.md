@@ -111,7 +111,7 @@ Precision is how many of the connections shown are real, and coverage is how man
 Claude Code, Cursor and other MCP clients can ask the graph what a change breaks, who to tell and who uses a table:
 
 ```bash
-claude mcp add --transport http khipufy https://khipufy.com/api/mcp/demo
+claude mcp add --transport http khipufy https://www.khipufy.com/api/mcp/demo
 ```
 
 It only reads, needs no account and serves the public demo. See [MCP server](docs/features/mcp-server.md).

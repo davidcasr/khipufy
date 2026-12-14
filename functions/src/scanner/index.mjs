@@ -128,6 +128,16 @@ export function scanRepo({ fullName, commitSha, files: sources, commits, reviews
     const normal = normalizeName(short);
     byName.set(normal, byName.has(normal) && byName.get(normal) !== short ? null : short);
   }
+  // Companies often start every repo with their name, and their variables leave it out: DOCTORS_URL is acme-doctors.
+  const shorts = knownRepos.map((other) => other.split("/").pop());
+  const prefix = `${name.split("-")[0]}-`;
+  const family = shorts.filter((short) => short.startsWith(prefix));
+  if (family.length > 2 && family.length > shorts.length / 2) {
+    for (const short of family) {
+      const rest = normalizeName(short.slice(prefix.length));
+      if (rest && !byName.has(rest)) byName.set(rest, short);
+    }
+  }
   for (const finding of findCalls(files)) {
     const address = addresses.services.get(finding.env)?.name;
     const normal = normalizeName(address ?? finding.target);

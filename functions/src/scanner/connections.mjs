@@ -13,10 +13,10 @@ export function normalizeName(name) {
 const ENV_ADDRESS = /\b([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*?)_(?:SERVICE_|SVC_|API_)?(?:ADDR|ADDRESS|URL|URI|HOST|HOSTNAME|ENDPOINT|BASE_URL|BASE_URI|TARGET)\b/g;
 /** Addresses of the platform, or of the service itself, not of another service. */
 const NOT_SERVICES =
-  /^(NEXT|VITE|REACT|PUBLIC|APP|API|BASE|SITE|WEB|SERVER|SERVICE|HOST|LISTEN|BIND|LOCAL|PROXY|HTTPS?|NO|CALLBACK|REDIRECT|WEBHOOK|IMAGE|ASSETS?|CDN|STATIC|LOG|LOGIN|LOGOUT|RETURN|CLUSTER|POD|NODE|REMOTE|CLIENT|USER(?=_)|VIRTUAL|EMAIL_FROM)(_|$)|(^|_)(REDIRECT|CALLBACK|OTEL|OTLP|OPAMP|TELEMETRY|JAEGER|ZIPKIN|PROMETHEUS|SENTRY|DATADOG|TRACES?|METRICS|COLLECTOR|EXPORTER|PROFILING)(_|$)/;
+  /^(NEXT|VITE|REACT|PUBLIC|APP|API|BASE|SITE|WEB|SERVER|SERVICE|HOST|LISTEN|BIND|LOCAL|PROXY|HTTPS?|NO|CALLBACK|REDIRECT|WEBHOOK|IMAGE|LOGO|ICON|AVATAR|ASSETS?|CDN|STATIC|LOG|LOGIN|LOGOUT|RETURN|CLUSTER|POD|NODE|REMOTE|CLIENT|USER(?=_)|VIRTUAL|EMAIL_FROM|VERCEL|NETLIFY|RAILWAY|RENDER|HEROKU)(_|$)|_(FROM|SENDER|REPLY_TO)$|(^|_)(REDIRECT|CALLBACK|OTEL|OTLP|OPAMP|TELEMETRY|JAEGER|ZIPKIN|PROMETHEUS|SENTRY|DATADOG|TRACES?|METRICS|COLLECTOR|EXPORTER|PROFILING)(_|$)/;
 const DATA_STORES = /(^|_)(DB|DATABASE|DATASOURCE|POSTGRES(QL)?|PG|MYSQL|MARIADB|MONGO(DB)?|SQL|JDBC|PDO|DSN|REDIS|VALKEY|MEMCACHED?|KAFKA|RABBIT(MQ)?|AMQP|NATS|SQS|SNS|QUEUE|BROKER|CACHE|ELASTIC(SEARCH)?|OPENSEARCH)(_|$)/;
 const KNOWN_EXTERNALS =
-  /^(stripe|paypal|adyen|braintree|twilio|sendgrid|mailgun|slack|github|gitlab|google|aws|azure|openai|anthropic|auth0|okta|salesforce|hubspot|segment|algolia|shopify|flagd|launchdarkly|llm)$/;
+  /^(stripe|paypal|adyen|braintree|twilio|sendgrid|mailgun|slack|github|gitlab|google|aws|azure|openai|anthropic|auth0|okta|salesforce|hubspot|segment|algolia|shopify|flagd|launchdarkly|llm|supabase|firebase|resend|postmark|cloudflare|r2|s3|clerk|intercom|zendesk)$/;
 const HTTP_CLIENT =
   /\b(fetch|axios|got|superagent|request|urlopen|httpx|aiohttp|awc|curl_init|curl_setopt|file_get_contents|reqwest|RestTemplate|RestClient|WebClient|HttpClient|OkHttpClient|Faraday|HTTParty|GuzzleHttp|Guzzle)\b|\brequests\.(get|post|put|patch|delete)\b|\bhttp\.(Get|Post|NewRequest(WithContext)?|request|get)\b|\bNet::HTTP\b|\bhttp[cC]lient\b|\bclient\.(get|post|put|patch|delete)\s*\(/;
 const GRPC_CLIENT = [
