@@ -13,11 +13,21 @@ export const en = {
     error: "Something went wrong. Try again.",
   },
   nav: {
-    problem: "Problem",
+    label: "Main menu",
+    open: "Open menu",
+    close: "Close menu",
+    product: "Product",
+    developers: "Developers",
+    resources: "Resources",
     how: "How it works",
+    howHint: "From your repos to answers, in five steps",
     uses: "Use cases",
+    usesHint: "Four questions Khipufy answers",
     name: "The name",
+    nameHint: "What a khipu is, and why we use it",
     faq: "FAQ",
+    faqHint: "Access, languages and installation",
+    signIn: "Sign in",
     cta: "Try the demo",
   },
   hero: {
@@ -111,11 +121,11 @@ export const en = {
       { title: "Connect", text: "Link your GitHub organization with a read-only token." },
       {
         title: "Scan",
-        text: "Rules catch the obvious: connection strings, HTTP clients, queues and SQL. AI reads the ambiguous parts and summarizes each service.",
+        text: "Rules catch the obvious: connection strings, HTTP clients, queues and SQL. AI then summarizes each service and infers its business features.",
       },
       {
         title: "Build the graph",
-        text: "Everything lands in one graph with three layers. Every link has a confidence level you can correct.",
+        text: "Everything lands in one graph with three layers. Every connection shows how sure it is.",
       },
       {
         title: "Ask",
@@ -169,7 +179,7 @@ export const en = {
       text: "Every repo, service, database and external API on one navigable map, with shortcuts to the database flagged.",
     },
     next: "Coming next:",
-    upcoming: ["Onboarding paths", "Knowledge risk", "Legacy and debt", "Feature catalog", "Incident triage"],
+    upcoming: ["Onboarding paths", "Legacy and debt", "Incident triage"],
   },
   story: {
     title: "Named after the khipu",
@@ -192,7 +202,7 @@ export const en = {
       {
         question: "Which languages and stacks does it understand?",
         answer:
-          "The scanner looks for common patterns in any language: SQL, ORMs, HTTP clients, queues and connection strings. AI fills in what rules miss, and you can correct any link.",
+          "The scanner looks for common patterns in any language: SQL, ORMs, HTTP clients, queues and connection strings. Each connection shows its confidence, so you know which ones to check by hand.",
       },
       {
         question: "Does it work for Spanish-speaking teams?",
@@ -215,10 +225,231 @@ export const en = {
     alternative: "Or try the live demo first",
     honeypot: "Leave this field empty",
   },
-  footer: { built: "Built on AWS Amplify.", privacy: "Privacy", github: "GitHub" },
+  footer: {
+    tagline: "Links every feature to the services, tables and people behind it.",
+    seal: "Read-only access",
+    sealText: "We never store your source code",
+    company: "Company",
+    trust: "Trust",
+    demo: "Live demo",
+    early: "Early access",
+    contact: "Contact",
+    email: "Write to {email}",
+    youtube: "Khipufy on YouTube",
+    built: "Built on AWS Amplify.",
+    privacy: "Privacy",
+    github: "GitHub",
+  },
+  pages: {
+    more: "See how it works",
+    related: "Keep exploring",
+    copy: "Copy command",
+    copied: "Copied",
+    impact: {
+      name: "Impact analysis",
+      hint: "What breaks if you change this, and who to tell",
+      title: "See what breaks before you change it",
+      lead: "Pick a table, a service or a queue. Khipufy follows its connections and gives you a plan: what is affected, in what order to change it and who to tell.",
+      points: [
+        { title: "Legacy included", text: "It finds the monolith that writes straight to a table it doesn't own, skipping the owner's API." },
+        { title: "With proof", text: "Each connection found in the code shows its confidence and the file and line it came from." },
+        { title: "Ready to share", text: "Copy the plan as a checklist, or the message for the people you need to tell." },
+      ],
+      detail: {
+        title: "A change plan, in the order that breaks nothing",
+        lead: "This is the plan for renaming `accounting.order` in the live demo, a table that `legacy-backoffice` writes to directly.",
+        head: ["Step", "What you do"],
+        rows: [
+          ["Agree", "Settle the change with `accounting`, the service that owns the table."],
+          ["Prepare", "Add the new name and keep `accounting.order` working next to it."],
+          ["Update the monolith", "Change `legacy-backoffice`, which reads and writes the table in four files. The person who knows it best has no recent activity."],
+          ["Update the owner", "Change `accounting`, which writes to the table."],
+          ["Test", "Test the features at stake with product or QA, such as refunds and sales reports."],
+          ["Finish", "Remove the old name when nothing uses it."],
+        ],
+      },
+      limits: {
+        title: "What to keep in mind",
+        items: [
+          "What the scan isn't sure about gets its own step, to check by hand.",
+          "It only knows the repos you scanned. One outside the workspace could still use the table.",
+          "Names built at runtime and dynamic SQL stay out of the graph.",
+        ],
+      },
+    },
+    experts: {
+      name: "Experts and risk",
+      hint: "Who knows what, and what depends on one person",
+      title: "Find who knows, before they leave",
+      lead: "Khipufy reads commits and reviews to tell you who knows each service, and warns you when that knowledge sits with one person.",
+      points: [
+        { title: "Recent work counts more", text: "A person's score fades as time passes since their last activity. A review counts half as much as a commit." },
+        { title: "People, not bots", text: "Automated accounts are left out of the ranking." },
+        { title: "Active or not", text: "You see who has had no activity in 180 days, so you don't wait for someone who moved on." },
+      ],
+      detail: {
+        title: "How knowledge risk is decided",
+        lead: "A service is held by one person when that person has at least half of what is known about it.",
+        head: ["Risk", "When"],
+        rows: [
+          ["High", "Nobody active knows it, or one person holds it and its main author is inactive."],
+          ["Medium", "One person holds it, or its main author is inactive."],
+          ["Low", "Several active people share it."],
+        ],
+      },
+      limits: {
+        title: "What to keep in mind",
+        items: [
+          "Git shows who worked on the code, not everyone who understands it.",
+          "Emails are stored only as a hash, never as text.",
+        ],
+      },
+    },
+    features: {
+      name: "Features",
+      hint: "How each part of the business works, without jargon",
+      title: "From the business to the code, on one page",
+      lead: "Each business feature with the services that implement it, explained for developers or for product, QA and support.",
+      points: [
+        { title: "Two ways to read it", text: "Switch between the developer view and the product view of the same feature." },
+        { title: "Tied to the system", text: "Every feature links to its services, the data they touch and the people who know them." },
+        { title: "In English and Spanish", text: "Both explanations are written in the two languages, whatever the language of the code." },
+      ],
+      detail: {
+        title: "One feature, two readers",
+        lead: "The facts are the same. What changes is what each reader needs to know.",
+        head: ["View", "What it shows"],
+        rows: [
+          ["Developer", "A technical summary, the services that implement the feature and the data they read and write."],
+          ["Product", "The same feature in plain words, with up to four business rules to confirm with the team."],
+        ],
+      },
+      limits: {
+        title: "What to keep in mind",
+        items: [
+          "A model infers features from names, file paths and the README, not from your source code.",
+          "That is why a feature never shows a confidence above 0.75. Treat it as a first draft of the truth.",
+        ],
+      },
+    },
+    map: {
+      name: "Ecosystem map",
+      hint: "Repos, services and shared tables in one view",
+      title: "All your systems on one map",
+      lead: "Services, queues, databases and external APIs, with the tables that several systems touch in plain sight.",
+      points: [
+        { title: "Shared tables", text: "See who reads and who writes each table, and who does it without owning it." },
+        { title: "Nothing to install", text: "It comes from the code and the git history. No agents, SDKs or tracing." },
+        { title: "Khipu view", text: "The same company drawn as cords and knots, with the systems to look at first." },
+      ],
+      detail: {
+        title: "Who touches each table in the live demo",
+        lead: "The demo is an online store in 16 repositories. `legacy-backoffice`, its monolith, reaches four tables that belong to other services.",
+        head: ["Table", "Owner", "Writes", "Reads"],
+        rows: [
+          ["`accounting.order`", "`accounting`", "`accounting`, `legacy-backoffice`", "`legacy-backoffice`"],
+          ["`accounting.orderitem`", "`accounting`", "`accounting`", "`legacy-backoffice`"],
+          ["`accounting.shipping`", "`accounting`", "`accounting`", "`legacy-backoffice`"],
+          ["`catalog.products`", "`product-catalog`", "`legacy-backoffice`", "`product-catalog`, `legacy-backoffice`"],
+        ],
+      },
+      limits: {
+        title: "What to keep in mind",
+        items: [
+          "Solid lines are sure, dashed lines are likely and dotted lines need a check by hand.",
+          "The authors of the demo are pseudonymous, and the monolith was written for it.",
+        ],
+      },
+    },
+    mcp: {
+      name: "MCP server",
+      hint: "Ask the graph from Claude Code or Cursor",
+      title: "Let your agent ask before it edits",
+      lead: "Connect Claude Code, Cursor or another MCP client and ask what a change breaks, who knows it and how things connect. Today it works with the live demo.",
+      points: [
+        { title: "One command", text: "No account and no token: it reads the public demo and nothing else." },
+        { title: "Read-only", text: "Its tools look things up. None of them changes the graph or your code." },
+        { title: "Answers with sources", text: "Connections come with the file and line that show them." },
+      ],
+      detail: {
+        title: "Four tools for your agent",
+        lead: "They are the same ones the chat of Khipufy uses, so both give the same facts.",
+        head: ["Tool", "What it answers"],
+        rows: [
+          ["`search_graph`", "Which services, tables or people match these words."],
+          ["`describe_node`", "Who reads and writes a table, or who calls a service, with file and line."],
+          ["`analyze_impact`", "What breaks, which features are at stake, who to tell and the plan in order."],
+          ["`find_experts`", "Who knows it best, and whether they are still active."],
+        ],
+      },
+      limits: {
+        title: "What it doesn't do yet",
+        items: ["Private workspaces are planned. For now it only serves the demo.", "Answers are in English, whatever language you ask in."],
+      },
+    },
+    accuracy: {
+      name: "Measured accuracy",
+      hint: "How often the scan is right, with numbers and limits",
+      title: "We measure how often we're right",
+      lead: "We labeled the real connections of five public systems by hand and compared them with the graph. Here are both results: the first run and the current one.",
+      points: [
+        { title: "Precision", text: "How many of the connections shown are real." },
+        { title: "Coverage", text: "How many of the real connections are shown." },
+        { title: "Experts", text: "Whoever made the most commits in the last 12 months comes first in 19 of 25 repositories, and among the first three in all." },
+      ],
+      detail: {
+        title: "First run and now",
+        lead: "“Now” is after fixing what the first run showed, so it proves the fixes work. On your repos, expect less at the start. Measured on December 14, 2026.",
+        head: ["System", "First run: precision / coverage", "Now: precision / coverage"],
+        rows: [
+          ["Astronomy Shop (live demo)", "94% / 81%", "100% / 100%"],
+          ["Bank of Anthos", "11% / 17%", "100% / 100%"],
+          ["Robot Shop", "75% / 50%", "100% / 100%"],
+          ["Voting App and Spring PetClinic", "81% / 58%", "97% / 86%"],
+        ],
+      },
+      limits: {
+        title: "What the scan misses",
+        items: [
+          "Names built at runtime and dynamic SQL.",
+          "ORM classes that don't write their table name, and Prisma schemas.",
+          "MongoDB collections, and Redis lists used as a queue.",
+          "Google Pub/Sub, NATS, Kinesis and GraphQL operations.",
+        ],
+      },
+    },
+    security: {
+      name: "Security",
+      hint: "What we read, what we store and what we never touch",
+      title: "We read your code and never store it",
+      lead: "Khipufy reaches GitHub with a read-only token. It keeps file paths, line numbers and the resulting graph, not your source code.",
+      points: [
+        { title: "Three read permissions", text: "Contents, Metadata and Pull requests. Khipufy never writes to your repos." },
+        { title: "Encrypted token", text: "It is stored in AWS Systems Manager and never goes back to the browser." },
+        { title: "Companies kept apart", text: "The database checks on every row that you belong to the company it comes from." },
+      ],
+      detail: {
+        title: "What happens to each piece of data",
+        lead: "Everything is stored on Amazon Web Services in the United States (Ohio).",
+        head: ["Data", "What we do with it"],
+        rows: [
+          ["Source code", "Read during the scan and not kept."],
+          ["The graph", "Stored: names of services, tables and queues, file paths, line numbers and commit ids."],
+          ["People in git", "Names, activity counts and dates are stored. Emails, only as a hash."],
+          ["Passwords in code", "We flag that one is there. We never store its value."],
+          ["Language model", "Amazon Bedrock receives names, file paths and part of the README to write summaries, and the part of the graph each question needs. Never your source code."],
+          ["Your questions", "Neither the questions nor the answers are stored."],
+        ],
+      },
+      limits: {
+        title: "Report a problem",
+        items: ["If you find a vulnerability, write to us before making it public: {email}."],
+      },
+    },
+  },
   privacy: {
     title: "Privacy",
-    updated: "Last updated: December 13, 2026",
+    updated: "Last updated: December 14, 2026",
     back: "Back to home",
     sections: [
       {

@@ -351,6 +351,7 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <div role="group" aria-labelledby="menu-interfaz">
 <p class="label" id="menu-interfaz">Interfaz</p>
 <a href="#controles">Controles</a>
+<a href="#sitio">Sitio público</a>
 <a href="#pantallas">Pantallas</a>
 <a href="#grafo">Grafo</a>
 <a href="#iconos">Íconos</a>
@@ -571,6 +572,24 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <li>Los navegadores sin <code>appearance: base-select</code> abren su lista nativa; el control cerrado no cambia.</li>
 </ul>
 <div class="card row"><span class="select"><select aria-label="Ejemplo de cambio"><option>renombro</option><option>elimino</option><option>cambio cómo funciona</option></select></span><span class="select wide mono"><select aria-label="Ejemplo de nodo"><option value="" disabled selected hidden>Elige un nodo</option><optgroup label="Servicios"><option>billing-svc</option><option>checkout-api</option></optgroup><optgroup label="Tablas"><option>invoices</option><option>orders</option></optgroup></select></span></div>
+</section>
+
+<section id="sitio"><h2>Sitio público</h2>
+<p class="label">Definido en el proyecto</p>
+<p>La landing y las páginas de producto, desarrolladores y seguridad comparten menú y pie. Los estilos están en <code>src/styles/landing.css</code>.</p>
+<div class="table" tabindex="0"><table>
+<thead><tr><th>Pieza</th><th>Medida</th></tr></thead>
+<tbody>
+<tr><td>Pestaña del menú</td><td>36px, <code>control-nav</code>; texto de 14px, 500, y flecha de 16px</td></tr>
+<tr><td>Panel del menú</td><td>Hasta 840px de ancho, <code>surface</code>, borde <code>border-strong</code>, <code>radius-lg</code> y sombra con <code>shadow</code>, como un popover. Enlaces a la izquierda, dibujo a la derecha</td></tr>
+<tr><td>Menú plegado</td><td>Hasta 1000px de ancho: botón de 36px y lista con filas de 48px, sin dibujos. Sus dos botones miden 40px, <code>control-md</code>, y reemplazan al de la barra</td></tr>
+<tr><td>"Entrar" y "Mira cómo funciona"</td><td>Enlaces de 14px, 500. El primero mide 36px de alto, como la barra; el segundo va subrayado</td></tr>
+<tr><td>Pie</td><td>Fondo <code>surface</code>, marca y cinco columnas; tres hasta 1000px y dos hasta 600px. Enlaces cada 32px, que también es su zona táctil para no tapar al siguiente; cada 44px en teléfonos</td></tr>
+<tr><td>Íconos del pie</td><td>Botón de 36px con borde, ícono de línea de 16px</td></tr>
+<tr><td>Título de página</td><td><code>h1</code>, 40px. Las secciones llevan <code>h2</code> de 28px, sin las excepciones de la landing</td></tr>
+<tr><td>Botones de página</td><td>44px arriba, como el hero; 40px, <code>control-md</code>, al copiar un comando</td></tr>
+<tr><td>Dibujo de página</td><td>Cuerdas rectas y nudos, en monocromo. <code>danger</code> y <code>warning</code> solo para el estado que tendría esa conexión en el grafo</td></tr>
+</tbody></table></div>
 </section>
 
 <section id="pantallas"><h2>Pantallas de la app</h2>

@@ -2,24 +2,22 @@ import type { Metadata } from "next";
 import { getDictionary, localeKey, type Locale } from "@/i18n";
 import { fontClasses } from "@/lib/fonts";
 import { siteUrl } from "@/lib/site";
+import { localePath, type SitePath } from "@/lib/site-pages";
 import { socialImage } from "@/lib/social-image";
 
-type Page = "" | "/privacy";
+type Head = { path?: SitePath; title?: string; description?: string };
 
-/** Address of a landing page in each language: English at the root, Spanish under /es. */
-export function localePath(locale: Locale, page: Page = ""): string {
-  return (locale === "es" ? `/es${page}` : page) || "/";
-}
-
-export function landingMetadata(locale: Locale, page: Page = ""): Metadata {
-  const { meta, privacy } = getDictionary(locale);
-  const title = page ? `${privacy.title} · Khipufy` : meta.title;
+/** Without a title and a description, the ones of the landing page. */
+export function landingMetadata(locale: Locale, { path: page = "", ...head }: Head = {}): Metadata {
+  const { meta } = getDictionary(locale);
+  const title = head.title ? `${head.title} · Khipufy` : meta.title;
+  const description = head.description ?? meta.description;
   const path = localePath(locale, page);
   const image = socialImage(locale);
   return {
     metadataBase: new URL(siteUrl),
     title,
-    description: meta.description,
+    description,
     alternates: {
       canonical: path,
       languages: {
@@ -32,12 +30,12 @@ export function landingMetadata(locale: Locale, page: Page = ""): Metadata {
       type: "website",
       siteName: "Khipufy",
       title,
-      description: meta.description,
+      description,
       url: path,
       locale: locale === "es" ? "es_CO" : "en_US",
       images: [image],
     },
-    twitter: { card: "summary_large_image", title, description: meta.description, images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
 
