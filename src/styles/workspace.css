@@ -158,10 +158,6 @@
   text-decoration: none;
 }
 
-.side-link > span:first-of-type {
-  flex: 1;
-}
-
 .side-link:hover {
   color: var(--text);
 }
