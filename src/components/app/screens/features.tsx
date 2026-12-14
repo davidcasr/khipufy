@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { format, type Dictionary, type Locale } from "@/i18n";
 import { getLocale, getText } from "@/i18n/request";
+import type { Demo } from "@/lib/demos";
 import { getGraph } from "@/lib/graph";
 import { getFeature, listFeatures, type FeatureView } from "@/lib/node";
 import { getKnowledgeRisk, type Risk } from "@/lib/people";
@@ -126,7 +127,7 @@ function ProductView({ risk, ...props }: Props & { risk?: Risk }) {
   );
 }
 
-export async function FeaturesScreen({ demo, query }: { demo: boolean; query: Query }) {
+export async function FeaturesScreen({ demo, query }: { demo: Demo | false; query: Query }) {
   const scope = await getScope(demo);
   const [{ app }, locale, graph] = await Promise.all([getText(), getLocale(), getGraph(scope)]);
   const t = app.features;

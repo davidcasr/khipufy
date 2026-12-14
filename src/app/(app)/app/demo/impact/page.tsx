@@ -1,8 +1,8 @@
 import { titleOf, type PageProps } from "@/components/app/page-meta";
 import { ImpactScreen } from "@/components/app/screens/impact";
 
-export const generateMetadata = () => titleOf("impact", true);
+export const generateMetadata = () => titleOf("impact", "demo");
 
 export default async function Page({ searchParams }: PageProps) {
-  return <ImpactScreen demo={true} query={await searchParams} />;
+  return <ImpactScreen demo="demo" query={await searchParams} />;
 }

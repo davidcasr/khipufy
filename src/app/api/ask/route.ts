@@ -10,6 +10,7 @@ import { chatEnabled, chatModel } from "@/lib/chat/model";
 import { graphTools } from "@/lib/chat/tools";
 import { MAX_QUESTION, type ChatMessage } from "@/lib/chat/types";
 import { VIEWER_HEADER, visitorOf } from "@/lib/chat/visitor";
+import { DEMOS } from "@/lib/demos";
 import { getScope } from "@/lib/scope";
 
 const MAX_STEPS = 6;
@@ -18,7 +19,7 @@ const MAX_TURNS = 7;
 
 /** Only the text of the turns: what the tools returned is read again, never trusted from the browser. */
 const Body = z.object({
-  demo: z.boolean(),
+  demo: z.enum(DEMOS).or(z.literal(false)),
   turns: z
     .array(
       z.discriminatedUnion("role", [
@@ -55,7 +56,7 @@ export async function POST(request: Request) {
   const { model, modelId } = chatModel();
   const { booking, error } = await bookQuestion({
     workspaceId: scope.workspaceId,
-    demo,
+    demo: demo !== false,
     asker: await askerOf(session?.user.id),
     modelId,
   });

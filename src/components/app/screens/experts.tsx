@@ -3,6 +3,7 @@ import { format, type Dictionary, type Locale } from "@/i18n";
 import { getLocale, getText } from "@/i18n/request";
 import { exampleNodes } from "@/lib/ask";
 import { formatAgo, formatDate } from "@/lib/dates";
+import type { Demo } from "@/lib/demos";
 import { getGraph, isNodeId, targetsOf, type Graph, type GraphNode, type NodeKind } from "@/lib/graph";
 import { getExperts, getKnowledgeRisk, plain, type Expert, type Risk, type RiskRow } from "@/lib/people";
 import { getScope } from "@/lib/scope";
@@ -152,7 +153,7 @@ function RiskMap({ rows, text, locale, base }: { rows: RiskRow[]; text: Text; lo
   );
 }
 
-export async function ExpertsScreen({ demo, query }: { demo: boolean; query: Query }) {
+export async function ExpertsScreen({ demo, query }: { demo: Demo | false; query: Query }) {
   const scope = await getScope(demo);
   const [{ app }, locale, graph, risk] = await Promise.all([getText(), getLocale(), getGraph(scope), getKnowledgeRisk(scope)]);
   const t = app.experts;

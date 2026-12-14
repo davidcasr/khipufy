@@ -1,6 +1,6 @@
 // Turns the files and the git history of one repo into nodes, edges and evidence.
-import { findCalls, findDatabases, findQueues, normalizeName } from "./connections.mjs";
-import { findOrm } from "./orm.mjs";
+import { findAddresses, findCalls, findDatabases, findQueues, normalizeName } from "./connections.mjs";
+import { findEntities, findOrm } from "./orm.mjs";
 import { collectPeople } from "./people.mjs";
 import { classify, MAX_FILE_BYTES, parseFile } from "./source.mjs";
 import { findSql } from "./sql.mjs";
@@ -43,7 +43,7 @@ export function scanRepo({ fullName, commitSha, files: sources, commits, reviews
     const id = `${src.key} ${kind} ${dst.key}`;
     let entry = edges.get(id);
     if (!entry) {
-      entry = { src, dst, kind, confidence: 0, props: {}, evidence: [], count: 0 };
+      entry = { src, dst, kind, confidence: 0, props: {}, evidence: [], count: 0, env: new Set() };
       edges.set(id, entry);
     }
     if (finding.confidence > entry.confidence) {
@@ -53,6 +53,7 @@ export function scanRepo({ fullName, commitSha, files: sources, commits, reviews
       entry.props = { ...props, ...entry.props };
     }
     entry.count += 1;
+    for (const name of [finding.env ?? []].flat()) entry.env.add(name);
     const detail = { ...(finding.op && { op: finding.op }), ...(finding.hardcodedPassword && { hardcoded_password: true }) };
     entry.evidence.push({
       path: finding.file.path,
@@ -71,10 +72,14 @@ export function scanRepo({ fullName, commitSha, files: sources, commits, reviews
   const repo = node("repo", fullName, { name, owned: true, props: { language } });
   // A repo without code (contracts, infrastructure) is not a service: what it says hangs from the repo.
   const self = language ? node("service", name, { owned: true, props: { language } }) : repo;
-  if (language) edges.set("contains", { src: repo, dst: self, kind: "contains", confidence: 1, props: {}, evidence: [], count: 1 });
+  if (language) edges.set("contains", { src: repo, dst: self, kind: "contains", confidence: 1, props: {}, evidence: [], count: 1, env: new Set() });
 
   // ---------------------------------------------------------------- tables
-  const tables = [...files.flatMap((file) => findSql(file).map((f) => ({ ...f, file }))), ...findOrm(files)];
+  const entities = findEntities(files);
+  const sql = files.flatMap((file) =>
+    findSql(file).map((f) => ({ ...f, file, table: (file.language && entities.get(f.table)) || f.table })),
+  );
+  const tables = [...sql, ...findOrm(files)];
   const created = new Set(tables.filter((f) => f.access === "owns").map((f) => f.table));
   for (const finding of tables) {
     const table = node("table", finding.table, { confidence: finding.confidence });
@@ -83,8 +88,8 @@ export function scanRepo({ fullName, commitSha, files: sources, commits, reviews
     } else if (finding.access === "alters") {
       // Changing a table this repo creates is its own migration. Changing someone else's is a write.
       if (!created.has(finding.table)) edge(self, table, "writes", finding, { via: finding.via, schema_change: true });
-    } else if (!(finding.file.type === "sql" && finding.access === "writes" && created.has(finding.table))) {
-      // Rows inserted next to the CREATE TABLE are seed data, not something the service does.
+    } else if (!((finding.file.type === "sql" || !language) && finding.access === "writes" && created.has(finding.table))) {
+      // Rows inserted by the repo that creates the table, next to it or from a script, are seed data.
       edge(self, table, finding.access, finding, { via: finding.via });
     }
     if (language && ownsSchema(name, finding.table) && finding.access !== "owns") {
@@ -95,15 +100,22 @@ export function scanRepo({ fullName, commitSha, files: sources, commits, reviews
   // ---------------------------------------------------------------- databases
   for (const file of files) {
     if (file.type !== "sql") continue;
-    for (const match of file.text.matchAll(/\bCREATE\s+DATABASE\s+"?([A-Za-z_][\w-]*)"?/gi)) {
+    for (const match of file.text.matchAll(/\bCREATE\s+DATABASE\s+(?:IF\s+NOT\s+EXISTS\s+)?["\x60]?([A-Za-z_][\w-]*)"?/gi)) {
       const database = node("database", match[1].toLowerCase(), { props: { named: true } });
-      edge(self, database, "owns", { file, line: file.lineAt(match.index), extractor: "sql", op: "CREATE DATABASE", confidence: 0.9 });
+      const finding = { file, line: file.lineAt(match.index), extractor: "sql", op: "CREATE DATABASE", confidence: 0.9 };
+      edge(self, database, "owns", finding);
+      // A service that brings its own database also runs on it. An infrastructure repo only creates it.
+      if (language) edge(self, database, "uses", finding);
       for (const other of findSql(file)) {
         if (other.access === "owns") edge(database, node("table", other.table), "contains", { ...other, file });
       }
     }
   }
+  const addresses = findAddresses(files);
   for (const finding of findDatabases(files)) {
+    const set = finding.named ? [] : finding.env.flatMap((variable) => addresses.databases.get(variable) ?? []);
+    const [home] = new Set(set.map((database) => database.name)).size === 1 ? set : [];
+    if (home) Object.assign(finding, { name: home.name, named: true });
     const { engine, named, confidence } = finding;
     edge(self, node("database", finding.name, { confidence, props: { engine, named } }), "uses", finding);
   }
@@ -117,7 +129,8 @@ export function scanRepo({ fullName, commitSha, files: sources, commits, reviews
     byName.set(normal, byName.has(normal) && byName.get(normal) !== short ? null : short);
   }
   for (const finding of findCalls(files)) {
-    const normal = normalizeName(finding.target);
+    const address = addresses.services.get(finding.env)?.name;
+    const normal = normalizeName(address ?? finding.target);
     if (!normal || normal === normalizeName(name)) continue;
     if (finding.external) {
       const target = finding.target.includes(".") ? finding.target : normal;
@@ -126,6 +139,15 @@ export function scanRepo({ fullName, commitSha, files: sources, commits, reviews
       const target = node("service", byName.get(normal) ?? normal, { confidence: finding.confidence });
       edge(self, target, "calls", finding, { protocol: finding.protocol });
     }
+  }
+
+  // What a deployment repo says about the rest. A service's own manifests only speak for itself.
+  if (!language) {
+    const said = {
+      addresses: Object.fromEntries([...addresses.services].map(([variable, { name: host }]) => [variable, byName.get(normalizeName(host)) ?? normalizeName(host)])),
+      databases: Object.fromEntries(addresses.databases),
+    };
+    Object.assign(nodes.get(repo.key).props, said);
   }
 
   // ---------------------------------------------------------------- queues
@@ -155,7 +177,7 @@ export function scanRepo({ fullName, commitSha, files: sources, commits, reviews
     edges: [...edges.values()].map((e) => ({
       ...ends(e),
       confidence: e.confidence,
-      props: { ...e.props, ...(e.count > 1 && { findings: e.count }) },
+      props: { ...e.props, ...(e.count > 1 && { findings: e.count }), ...(e.env.size > 0 && { env: [...e.env] }) },
     })),
     evidence: [...edges.values()].flatMap((e) =>
       e.evidence

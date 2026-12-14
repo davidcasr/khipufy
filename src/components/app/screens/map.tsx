@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { getLocale, getText } from "@/i18n/request";
+import type { Demo } from "@/lib/demos";
 import { getKhipu, getMap, LAYERS } from "@/lib/map";
 import { getScope } from "@/lib/scope";
 import { EcosystemMapView } from "../ecosystem-map";
 import { KhipuView } from "../khipu-view";
 import { first, PageHead, type Query } from "../ui";
 
-export async function MapScreen({ demo, query }: { demo: boolean; query: Query }) {
+export async function MapScreen({ demo, query }: { demo: Demo | false; query: Query }) {
   const scope = await getScope(demo);
   const khipu = first(query.view) === "khipu";
   const layer = LAYERS.find((l) => l === first(query.layer)) ?? "system";

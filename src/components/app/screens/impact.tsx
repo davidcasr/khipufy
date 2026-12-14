@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { format, type Dictionary, type Locale } from "@/i18n";
 import { getLocale, getText } from "@/i18n/request";
+import type { Demo } from "@/lib/demos";
 import { getGraph, isNodeId, targetsOf } from "@/lib/graph";
 import { CHANGES, getImpact, type Change, type Hit, type Impact, type Severity } from "@/lib/impact";
 import { buildPlan, planText, whyOf, type PlanStep } from "@/lib/plan";
@@ -74,7 +75,7 @@ function Plan({ steps, copy, app, base }: { steps: PlanStep[]; copy: string; app
   );
 }
 
-function Result({ impact, change, app, locale, base, demo }: { impact: Impact; change: Change; app: App; locale: Locale; base: string; demo: boolean }) {
+function Result({ impact, change, app, locale, base, demo }: { impact: Impact; change: Change; app: App; locale: Locale; base: string; demo: Demo | false }) {
   const t = app.impact;
   const { node, systems, data, features, contacts, unsure, risk } = impact;
   const count = (severity: Severity) => systems.filter((h) => h.severity === severity).length;
@@ -169,7 +170,7 @@ function Result({ impact, change, app, locale, base, demo }: { impact: Impact; c
   );
 }
 
-export async function ImpactScreen({ demo, query }: { demo: boolean; query: Query }) {
+export async function ImpactScreen({ demo, query }: { demo: Demo | false; query: Query }) {
   const scope = await getScope(demo);
   const [{ app }, locale, graph] = await Promise.all([getText(), getLocale(), getGraph(scope)]);
   const t = app.impact;

@@ -96,6 +96,87 @@ test("a password in the code is reported without its value", () => {
   assert.doesNotMatch(JSON.stringify(graph), /Sup3rS3cret/);
 });
 
+test("JPA: the case of a table means nothing, and JPQL names the class", () => {
+  const graph = scan("ledger", {
+    "Transaction.java": '@Entity\n@Table(name = "TRANSACTIONS")\npublic class Transaction {}',
+    "Repo.java": '@Query("SELECT t FROM Transaction t WHERE t.id > ?1")\nList<Transaction> latest(long id);\nDataSourceBuilder.create();',
+  });
+  assert.deepEqual(links(graph, "reads"), ["table:transactions"]);
+  assert.deepEqual(links(graph, "writes"), []);
+});
+
+test("SQLAlchemy Core tables and SQL in C# verbatim strings", () => {
+  const python = scan("contacts", { "db.py": "t = Table('contacts', MetaData(e), Column('a'))\nconn.execute(t.insert())\nconn.execute(t.select())" });
+  assert.deepEqual([links(python, "reads"), links(python, "writes")], [["table:contacts"], ["table:contacts"]]);
+  const csharp = scan("worker", { "P.cs": 'c.CommandText = @"CREATE TABLE IF NOT EXISTS votes (\n  id text)";\nc.CommandText = "INSERT INTO votes VALUES (1)";' });
+  assert.deepEqual(links(csharp, "owns"), ["table:votes"]);
+});
+
+test("a manifest says where things are, not what its repo calls", () => {
+  const config = `apiVersion: v1
+kind: ConfigMap
+data:
+  BALANCES_API_ADDR: "cart:8080"
+  DATABASE_URL: postgres://admin:hunter22@db:5432/shop
+---
+env:
+  - name: QUOTE_ADDR
+    value: "http://payments-svc.prod.svc:80"`;
+  const infra = scan("platform", { "config.yaml": config });
+  assert.deepEqual([links(infra, "calls"), links(infra, "uses")], [[], []]);
+  const { addresses, databases } = infra.nodes.find((n) => n.kind === "repo").props;
+  assert.deepEqual(addresses, { BALANCES_API_ADDR: "cart", QUOTE_ADDR: "payments-svc" });
+  assert.deepEqual(databases, { DATABASE_URL: { name: "shop", engine: "postgresql" } });
+  assert.doesNotMatch(JSON.stringify(infra), /hunter22/);
+  // With code next to it, the same file names the target of its own calls.
+  const web = scan("web", { "config.yaml": config, "a.py": 'requests.get(os.environ["BALANCES_API_ADDR"])' });
+  assert.deepEqual(links(web, "calls"), ["service:cart"]);
+});
+
+test("an address with two values is left out", () => {
+  const file = (host) => `apiVersion: v1\nkind: ConfigMap\ndata:\n  STOCK_ADDR: "${host}:80"`;
+  const graph = scan("platform", { "a.yaml": file("one"), "b.yaml": file("two") });
+  assert.deepEqual(graph.nodes.find((n) => n.kind === "repo").props.addresses, {});
+});
+
+test("services behind a proxy, a gateway or a registry", () => {
+  const graph = scan("gateway", {
+    "main.js": "1",
+    "default.conf.template": "location / { proxy_pass http://${USER_HOST}:8080/; }\nlocation /q { proxy_pass http://quote:80; }",
+    "application.yml": "uri: lb://vets-service",
+    "Api.java": '@FeignClient(name = "orders-service")\ninterface Orders {}',
+  });
+  assert.deepEqual(links(graph, "calls"), ["service:orders", "service:quote", "service:user", "service:vets"]);
+});
+
+test("systems behind their own library, and addresses that are not services", () => {
+  const graph = scan("shop", {
+    "a.js": `const { FlagdProvider } = require("@openfeature/flagd-provider");
+OpenFeature.setProvider(new FlagdProvider());
+const back = process.env.ALLOWED_OAUTH_REDIRECT_URI;
+await fetch(back);`,
+  });
+  assert.deepEqual([links(graph, "uses"), links(graph, "calls")], [["external:flagd"], []]);
+  assert.equal(graph.evidence.find((e) => e.dst_key === "external:flagd").line_start, 2);
+});
+
+test("queues of AMQP clients", () => {
+  const go = scan("dispatch", { "main.go": 'msgs, err := ch.Consume("orders", "", true, false, false, false, nil)' });
+  assert.deepEqual([links(go, "consumes"), links(go, "publishes")], [["topic:orders"], []]);
+  const python = scan("pay", { "mq.py": "ROUTING_KEY = 'orders'\nself._channel.basic_publish(exchange=E, routing_key=ROUTING_KEY)" });
+  assert.deepEqual(links(python, "publishes"), ["topic:orders"]);
+});
+
+test("CREATE DATABASE IF NOT EXISTS", () => {
+  const graph = scan("vets", { "A.java": "class A {}", "schema.sql": "CREATE DATABASE IF NOT EXISTS clinic;\nCREATE TABLE IF NOT EXISTS vets (id int);" });
+  assert.deepEqual(links(graph, "uses"), ["database:clinic"]);
+});
+
+test("a commit without an author name does not break the scan", () => {
+  const graph = scan("cart", { "a.js": "1" }, { commits: [{ ...commit, name: "" }] });
+  assert.equal(graph.nodes.find((n) => n.kind === "person").name, "Unknown author");
+});
+
 test("people: one per login, no email stored, bots marked", () => {
   const graph = scan("cart", { "a.js": "1" }, {
     commits: [

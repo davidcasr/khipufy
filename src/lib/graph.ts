@@ -1,5 +1,4 @@
 import "server-only";
-import { joinDatabases } from "./databases";
 import { oncePerScope, type Scope } from "./scope";
 
 export type Text2 = { en?: string; es?: string };
@@ -104,7 +103,7 @@ export const getGraph = oncePerScope(async ({ client, workspaceId, repos }: Scop
       .limit(MAX_ROWS),
   ]);
   const repoNames = new Map(repos.map((repo) => [repo.id, repo.name]));
-  const { nodes: all, edges: links } = joinDatabases(check(nodeRows), check(edgeRows));
+  const all = check(nodeRows);
   // A service speaks for its repo. Only repos without one (contracts, infrastructure) count as nodes.
   const withService = new Set(all.filter((n) => n.kind === "service").map((n) => n.repo_id));
   const languages = new Map(all.filter((n) => n.kind === "repo").map((n) => [n.repo_id, n.props?.language ?? null]));
@@ -126,7 +125,7 @@ export const getGraph = oncePerScope(async ({ client, workspaceId, repos }: Scop
   const direct = new Map<string, boolean | null>(
     check(access).map((a) => [`${a.service_id} ${a.access} ${a.table_id}`, a.is_direct]),
   );
-  const edges: GraphEdge[] = links
+  const edges: GraphEdge[] = check(edgeRows)
     .filter((e) => nodes.has(e.src_id) && nodes.has(e.dst_id))
     .map((e) => ({
       id: e.id,

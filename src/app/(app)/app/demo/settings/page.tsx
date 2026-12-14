@@ -1,8 +1,8 @@
 import { titleOf } from "@/components/app/page-meta";
 import { ReposSettings } from "@/components/app/screens/settings";
 
-export const generateMetadata = () => titleOf("settings", true);
+export const generateMetadata = () => titleOf("settings", "demo");
 
 export default function Page() {
-  return <ReposSettings demo={true} />;
+  return <ReposSettings demo="demo" />;
 }

@@ -7,6 +7,7 @@ import { getLocale, getText } from "@/i18n/request";
 import { ask, exampleNodes, findNamed, type Answer } from "@/lib/ask";
 import { chatEnabled } from "@/lib/chat/model";
 import { MAX_QUESTION } from "@/lib/chat/types";
+import type { Demo } from "@/lib/demos";
 import { getGraph, type Evidence, type GraphNode } from "@/lib/graph";
 import { whyOf } from "@/lib/plan";
 import { getScope } from "@/lib/scope";
@@ -190,7 +191,7 @@ function readAnswer(answer: Answer, app: App, locale: Locale, base: string): Vie
   }
 }
 
-export async function AskScreen({ demo, query }: { demo: boolean; query: Query }) {
+export async function AskScreen({ demo, query }: { demo: Demo | false; query: Query }) {
   const scope = await getScope(demo);
   const [{ app }, locale] = await Promise.all([getText(), getLocale()]);
   const t = app.ask;

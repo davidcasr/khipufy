@@ -7,6 +7,7 @@ import type { Scope } from "./scope";
 /** What is worth knowing without asking. The screens turn each one into a sentence. */
 export type Insight =
   | { type: "direct"; id: string; name: string; count: number; detail: string; writes: boolean }
+  | { type: "no_owner"; id: string; name: string; count: number; detail: string }
   | { type: "risk"; id: string; name: string; person: string | null; gone: boolean }
   | { type: "hub"; id: string; name: string; count: number; detail: string }
   | { type: "unsure"; count: number }
@@ -22,6 +23,11 @@ export const getInsights = cache(async (scope: Scope): Promise<Insight[]> => {
       type: "direct", id: table.id, name: table.name, count: names.length, detail: names.join(", "),
       writes: edges.some((e) => e.kind === "writes"),
     });
+  }
+  for (const table of shared.filter((t) => t.state === "no_owner").slice(0, 2)) {
+    const users = (graph.around.get(table.id) ?? []).filter((e) => e.kind === "reads" || e.kind === "writes");
+    const names = [...new Set(users.map((e) => graph.nodes.get(e.src)!.name))];
+    found.push({ type: "no_owner", id: table.id, name: table.name, count: names.length, detail: names.join(", ") });
   }
   for (const row of risk.filter((r) => r.risk === "high" && r.layer === "system").slice(0, 2)) {
     found.push({ type: "risk", id: row.id, name: row.name, person: row.mainPerson, gone: !row.mainActive });

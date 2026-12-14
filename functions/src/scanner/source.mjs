@@ -21,15 +21,22 @@ const SKIPPED_FILES =
 const DEPLOY_FILES =
   /(^|\/)(\.github|\.gitlab|\.circleci|k8s|kubernetes|helm|charts|terraform|deploy|deployment)\/|(^|\/)[^/]*(compose|docker|skaffold|kustomization|openapi|swagger)[^/]*\.(ya?ml|json)$/i;
 
-const extensionOf = (path) => /\.([a-z0-9]+)$/i.exec(path)?.[1].toLowerCase() ?? "";
+/** Of those, the ones that say at which address each service and database is. */
+const ADDRESS_FILES = /(^|\/)(k8s|kubernetes[^/]*|deploy|deployment)\/.*\.ya?ml$|(^|\/)[^/]*compose[^/]*\.ya?ml$/i;
+/** A Kubernetes manifest can be in any folder. */
+const isManifest = (text) => /^apiVersion:/m.test(text) && /^kind:/m.test(text);
 
-/** "code", "config", "sql", "shell" or null when the file is of no use to the rules. */
+/** default.conf.template is still a .conf. */
+const extensionOf = (path) => /\.([a-z0-9]+)(?:\.(?:template|tmpl|tpl|j2|example|dist))?$/i.exec(path)?.[1].toLowerCase() ?? "";
+
+/** "code", "config", "deploy", "sql", "shell" or null when the file is of no use to the rules. */
 export function classify(path) {
   if (SKIPPED_FOLDERS.test(path) || SKIPPED_FILES.test(path)) return null;
   const extension = extensionOf(path);
   if (extension === "sql") return "sql";
   if (extension === "sh" || extension === "bash") return "shell";
   if (CODE[extension]) return "code";
+  if (ADDRESS_FILES.test(path) && !/(^|\/)\.(github|gitlab|circleci)\//.test(path)) return "deploy";
   if (CONFIG.has(extension) && !DEPLOY_FILES.test(path)) return "config";
   return null;
 }
@@ -39,12 +46,13 @@ export function classify(path) {
  * original but has blanks where the comments were, so a commented-out query is not a finding.
  */
 export function parseFile(path, original) {
-  const type = classify(path);
+  const kind = classify(path);
+  const type = kind === "config" && isManifest(original) ? "deploy" : kind;
   const extension = extensionOf(path);
   const file = { path, type, language: CODE[extension] ?? null, bytes: original.length, strings: [] };
   let text = original;
 
-  if (type === "code" || type === "shell" || type === "config") {
+  if (type === "code" || type === "shell" || type === "config" || type === "deploy") {
     const hash = HASH_COMMENTS.has(extension);
     const multiline = MULTILINE_QUOTES.has(extension);
     const newline = multiline ? "" : "\\n";
@@ -53,6 +61,8 @@ export function parseFile(path, original) {
         `"""[\\s\\S]*?"""`,
         `'''[\\s\\S]*?'''`,
         "`(?:\\\\[\\s\\S]|[^`\\\\])*`",
+        // C#: @"..." spans lines, and a quote inside is written twice.
+        extension === "cs" ? `\\$?@\\$?"(?:""|[^"])*"` : null,
         `"(?:\\\\[\\s\\S]|[^"\\\\${newline}])*"`,
         // A Rust lifetime or a C char is not the start of a text.
         extension === "rs" ? null : `'(?:\\\\[\\s\\S]|[^'\\\\${newline}])*'`,
@@ -65,6 +75,11 @@ export function parseFile(path, original) {
       "g",
     );
     text = original.replace(pattern, (match, offset) => {
+      const verbatim = /^[@$]+(?=")/.exec(match)?.[0].length ?? 0;
+      if (verbatim > 0) {
+        file.strings.push({ start: offset + verbatim, end: offset + match.length, value: match.slice(verbatim + 1, -1) });
+        return match;
+      }
       if (/^["'`]/.test(match)) {
         const size = /^("""|''')/.test(match) ? 3 : 1;
         file.strings.push({ start: offset, end: offset + match.length, value: match.slice(size, -size) });

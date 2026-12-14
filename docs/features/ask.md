@@ -1,6 +1,6 @@
 # Ask
 
-A chat about the company's software, in English and Spanish. A Bedrock model answers by walking the graph and shows the files behind the answer. It works in the workspace and, without an account, in the demo.
+A chat about the company's software, in English and Spanish. A Bedrock model answers by walking the graph and shows the files behind the answer. It works in the workspace and, without an account, in the demos. Coding agents can use some of the same tools through the [MCP server](mcp-server.md).
 
 ## How it works
 
@@ -14,7 +14,7 @@ The model never sees source code: the graph doesn't have it ([decision 0006](../
 
 ## API
 
-`POST /api/ask`, JSON only, with `{ demo, turns: [{ role, content }] }`. The last turn is the question, up to 500 characters. The answer is an AI SDK message stream. Errors come as `{ error: "<code>" }`:
+`POST /api/ask`, JSON only, with `{ demo, turns: [{ role, content }] }`. `demo` is the name of a demo (`demo`, or `demo-bank` where it exists), or `false` for the workspace. The last turn is the question, up to 500 characters. The answer is an AI SDK message stream. Errors come as `{ error: "<code>" }`:
 
 | Code | Status | Meaning |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ The model never sees source code: the graph doesn't have it ([decision 0006](../
 ## Rules and edge cases
 
 - **Without a model**, or when a limit is reached, `?by=graph` answers the question by matching names and words. The chat offers it as a button.
-- **Demo limit:** 20 questions per visitor and UTC day. Members have no daily limit, only the budget of their workspace.
+- **Demo limit:** 20 questions per visitor and UTC day, in each demo. Members have no daily limit, only the budget of their workspace.
 - **Budget:** it is the same one that [summaries](summaries.md) use. An answer that dies halfway keeps its reserve, so the count is never low.
 - **Unknown model prices count high.** Add the price of a new model in `model.ts`.
 - **Length:** 6 steps per answer, the last one without tools, and the latest 7 turns as memory.
