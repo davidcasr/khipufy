@@ -118,6 +118,18 @@ test("summaries of the repo and its features, without plumbing or repeated names
   assert.match(prompts[0], /Domains already known in this company: Orders/);
 });
 
+test("a repo without code has a summary and no features", async () => {
+  const infra = scanRepo({
+    fullName: "khipufy-demo/ledger-db", commitSha: "abc", commits: [], knownRepos: [],
+    files: [{ path: "init.sql", text: "CREATE TABLE orders (id int);" }],
+  });
+  const { model } = mockModel(repoAnswer);
+  const store = memoryStore();
+  await summarizeScan({ store, ai: { model, modelId: "us.amazon.nova-lite-v1:0" }, scanId: 1, fullName: "khipufy-demo/ledger-db", graph: infra, paths: ["init.sql"], readme: "" });
+  assert.equal(store.saved.repo.node.kind, "repo");
+  assert.deepEqual(store.saved.repo.features, []);
+});
+
 test("nothing is spent when summaries are off or the budget is used up", async () => {
   const { model, prompts } = mockModel(repoAnswer);
   assert.deepEqual(await summarizeScan({ store: memoryStore(), ai: null, graph: checkout }), { skipped: "off" });
@@ -143,7 +155,7 @@ test("prices: Nova and Haiku known, others from the environment or counted high"
 });
 
 test("names that mean the same are one", () => {
-  for (const name of ["Orders", "Order Processing", "Order Management", "order service"]) assert.equal(canonical(name), "order", name);
+  for (const name of ["Orders", "Order Processing", "Order Management", "order service", "Order Flow Orchestration", "Order Storage"]) assert.equal(canonical(name), "order", name);
   assert.equal(canonical("Categories"), "category");
   assert.notEqual(canonical("Order Refunds"), canonical("Orders"));
   // Made only of fillers: it keeps them instead of matching everything.

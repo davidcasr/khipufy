@@ -151,7 +151,9 @@ export async function summarizeRepo({ model, modelId, facts, readKnown }) {
     return domain;
   };
   const features = new Map();
-  for (const feature of output.features.filter((one) => !isTechnical(one)).slice(0, MAX_FEATURES)) {
+  // A repo without code can create tables or deploy services, but it implements nothing.
+  const proposed = facts.node.kind === "service" ? output.features : [];
+  for (const feature of proposed.filter((one) => !isTechnical(one)).slice(0, MAX_FEATURES)) {
     const id = canonical(feature.name);
     if (!id || features.has(id)) continue;
     const same = findKnown(known.features, feature.name);

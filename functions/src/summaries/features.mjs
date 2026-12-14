@@ -11,7 +11,7 @@ export const slug = (name) =>
     .slice(0, 60);
 
 /** Words that models add or drop without changing what they name. */
-const FILLERS = new Set("and feature flow functionality handling management manager module of operation process processing service system the workflow".split(" "));
+const FILLERS = new Set("and feature flow functionality handling management manager module of operation orchestration process processing service storage system the workflow".split(" "));
 const singular = (word) => (/ies$/.test(word) ? `${word.slice(0, -3)}y` : /[^aius]s$/.test(word) ? word.slice(0, -1) : word);
 
 /** "Orders", "Order Processing" and "Order Management" are the same: order. */
