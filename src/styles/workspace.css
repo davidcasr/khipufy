@@ -158,10 +158,6 @@
   text-decoration: none;
 }
 
-.side-link > span:first-of-type {
-  flex: 1;
-}
-
 .side-link:hover {
   color: var(--text);
 }
@@ -169,19 +165,6 @@
 .side-link[aria-current] {
   background: var(--surface-raised);
   color: var(--text);
-}
-
-kbd {
-  font: var(--text-micro) / 16px var(--font-mono);
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-/* Shortcuts mean nothing without a keyboard. */
-@media (hover: none) {
-  kbd {
-    display: none;
-  }
 }
 
 .side-end {

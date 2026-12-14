@@ -311,13 +311,6 @@ nav .btn {
   vertical-align: -3px;
   margin-left: 2px;
 }
-.kbd {
-  font: var(--text-xs) var(--font-mono);
-  color: var(--text-muted);
-  border: 1px solid var(--border-strong);
-  border-radius: 6px;
-  padding: 2px 6px;
-}
 .chips {
   display: flex;
   gap: 8px;
@@ -1351,9 +1344,6 @@ footer .r {
   .stage {
     margin-top: 48px;
     border-radius: 12px;
-  }
-  .kbd {
-    display: none;
   }
   .story .box {
     padding: 0;
