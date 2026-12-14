@@ -125,19 +125,31 @@ function SharedTables({ shared, text, onSelect }: { shared: SharedTable[]; text:
   );
 }
 
-type Relation = { edge: MapEdge; other: MapNode; outgoing: boolean };
+export type Relation = { edge: MapEdge; other: MapNode; outgoing: boolean };
 type DetailsProps = {
   node: MapNode;
   relations: Relation[];
   state: SharedTable | undefined;
-  experts: { id: string; name: string }[];
+  experts: { id: string; name: string; active: boolean }[];
+  /** One more line under the title. */
+  note?: React.ReactNode;
   text: App;
   locale: Locale;
   base: string;
   onSelect: (id: string | null) => void;
 };
 
-function Details({ node, relations, state, experts, text, locale, base, onSelect }: DetailsProps) {
+/** Every link of a node, seen from it. */
+export function relationsOf(id: string, edges: MapEdge[], nodes: Map<string, MapNode>): Relation[] {
+  return edges.flatMap((edge) => {
+    const outgoing = edge.src === id;
+    if (!outgoing && edge.dst !== id) return [];
+    const other = nodes.get(outgoing ? edge.dst : edge.src);
+    return other ? [{ edge, other, outgoing }] : [];
+  });
+}
+
+export function Details({ node, relations, state, experts, note, text, locale, base, onSelect }: DetailsProps) {
   const t = text.map;
   const groups = new Map<string, Relation[]>();
   for (const r of relations) {
@@ -162,6 +174,7 @@ function Details({ node, relations, state, experts, text, locale, base, onSelect
           {t.states[state.state]}
         </p>
       )}
+      {note}
       {!plain && <p className={summary ? undefined : "muted"}>{summary ?? text.common.noSummary}</p>}
       <div className="panel-actions">
         {!plain && node.kind !== "feature" && (
@@ -178,7 +191,7 @@ function Details({ node, relations, state, experts, text, locale, base, onSelect
           <h3 className="label">{t.knows}</h3>
           <div className="rows">
             {experts.map((p) => (
-              <PersonRow key={p.id} person={p} base={base} />
+              <PersonRow key={p.id} person={p} note={p.active ? undefined : text.experts.gone} base={base} />
             ))}
           </div>
         </div>
@@ -230,14 +243,7 @@ export function EcosystemMapView({ map, text, locale, base }: { map: MapData; te
   const { placed, rows } = useMemo(() => layout(layer, nodes, edges), [layer, nodes, edges]);
 
   const current = selected ? placed.get(selected) : undefined;
-  const relations: Relation[] = current
-    ? edges.flatMap((edge) => {
-        const outgoing = edge.src === current.id;
-        if (!outgoing && edge.dst !== current.id) return [];
-        const other = placed.get(outgoing ? edge.dst : edge.src);
-        return other ? [{ edge, other, outgoing }] : [];
-      })
-    : [];
+  const relations = current ? relationsOf(current.id, edges, placed) : [];
   const related = new Set(relations.map((r) => r.other.id));
 
   // A table picked in the list stays visible when the filter hides it.

@@ -920,6 +920,267 @@ a.chip::before,
   padding: var(--space-6);
 }
 
+.layers {
+  justify-self: start;
+}
+
+/* The khipu of the workspace: every pendant shares the same rows, so a row is the same thing in all.
+   Its panel is narrower than the map's, so that 16 cords fit in a 1440px window. */
+@media (min-width: 1200px) {
+  .khipu-layout {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+}
+
+.khipu-layout .map-scroll {
+  padding: var(--space-4);
+  background: none;
+}
+
+.headline {
+  padding: var(--space-4);
+}
+
+.headline h2 {
+  flex: 1 1 320px;
+  text-wrap: balance;
+}
+
+.khipu-note {
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.reasons {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.reasons li {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.khipu-layout .legend {
+  border-bottom: 1px solid var(--border);
+}
+
+.khipu-layout .legend:first-child {
+  border-top: 0;
+}
+
+.pendants {
+  --names: calc(var(--space-12) * 3 + var(--space-4));
+  /* Name and three figures: what sits above the main cord. */
+  --head: calc(var(--names) + 3 * var(--control-sm) + var(--space-2));
+  position: relative;
+  width: max-content;
+  min-width: 100%;
+}
+
+/* The main cord. It stays whole when the pendants fade. */
+.pendants::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--head) - 2px) 0 auto;
+  z-index: 1;
+  border-top: 2px solid var(--text);
+  pointer-events: none;
+}
+
+.pendants,
+.pendants ul {
+  display: flex;
+  flex: 1;
+}
+
+.pendant {
+  position: relative;
+  flex: 1 0 var(--hit);
+  display: grid;
+  grid-template-rows: var(--names) repeat(2, var(--control-sm)) calc(var(--control-sm) + var(--space-2)) repeat(var(--rows), var(--hit));
+  padding-bottom: var(--space-4);
+}
+
+/* The line of a row stays whole. */
+.pendant.faded > :not(.cell),
+.pendant.faded .cell > * {
+  opacity: 0.2;
+}
+
+.pendant button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.pendant button.pendant-name {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  min-height: 0;
+  padding: var(--space-2) 0;
+  font: 400 var(--text-xs) / 16px var(--font-mono);
+  writing-mode: vertical-rl;
+}
+
+.pendant-name > span {
+  max-height: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: rotate(180deg);
+}
+
+.pendant > button:hover {
+  background: var(--surface-raised);
+}
+
+.pendant button[aria-pressed="true"] {
+  color: var(--info);
+}
+
+/* What each row is. It stays in view when the khipu scrolls. */
+.row-names {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  flex: 0 0 108px;
+  background: var(--surface);
+}
+
+.row-names > * {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding-right: var(--space-2);
+  text-align: left;
+  line-height: 16px;
+}
+
+.row-names .mono {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: var(--text-xs);
+  line-height: 16px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.pendant > [data-on] {
+  background: linear-gradient(var(--border-strong), var(--border-strong)) center / 100% 1px no-repeat;
+}
+
+/* The fill is 32px high inside its 44px target. */
+.pendant.row-names > button {
+  padding-block: calc((var(--hit) - var(--control-sm)) / 2);
+  background: none content-box;
+}
+
+.pendant.row-names > button:is(:hover, [data-on]) {
+  background-color: var(--surface-raised);
+}
+
+/* It hangs a little below its last knot. Without knots, it is a short loose cord. */
+.strand {
+  position: absolute;
+  top: var(--head);
+  left: calc(50% - 0.75px);
+  height: calc(var(--last) * var(--hit) + var(--space-2));
+  border-left: 1.5px solid var(--edge);
+}
+
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.cell button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.knot {
+  --tone: var(--text);
+  --ring: 2px;
+  display: inline-block;
+  flex: none;
+  width: var(--space-3);
+  height: var(--space-3);
+  border: var(--ring) solid var(--tone);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+}
+
+/* A thicker ring, never a fill: the color of a state stays in lines and dots. */
+.knot.warning {
+  --tone: var(--warning);
+  width: calc(var(--space-4) + var(--space-1));
+  height: calc(var(--space-4) + var(--space-1));
+  --ring: 5px;
+}
+
+.knot.info {
+  --tone: var(--info);
+}
+
+.knot.creates {
+  border-radius: 0;
+}
+
+/* The ring is cut in six, because a dashed border at this size looks like a mistake.
+   It is drawn apart, so that the cut leaves the selection outline whole. */
+.knot.unsure {
+  position: relative;
+  border-color: transparent;
+}
+
+.knot.unsure::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--ring));
+  border: var(--ring) solid var(--tone);
+  border-radius: inherit;
+  mask: repeating-conic-gradient(from -18deg, #000 0 36deg, transparent 36deg 60deg);
+}
+
+.figure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  font: 400 var(--text-micro) / 16px var(--font-mono);
+}
+
+.nobody {
+  display: inline-grid;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  border: 1.5px solid var(--text);
+  border-radius: var(--radius-full);
+  color: var(--text);
+  font: 400 var(--text-micro) / 16px var(--font-mono);
+}
+
+.cell button:hover .knot {
+  outline: 2px solid var(--border-strong);
+  outline-offset: 2px;
+}
+
+.cell[data-picked] .knot {
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+}
+
 .screen .node-title {
   font-family: var(--font-mono);
   overflow-wrap: anywhere;

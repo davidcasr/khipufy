@@ -48,11 +48,16 @@ All of them respect row level security: each caller sees their own workspaces an
 
 - `direct`: a service reaches a table that another one owns. `no_owner`: the owner is unknown. `shared`: none of these.
 
+**Databases without a name**
+
+- When a service gets its connection from configuration, the scanner only sees the engine, such as `postgresql`. If all the tables that the service touches are in one named database of that engine, the app shows that database instead. Otherwise the engine stays.
+- The app does this when it reads the graph, so the map, the pages and the chat agree. `impact()` runs in the database and doesn't know it: the impact of a named database reaches those services through their tables, as indirect dependents.
+
 ## Key files
 
 - [`create_graph.sql`](../../migrations/20261212123158_create_graph.sql): `impact`, `expertise`, `table_access`, `graph_deps`
 - [`add_graph_queries.sql`](../../migrations/20261218090000_add_graph_queries.sql): `experts`, `knowledge_risk`, `shared_tables`
-- [`impact.ts`](../../src/lib/impact.ts), [`plan.ts`](../../src/lib/plan.ts), [`people.ts`](../../src/lib/people.ts), [`graph.ts`](../../src/lib/graph.ts): how the app reads them
+- [`impact.ts`](../../src/lib/impact.ts), [`plan.ts`](../../src/lib/plan.ts), [`people.ts`](../../src/lib/people.ts), [`graph.ts`](../../src/lib/graph.ts), [`databases.ts`](../../src/lib/databases.ts): how the app reads them
 
 ## Test it
 
