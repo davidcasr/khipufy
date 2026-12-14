@@ -2,6 +2,7 @@ import { Logo } from "@/components/logo";
 import { Rich } from "@/components/rich";
 import { getDictionary, type Locale } from "@/i18n";
 import { demoUrl } from "@/lib/site";
+import { localePath, SITE_PAGES, type PageKey } from "@/lib/site-pages";
 import { Footer, Nav } from "./chrome";
 import { Circuit, EcosystemMap, StoryArt } from "./drawings";
 import { Effects } from "./effects";
@@ -26,6 +27,11 @@ const INVOICE_PATH = ["checkout-web", "orders-svc", "billing-api", "payments-svc
 
 export function Landing({ locale }: { locale: Locale }) {
   const t = getDictionary(locale);
+  const more = (page: PageKey) => (
+    <a className="more" href={localePath(locale, SITE_PAGES[page])} aria-label={`${t.pages.more}: ${t.pages[page].name}`}>
+      {t.pages.more}
+    </a>
+  );
   return (
     <>
       <Nav locale={locale} />
@@ -126,6 +132,7 @@ export function Landing({ locale }: { locale: Locale }) {
                 <div>
                   <h3>{t.uses.impact.title}</h3>
                   <p>{t.uses.impact.text}</p>
+                  {more("impact")}
                 </div>
                 <div className="ask">{t.uses.impact.question}</div>
                 <div className="mini">
@@ -150,6 +157,7 @@ export function Landing({ locale }: { locale: Locale }) {
                 <div>
                   <h3>{t.uses.expert.title}</h3>
                   <p>{t.uses.expert.text}</p>
+                  {more("experts")}
                 </div>
                 <Ranking />
               </div>
@@ -157,6 +165,7 @@ export function Landing({ locale }: { locale: Locale }) {
                 <div>
                   <h3>{t.uses.explain.title}</h3>
                   <p>{t.uses.explain.text}</p>
+                  {more("features")}
                 </div>
                 <div className="flowv">
                   {INVOICE_PATH.map((service) => (
@@ -168,6 +177,7 @@ export function Landing({ locale }: { locale: Locale }) {
                 <div>
                   <h3>{t.uses.map.title}</h3>
                   <p>{t.uses.map.text}</p>
+                  {more("map")}
                 </div>
                 <div className="mapv">
                   <EcosystemMap />

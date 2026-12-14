@@ -61,7 +61,7 @@ Khipufy is an MVP in active development. This table separates what runs today fr
 
 | Capability | Status |
 | --- | --- |
-| Landing page and waitlist in English and Spanish | Available |
+| Public site and waitlist in English and Spanish | Available |
 | Sign-up with email verification, sign-in and password reset | Available |
 | GitHub connection with a read-only fine-grained token | Available |
 | Repository scan: SQL, ORM, HTTP, gRPC, queues, databases and git history | Available |
@@ -265,8 +265,8 @@ These values are not secrets: `hpk_v1.local` is the fixed key of the local stack
 | `BEDROCK_GLOBAL_BUDGET_USD` | No | Monthly Bedrock cap of the whole app. Default: 30 |
 | `NEXT_PUBLIC_SITE_URL` | No | Public address, for metadata and email links |
 | `NEXT_PUBLIC_DEMO_URL` | No | Address of the demo. Default: `/app/demo` |
-| `NEXT_PUBLIC_SHOW_GITHUB` | No | `true` shows the GitHub link on the landing page |
-| `NEXT_PUBLIC_CONTACT_EMAIL` | No | Contact address on the privacy page |
+| `NEXT_PUBLIC_SHOW_GITHUB` | No | `true` shows the GitHub link in the footer |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | No | Contact address of the site. Default: `hi@khipufy.com` |
 
 ### Checks
 
@@ -297,7 +297,7 @@ The app goes first, because its migrations create what the functions need. The s
 | --- | --- |
 | [`amplify.jsonc`](amplify.jsonc) | Amplify Gen 3 app, environments and sign-in settings |
 | [`migrations/`](migrations) | SQL schema: graph, row level security, limits and queries |
-| [`src/app/(en)`](src/app/%28en%29), [`src/app/(es)`](src/app/%28es%29) | Landing page in English and Spanish |
+| [`src/app/(en)`](src/app/%28en%29), [`src/app/(es)`](src/app/%28es%29) | [Public site](docs/features/public-site.md) in English and Spanish |
 | [`src/app/(app)`](src/app/%28app%29) | Account, setup, workspace and demo pages |
 | [`src/components/`](src/components) | Landing page and app components |
 | [`src/lib/`](src/lib) | Backend clients, graph queries and the scan API client |

@@ -3,4 +3,7 @@ export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:300
 export const demoUrl = process.env.NEXT_PUBLIC_DEMO_URL ?? "/app/demo";
 export const showGithub = process.env.NEXT_PUBLIC_SHOW_GITHUB === "true";
 export const githubUrl = "https://github.com/davidcasr/khipufy";
-export const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
+export const youtubeUrl = "https://www.youtube.com/@khipufy";
+export const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hi@khipufy.com";
+/** With www: MCP clients do not follow the redirect of the bare domain. */
+export const mcpCommand = "claude mcp add --transport http khipufy https://www.khipufy.com/api/mcp/demo";

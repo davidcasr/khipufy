@@ -4,6 +4,7 @@ paths:
   - "functions/template.yaml"
   - "migrations/**"
   - "src/lib/**"
+  - "src/components/landing/**"
 ---
 # Keep the docs in step with this code
 
@@ -19,6 +20,7 @@ PR. A refactor with the same behavior needs no doc change.
 | `functions/src/scanner/` rules, `tests/accuracy/` | `docs/features/scan-accuracy.md` |
 | `src/app/api/mcp/`, `src/lib/chat/mcp.ts`, tools in `src/lib/chat/tools.ts` | `docs/features/mcp-server.md` |
 | `src/lib/khipu.ts`, `getKhipu` in `src/lib/map.ts` | `docs/features/khipu-view.md` |
+| `src/components/landing/`, `src/lib/site-pages.ts`, `pages` in the dictionaries | `docs/features/public-site.md` |
 | Node or edge kinds, setup, environment variables | `README.md` |
 
 - A new API action, error code, limit or setting always needs its row in the doc.

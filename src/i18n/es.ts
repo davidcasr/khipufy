@@ -14,11 +14,21 @@ export const es: Dictionary = {
     error: "Algo salió mal. Inténtalo de nuevo.",
   },
   nav: {
-    problem: "Problema",
+    label: "Menú principal",
+    open: "Abrir menú",
+    close: "Cerrar menú",
+    product: "Producto",
+    developers: "Desarrolladores",
+    resources: "Recursos",
     how: "Cómo funciona",
+    howHint: "De tus repos a respuestas, en cinco pasos",
     uses: "Casos de uso",
+    usesHint: "Cuatro preguntas que Khipufy responde",
     name: "El nombre",
-    faq: "FAQ",
+    nameHint: "Qué es un khipu y por qué lo usamos",
+    faq: "Preguntas",
+    faqHint: "Accesos, lenguajes e instalación",
+    signIn: "Entrar",
     cta: "Prueba la demo",
   },
   hero: {
@@ -113,11 +123,11 @@ export const es: Dictionary = {
       { title: "Conecta", text: "Enlaza tu organización de GitHub con un token de solo lectura." },
       {
         title: "Escanea",
-        text: "Las reglas detectan lo obvio: cadenas de conexión, clientes HTTP, colas y SQL. La IA interpreta lo ambiguo y resume cada servicio.",
+        text: "Las reglas detectan lo obvio: cadenas de conexión, clientes HTTP, colas y SQL. Luego la IA resume cada servicio y deduce sus funcionalidades.",
       },
       {
         title: "Construye el grafo",
-        text: "Todo queda en un grafo de tres capas. Cada conexión tiene un nivel de confianza que puedes corregir.",
+        text: "Todo queda en un grafo de tres capas. Cada conexión muestra qué tan segura es.",
       },
       {
         title: "Pregunta",
@@ -179,9 +189,7 @@ export const es: Dictionary = {
     next: "Lo que viene:",
     upcoming: [
       "Rutas de onboarding",
-      "Riesgo de conocimiento",
       "Deuda y legado",
-      "Catálogo de funcionalidades",
       "Investigar incidentes",
     ],
   },
@@ -206,7 +214,7 @@ export const es: Dictionary = {
       {
         question: "¿Qué lenguajes y tecnologías entiende?",
         answer:
-          "El escáner busca patrones comunes en cualquier lenguaje: SQL, ORM, clientes HTTP, colas y cadenas de conexión. La IA completa lo que las reglas no ven, y puedes corregir cualquier conexión.",
+          "El escáner busca patrones comunes en cualquier lenguaje: SQL, ORM, clientes HTTP, colas y cadenas de conexión. Cada conexión muestra su confianza, para que sepas cuáles revisar a mano.",
       },
       {
         question: "¿Sirve para equipos que hablan español?",
@@ -229,10 +237,231 @@ export const es: Dictionary = {
     alternative: "O prueba primero la demo",
     honeypot: "Deja este campo vacío",
   },
-  footer: { built: "Hecho sobre AWS Amplify.", privacy: "Privacidad", github: "GitHub" },
+  footer: {
+    tagline: "Conecta cada funcionalidad con los servicios, las tablas y las personas que hay detrás.",
+    seal: "Acceso de solo lectura",
+    sealText: "Tu código fuente nunca se guarda",
+    company: "Empresa",
+    trust: "Confianza",
+    demo: "Demo en vivo",
+    early: "Acceso anticipado",
+    contact: "Contacto",
+    email: "Escribe a {email}",
+    youtube: "Khipufy en YouTube",
+    built: "Hecho sobre AWS Amplify.",
+    privacy: "Privacidad",
+    github: "GitHub",
+  },
+  pages: {
+    more: "Mira cómo funciona",
+    related: "Sigue explorando",
+    copy: "Copiar comando",
+    copied: "Copiado",
+    impact: {
+      name: "Análisis de impacto",
+      hint: "Qué se rompe si cambias esto y a quién avisar",
+      title: "Mira qué se rompe antes de cambiarlo",
+      lead: "Elige una tabla, un servicio o una cola. Khipufy sigue sus conexiones y te entrega un plan: qué se afecta, en qué orden cambiarlo y a quién avisar.",
+      points: [
+        { title: "Incluye el legado", text: "Detecta el monolito que escribe directo en una tabla ajena, sin pasar por la API de su dueño." },
+        { title: "Con pruebas", text: "Cada conexión encontrada en el código muestra su confianza y el archivo y la línea de donde salió." },
+        { title: "Listo para compartir", text: "Copia el plan como lista de tareas, o el mensaje para las personas a las que debes avisar." },
+      ],
+      detail: {
+        title: "Un plan de cambio, en el orden que no rompe nada",
+        lead: "Este es el plan para renombrar `accounting.order` en la demo, una tabla en la que `legacy-backoffice` escribe directo.",
+        head: ["Paso", "Qué haces"],
+        rows: [
+          ["Acordar", "Define el cambio con `accounting`, el servicio dueño de la tabla."],
+          ["Preparar", "Agrega el nombre nuevo y deja `accounting.order` funcionando al lado."],
+          ["Actualizar el monolito", "Cambia `legacy-backoffice`, que lee y escribe la tabla en cuatro archivos. Quien mejor lo conoce no tiene actividad reciente."],
+          ["Actualizar al dueño", "Cambia `accounting`, que escribe en la tabla."],
+          ["Probar", "Prueba con producto o QA las funcionalidades en juego, como los reembolsos y los reportes de ventas."],
+          ["Terminar", "Quita el nombre anterior cuando nada lo use."],
+        ],
+      },
+      limits: {
+        title: "Qué tener en cuenta",
+        items: [
+          "Lo que el escaneo no tiene claro queda en un paso aparte, para revisarlo a mano.",
+          "Solo conoce los repos que escaneaste. Uno fuera del espacio de trabajo también podría usar la tabla.",
+          "Los nombres armados en ejecución y el SQL dinámico quedan fuera del grafo.",
+        ],
+      },
+    },
+    experts: {
+      name: "Expertos y riesgo",
+      hint: "Quién sabe de qué, y qué depende de una persona",
+      title: "Encuentra a quien sabe, antes de que se vaya",
+      lead: "Khipufy lee commits y revisiones para decirte quién conoce cada servicio, y te avisa cuando ese conocimiento está en una sola persona.",
+      points: [
+        { title: "Lo reciente pesa más", text: "El puntaje de una persona baja con el tiempo desde su última actividad. Una revisión vale la mitad que un commit." },
+        { title: "Personas, no bots", text: "Las cuentas automáticas no entran en la lista." },
+        { title: "Con actividad o sin ella", text: "Ves quién lleva 180 días sin actividad, para no esperar a alguien que ya está en otra cosa." },
+      ],
+      detail: {
+        title: "Cómo se decide el riesgo de conocimiento",
+        lead: "Un servicio depende de una persona cuando ella tiene al menos la mitad de lo que se sabe de él.",
+        head: ["Riesgo", "Cuándo"],
+        rows: [
+          ["Alto", "Nadie activo lo conoce, o depende de una persona y quien más lo escribió está inactivo."],
+          ["Medio", "Depende de una persona, o quien más lo escribió está inactivo."],
+          ["Bajo", "Varias personas activas lo conocen."],
+        ],
+      },
+      limits: {
+        title: "Qué tener en cuenta",
+        items: [
+          "Git muestra quién trabajó en el código, no a todas las personas que lo entienden.",
+          "Los correos se guardan solo como hash, nunca como texto.",
+        ],
+      },
+    },
+    features: {
+      name: "Funcionalidades",
+      hint: "Cómo funciona cada parte del negocio, sin jerga",
+      title: "Del negocio al código, en una sola página",
+      lead: "Cada funcionalidad del negocio con los servicios que la implementan, explicada para desarrollo o para producto, QA y soporte.",
+      points: [
+        { title: "Dos formas de leerla", text: "Cambia entre la vista de desarrollo y la de producto de la misma funcionalidad." },
+        { title: "Conectada al sistema", text: "Cada funcionalidad enlaza sus servicios, los datos que tocan y las personas que los conocen." },
+        { title: "En español e inglés", text: "Las dos explicaciones se escriben en ambos idiomas, sin importar el idioma del código." },
+      ],
+      detail: {
+        title: "Una funcionalidad, dos lectores",
+        lead: "Los hechos son los mismos. Cambia lo que cada lector necesita saber.",
+        head: ["Vista", "Qué muestra"],
+        rows: [
+          ["Desarrollo", "Un resumen técnico, los servicios que implementan la funcionalidad y los datos que leen y escriben."],
+          ["Producto", "La misma funcionalidad en palabras simples, con hasta cuatro reglas de negocio para confirmar con el equipo."],
+        ],
+      },
+      limits: {
+        title: "Qué tener en cuenta",
+        items: [
+          "Un modelo deduce las funcionalidades a partir de nombres, rutas de archivos y el README, no de tu código fuente.",
+          "Por eso una funcionalidad nunca muestra una confianza mayor a 0.75. Tómala como un primer borrador.",
+        ],
+      },
+    },
+    map: {
+      name: "Mapa del ecosistema",
+      hint: "Repos, servicios y tablas compartidas en una vista",
+      title: "Todos tus sistemas en un mapa",
+      lead: "Servicios, colas, bases de datos y APIs externas, con las tablas que tocan varios sistemas a la vista.",
+      points: [
+        { title: "Tablas compartidas", text: "Ves quién lee y quién escribe cada tabla, y quién lo hace sin ser el dueño." },
+        { title: "Nada que instalar", text: "Sale del código y del historial de git. Sin agentes, SDK ni trazas." },
+        { title: "Vista khipu", text: "La misma empresa dibujada como cuerdas y nudos, con los sistemas que conviene revisar primero." },
+      ],
+      detail: {
+        title: "Quién toca cada tabla en la demo",
+        lead: "La demo es una tienda en línea con 16 repositorios. `legacy-backoffice`, su monolito, llega a cuatro tablas que son de otros servicios.",
+        head: ["Tabla", "Dueño", "Escriben", "Leen"],
+        rows: [
+          ["`accounting.order`", "`accounting`", "`accounting`, `legacy-backoffice`", "`legacy-backoffice`"],
+          ["`accounting.orderitem`", "`accounting`", "`accounting`", "`legacy-backoffice`"],
+          ["`accounting.shipping`", "`accounting`", "`accounting`", "`legacy-backoffice`"],
+          ["`catalog.products`", "`product-catalog`", "`legacy-backoffice`", "`product-catalog`, `legacy-backoffice`"],
+        ],
+      },
+      limits: {
+        title: "Qué tener en cuenta",
+        items: [
+          "Las líneas sólidas son seguras, las de guiones son probables y las de puntos piden una revisión a mano.",
+          "Los autores de la demo son seudónimos, y el monolito se escribió para ella.",
+        ],
+      },
+    },
+    mcp: {
+      name: "Servidor MCP",
+      hint: "Consulta el grafo desde Claude Code o Cursor",
+      title: "Que tu agente pregunte antes de editar",
+      lead: "Conecta Claude Code, Cursor u otro cliente MCP y pregunta qué rompe un cambio, quién lo conoce y cómo se conecta todo. Hoy funciona con la demo.",
+      points: [
+        { title: "Un solo comando", text: "Sin cuenta ni token: lee la demo pública y nada más." },
+        { title: "Solo lectura", text: "Sus herramientas consultan. Ninguna cambia el grafo ni tu código." },
+        { title: "Respuestas con fuentes", text: "Las conexiones traen el archivo y la línea que las muestran." },
+      ],
+      detail: {
+        title: "Cuatro herramientas para tu agente",
+        lead: "Son las mismas que usa el chat de Khipufy, así que los dos parten de los mismos hechos.",
+        head: ["Herramienta", "Qué responde"],
+        rows: [
+          ["`search_graph`", "Qué servicios, tablas o personas coinciden con estas palabras."],
+          ["`describe_node`", "Quién lee y escribe una tabla, o quién llama a un servicio, con archivo y línea."],
+          ["`analyze_impact`", "Qué se rompe, qué funcionalidades están en juego, a quién avisar y el plan en orden."],
+          ["`find_experts`", "Quién lo conoce mejor, y si sigue activo."],
+        ],
+      },
+      limits: {
+        title: "Lo que todavía no hace",
+        items: ["Los espacios de trabajo privados están planeados. Por ahora solo atiende la demo.", "Responde en inglés, sin importar el idioma de la pregunta."],
+      },
+    },
+    accuracy: {
+      name: "Precisión medida",
+      hint: "Cuánto acierta el escaneo, con números y límites",
+      title: "Medimos cuánto acertamos",
+      lead: "Etiquetamos a mano las conexiones reales de cinco sistemas públicos y las comparamos con el grafo. Aquí están los dos resultados: el primero y el actual.",
+      points: [
+        { title: "Precisión", text: "Cuántas de las conexiones que mostramos son reales." },
+        { title: "Cobertura", text: "Cuántas de las conexiones reales mostramos." },
+        { title: "Expertos", text: "Quien hizo más commits en los últimos 12 meses aparece primero en 19 de 25 repositorios, y entre los tres primeros en todos." },
+      ],
+      detail: {
+        title: "La primera vez y ahora",
+        lead: "«Ahora» es después de corregir lo que mostró la primera vez, así que prueba que las correcciones funcionan. En tus repos, espera menos al comienzo. Medido el 14 de diciembre de 2026.",
+        head: ["Sistema", "Primera vez: precisión / cobertura", "Ahora: precisión / cobertura"],
+        rows: [
+          ["Astronomy Shop (la demo)", "94% / 81%", "100% / 100%"],
+          ["Bank of Anthos", "11% / 17%", "100% / 100%"],
+          ["Robot Shop", "75% / 50%", "100% / 100%"],
+          ["Voting App y Spring PetClinic", "81% / 58%", "97% / 86%"],
+        ],
+      },
+      limits: {
+        title: "Lo que el escaneo no ve",
+        items: [
+          "Nombres armados en ejecución y SQL dinámico.",
+          "Clases de ORM que no escriben el nombre de su tabla, y esquemas de Prisma.",
+          "Colecciones de MongoDB, y listas de Redis usadas como cola.",
+          "Google Pub/Sub, NATS, Kinesis y operaciones de GraphQL.",
+        ],
+      },
+    },
+    security: {
+      name: "Seguridad",
+      hint: "Qué leemos, qué guardamos y qué nunca tocamos",
+      title: "Leemos tu código y nunca lo guardamos",
+      lead: "Khipufy entra a GitHub con un token de solo lectura. Guarda rutas de archivos, números de línea y el grafo resultante, no tu código fuente.",
+      points: [
+        { title: "Tres permisos de lectura", text: "Contents, Metadata y Pull requests. Khipufy nunca escribe en tus repos." },
+        { title: "Token cifrado", text: "Se guarda en AWS Systems Manager y nunca vuelve al navegador." },
+        { title: "Empresas separadas", text: "La base de datos comprueba en cada fila que perteneces a la empresa de donde viene." },
+      ],
+      detail: {
+        title: "Qué pasa con cada dato",
+        lead: "Todo se guarda en Amazon Web Services, en Estados Unidos (Ohio).",
+        head: ["Dato", "Qué hacemos con él"],
+        rows: [
+          ["Código fuente", "Se lee durante el escaneo y no se conserva."],
+          ["El grafo", "Se guarda: nombres de servicios, tablas y colas, rutas de archivos, números de línea e identificadores de commits."],
+          ["Personas en git", "Se guardan los nombres, la cantidad de actividad y las fechas. Los correos, solo como hash."],
+          ["Contraseñas en el código", "Avisamos que hay una. Nunca guardamos su valor."],
+          ["Modelo de lenguaje", "Amazon Bedrock recibe nombres, rutas de archivos y parte del README para escribir resúmenes, y la parte del grafo que necesita cada pregunta. Nunca tu código fuente."],
+          ["Tus preguntas", "No se guardan las preguntas ni las respuestas."],
+        ],
+      },
+      limits: {
+        title: "Reporta un problema",
+        items: ["Si encuentras una vulnerabilidad, escríbenos antes de hacerla pública: {email}."],
+      },
+    },
+  },
   privacy: {
     title: "Privacidad",
-    updated: "Última actualización: 13 de diciembre de 2026",
+    updated: "Última actualización: 14 de diciembre de 2026",
     back: "Volver al inicio",
     sections: [
       {

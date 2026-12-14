@@ -1,7 +1,8 @@
 import { getDictionary, type Locale } from "@/i18n";
 import { contactEmail } from "@/lib/site";
+import { localePath } from "@/lib/site-pages";
 import { Footer, Nav } from "./chrome";
-import { localePath } from "./document";
+import { Effects } from "./effects";
 
 export function Privacy({ locale }: { locale: Locale }) {
   const { privacy } = getDictionary(locale);
@@ -17,19 +18,18 @@ export function Privacy({ locale }: { locale: Locale }) {
             <p>{section.text}</p>
           </div>
         ))}
-        {contactEmail && (
-          <div>
-            <h2>{privacy.contactTitle}</h2>
-            <p>
-              {privacy.contact} <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
-            </p>
-          </div>
-        )}
+        <div>
+          <h2>{privacy.contactTitle}</h2>
+          <p>
+            {privacy.contact} <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
+          </p>
+        </div>
         <p>
           <a href={localePath(locale)}>{privacy.back}</a>
         </p>
       </main>
-      <Footer locale={locale} />
+      <Footer locale={locale} page="/privacy" />
+      <Effects />
     </>
   );
 }
