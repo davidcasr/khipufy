@@ -59,8 +59,11 @@ export type Graph = {
 
 /** Far above the demo (16 repos). A bigger company gets the first rows: this is for MVP sizes. */
 export const MAX_ROWS = 5000;
-/** Ids travel in the URL of the request, so long lists go in parts. */
-const IDS_PER_REQUEST = 80;
+/**
+ * Ids travel in the URL of the request, so long lists go in parts. The firewall of Amplify blocks a query over
+ * 2048 bytes, and each id takes 39. The local backend has no firewall, so this only fails once deployed.
+ */
+const IDS_PER_REQUEST = 40;
 
 type Answer<T> = { data: T; error: { code?: string } | null };
 
