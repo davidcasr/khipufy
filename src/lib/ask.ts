@@ -101,9 +101,10 @@ export async function ask(scope: Scope, text: string): Promise<Answer> {
 
 /** Questions this graph can answer, for the chips of the home and the ask screens. */
 export function exampleNodes(graph: Graph): { table?: GraphNode; service?: GraphNode; feature?: GraphNode } {
+  const neighbors = (node: GraphNode) => new Set((graph.around.get(node.id) ?? []).map((e) => (e.src === node.id ? e.dst : e.src))).size;
   const most = (kind: NodeKind) =>
     [...graph.nodes.values()]
       .filter((n) => n.kind === kind)
-      .sort((a, b) => (graph.around.get(b.id)?.length ?? 0) - (graph.around.get(a.id)?.length ?? 0))[0];
+      .sort((a, b) => neighbors(b) - neighbors(a))[0];
   return { table: most("table"), service: most("service"), feature: most("feature") };
 }

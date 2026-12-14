@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { format, type Dictionary, type Locale } from "@/i18n";
 import { getLocale, getText } from "@/i18n/request";
 import { formatAgo } from "@/lib/dates";
+import type { Demo } from "@/lib/demos";
 import { getGraph, isNodeId, type GraphNode, type TableState } from "@/lib/graph";
 import { getNodeView, type NodeView, type Relation } from "@/lib/node";
 import { getPerson } from "@/lib/people";
@@ -275,7 +276,7 @@ async function PersonNode({ id, scope, app, locale }: Props & { id: string }) {
 }
 
 /** Page of one node: a service, table, queue, database, external or person. */
-export async function NodeScreen({ demo, id }: { demo: boolean; id: string }) {
+export async function NodeScreen({ demo, id }: { demo: Demo | false; id: string }) {
   if (!isNodeId(id)) notFound();
   const scope = await getScope(demo);
   const [{ app }, locale, graph] = await Promise.all([getText(), getLocale(), getGraph(scope)]);

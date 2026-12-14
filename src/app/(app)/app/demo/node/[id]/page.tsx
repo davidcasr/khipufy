@@ -1,8 +1,8 @@
 import { titleOf, type NodePageProps } from "@/components/app/page-meta";
 import { NodeScreen } from "@/components/app/screens/node";
 
-export const generateMetadata = () => titleOf("map", true);
+export const generateMetadata = () => titleOf("map", "demo");
 
 export default async function Page({ params }: NodePageProps) {
-  return <NodeScreen demo={true} id={(await params).id} />;
+  return <NodeScreen demo="demo" id={(await params).id} />;
 }

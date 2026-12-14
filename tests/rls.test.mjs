@@ -61,14 +61,15 @@ after(async () => {
   for (const user of Object.values(users)) await admin.deleteUser({ userId: user.id });
 });
 
-test("a visitor sees only the demo workspace", async () => {
-  const { data } = await visitor.from("workspaces").select("slug");
-  assert.deepEqual(data, [{ slug: "demo" }]);
+test("a visitor sees only the demo workspaces", async () => {
+  const { data } = await visitor.from("workspaces").select("slug, is_demo");
+  assert.ok(data.some((w) => w.slug === "demo"));
+  assert.ok(data.every((w) => w.is_demo));
 });
 
-test("a user sees their workspace and the demo, never someone else's", async () => {
+test("a user sees their workspace and the demos, never someone else's", async () => {
   const { data } = await users.ana.client.from("workspaces").select("id, is_demo");
-  assert.equal(data.length, 2);
+  assert.deepEqual(data.filter((w) => !w.is_demo).map((w) => w.id), [users.ana.workspace]);
   assert.ok(!data.some((w) => w.id === users.beto.workspace));
 });
 

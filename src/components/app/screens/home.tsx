@@ -5,6 +5,7 @@ import { format, type Dictionary } from "@/i18n";
 import { getLocale, getText } from "@/i18n/request";
 import { exampleNodes } from "@/lib/ask";
 import { getSession } from "@/lib/backend";
+import type { Demo } from "@/lib/demos";
 import { getGraph } from "@/lib/graph";
 import { getInsights, type Insight } from "@/lib/insights";
 import { countPeople } from "@/lib/people";
@@ -13,7 +14,7 @@ import { Icon, Khipu, PageHead } from "../ui";
 
 type App = Dictionary["app"];
 
-const DOT: Record<Insight["type"], string> = { direct: "warning", risk: "danger", hub: "", unsure: "info", failed: "danger" };
+const DOT: Record<Insight["type"], string> = { direct: "warning", no_owner: "info", risk: "danger", hub: "", unsure: "info", failed: "danger" };
 
 /** An insight as a title, a detail and a place to go. */
 export function readInsight(insight: Insight, app: App, base: string) {
@@ -21,6 +22,7 @@ export function readInsight(insight: Insight, app: App, base: string) {
   const shared = { dot: DOT[insight.type], kind: t[insight.type].kind };
   switch (insight.type) {
     case "direct":
+    case "no_owner":
     case "hub":
       return { ...shared, title: format(t[insight.type].title, insight), detail: insight.detail, href: `${base}/node/${insight.id}` };
     case "risk": {
@@ -63,7 +65,7 @@ function EmptyHome({ scope, app }: { scope: Scope; app: App }) {
   );
 }
 
-export async function HomeScreen({ demo }: { demo: boolean }) {
+export async function HomeScreen({ demo }: { demo: Demo | false }) {
   const scope = await getScope(demo);
   const [{ app }, locale, graph] = await Promise.all([getText(), getLocale(), getGraph(scope)]);
   // A new account goes straight to the next step of the setup.
@@ -98,10 +100,10 @@ export async function HomeScreen({ demo }: { demo: boolean }) {
   return (
     <>
       <PageHead
-        title={demo ? app.demo.title : firstName ? format(t.hello, { name: firstName }) : name}
+        title={!demo && firstName ? format(t.hello, { name: firstName }) : name}
         lead={
           <>
-            {demo && <>{app.demo.lead} </>}
+            {demo && <>{app.demo.examples[demo].lead} </>}
             <span className="mono counts">{counts.map(([text, value]) => format(text, { count: value.toLocaleString(locale) })).join(" · ")}</span>
           </>
         }
@@ -165,7 +167,7 @@ export async function HomeScreen({ demo }: { demo: boolean }) {
           })}
         </ul>
       </section>
-      {demo && <p className="hint">{app.demo.credit}</p>}
+      {demo && <p className="hint">{app.demo.examples[demo].credit}</p>}
     </>
   );
 }

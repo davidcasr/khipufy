@@ -474,7 +474,7 @@ export const en = {
       searchLabel: "Ask or jump to a node",
       switch: "Switch workspace",
       yours: "Your workspace",
-      demo: "Demo: Astronomy Shop",
+      demo: "Demo: {name}",
       demoBadge: "demo data",
       upToDate: "Graph up to date",
       scanning: "Scan in progress",
@@ -519,6 +519,7 @@ export const en = {
     },
     insights: {
       direct: { title: "Services that reach {name} without its owner's API: {count}", kind: "direct access" },
+      no_owner: { title: "{name} is shared by {count} services and none of them owns it", kind: "shared table" },
       risk: {
         title: "{name} depends on one person",
         gone: "Its main author, {person}, has no activity in 180 days",
@@ -785,7 +786,7 @@ export const en = {
       accessLegend: "Amber skips the owner's API. Dashed blue needs a check by hand.",
       notice: {
         direct: "Services that reach this table without its owner's API: {count}. A change here breaks them without warning.",
-        no_owner: "Shared table without an owner. Nobody is in charge of approving its changes.",
+        no_owner: "No service owns this shared table. Nobody is in charge of approving its changes.",
         shared: "More than one repo uses this table, always through its owner.",
       },
       yes: "yes",
@@ -915,10 +916,19 @@ export const en = {
       retry: "Try again",
     },
     demo: {
-      title: "Astronomy Shop",
-      lead: "An online store split into 16 repos, scanned by Khipufy. No account needed.",
-      credit:
-        "Based on the OpenTelemetry Demo (Apache 2.0) with pseudonymous authors, plus a legacy back office we wrote for this demo.",
+      examples: {
+        demo: {
+          name: "Astronomy Shop",
+          lead: "An online store split into 16 repos, scanned by Khipufy. No account needed.",
+          credit:
+            "Based on the OpenTelemetry Demo (Apache 2.0) with pseudonymous authors, plus a legacy back office we wrote for this demo.",
+        },
+        "demo-bank": {
+          name: "River Bank",
+          lead: "A retail bank split into 9 repos in Java and Python, with databases that several services share. No account needed.",
+          credit: "Based on Bank of Anthos (Apache 2.0) with pseudonymous authors.",
+        },
+      },
       signUp: "Get early access",
       empty: "The sample repos haven't been scanned yet. Come back soon.",
     },

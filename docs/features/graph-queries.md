@@ -1,6 +1,6 @@
 # Graph queries
 
-The SQL functions and views that answer what a change breaks, who knows a system and which tables are shared. They live in the database, so the workspace and the public demo share the same answers.
+The SQL functions and views that answer what a change breaks, who knows a system and which tables are shared. They live in the database, so the workspace and the public demos share the same answers.
 
 ## How it works
 
@@ -14,7 +14,7 @@ The SQL functions and views that answer what a change breaks, who knows a system
 | `expertise` (view) | How much does each person know about each service? |
 | `graph_deps` (view) | Who depends on whom, for every kind of connection? |
 
-All of them respect row level security: each caller sees their own workspaces and the demo. Filter by `workspace_id` to leave the demo out.
+All of them respect row level security: each caller sees their own workspaces and the demos. Always filter by `workspace_id`.
 
 ## Rules and edge cases
 
@@ -46,18 +46,23 @@ All of them respect row level security: each caller sees their own workspaces an
 
 **Shared tables**
 
-- `direct`: a service reaches a table that another one owns. `no_owner`: the owner is unknown. `shared`: none of these.
+- `direct`: a service reaches a table that another one owns. `no_owner`: no service owns it, even if a repository without code creates it. `shared`: none of these.
 
-**Databases without a name**
+**Links that need more than one repository**
 
-- When a service gets its connection from configuration, the scanner only sees the engine, such as `postgresql`. If all the tables that the service touches are in one named database of that engine, the app shows that database instead. Otherwise the engine stays.
-- The app does this when it reads the graph, so the map, the pages and the chat agree. `impact()` runs in the database and doesn't know it: the impact of a named database reaches those services through their tables, as indirect dependents.
+Code often names only a variable, such as `BALANCES_API_ADDR`, and another repository gives it a value. `resolve_links` runs inside `apply_scan`, after each scan, and joins both ends:
+
+- **Services and databases by variable:** when the deployment files give the variable one value. If two deployments disagree, nothing is joined.
+- **Databases by tables:** a service that only shows its engine, such as `postgresql`, uses the one named database that holds all its tables.
+- **Owners:** a table created by a repository without code belongs to the only service that uses it, with a confidence of 0.75. A second service takes that owner away.
+- The result does not depend on the order of the scans: each run starts again from what the rules found.
 
 ## Key files
 
 - [`create_graph.sql`](../../migrations/20261212123158_create_graph.sql): `impact`, `expertise`, `table_access`, `graph_deps`
 - [`add_graph_queries.sql`](../../migrations/20261218090000_add_graph_queries.sql): `experts`, `knowledge_risk`, `shared_tables`
-- [`impact.ts`](../../src/lib/impact.ts), [`plan.ts`](../../src/lib/plan.ts), [`people.ts`](../../src/lib/people.ts), [`graph.ts`](../../src/lib/graph.ts), [`databases.ts`](../../src/lib/databases.ts): how the app reads them
+- [`resolve_links.sql`](../../migrations/20261228090000_resolve_links.sql): `resolve_links` and the current `apply_scan`
+- [`impact.ts`](../../src/lib/impact.ts), [`plan.ts`](../../src/lib/plan.ts), [`people.ts`](../../src/lib/people.ts), [`graph.ts`](../../src/lib/graph.ts): how the app reads them
 
 ## Test it
 

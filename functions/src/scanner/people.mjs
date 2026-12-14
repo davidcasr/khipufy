@@ -17,7 +17,7 @@ export function collectPeople({ commits, reviews = [] }) {
       : `email:${createHash("sha256").update((email ?? name).trim().toLowerCase()).digest("hex")}`;
     let entry = people.get(key);
     if (!entry) {
-      entry = { key, name: name || handle, bot: false, commits: 0, reviews: 0, lines: 0, first: null, last: null };
+      entry = { key, name: name?.trim() || handle || "Unknown author", bot: false, commits: 0, reviews: 0, lines: 0, first: null, last: null };
       people.set(key, entry);
     }
     entry.bot ||= isBot(name ?? handle ?? "", email ?? "");

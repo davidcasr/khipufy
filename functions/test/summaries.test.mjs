@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MockLanguageModelV4 } from "ai/test";
 import { scanRepo } from "../src/scanner/index.mjs";
-import { repoFacts, slug, summarizeScan } from "../src/summaries/index.mjs";
+import { canonical, confidenceOf, slug } from "../src/summaries/features.mjs";
+import { repoFacts, summarizeScan } from "../src/summaries/index.mjs";
 import { bedrockModel, costOf, priceOf } from "../src/summaries/model.mjs";
 
 const usage = (input, output) => ({
@@ -29,12 +30,12 @@ function mockModel(...answers) {
 }
 
 /** The backend, in memory. */
-function memoryStore({ budget = 5, known = [] } = {}) {
+function memoryStore({ budget = 5, known = [], domains = [] } = {}) {
   const saved = { repo: null, features: null };
   return {
     saved,
     budgetLeft: async () => budget,
-    knownFeatures: async () => known,
+    known: async () => ({ features: known, domains }),
     saveRepo: async (_, result) => void (saved.repo = result),
     saveFeatures: async (_, result) => void (saved.features = result),
     featureContext: async (keys) =>
@@ -60,9 +61,11 @@ msg := &sarama.ProducerMessage{Topic: "orders"}`,
 const repoAnswer = {
   summary: { en: "Places orders.", es: "Crea las órdenes." },
   features: [
-    { name: "Place Order", domain: "Orders", summary: { en: "Buy the cart.", es: "Comprar el carrito." }, confidence: 0.95 },
-    { name: "place order", domain: "Orders", summary: { en: "dup", es: "dup" }, confidence: 0.5 },
-    { name: "Pago con tarjeta", domain: "Pagos", summary: { en: "Pay.", es: "Pagar." }, confidence: 0.1 },
+    { name: "Order Publishing", kind: "technical", domain: "Messaging", summary: { en: "Events.", es: "Eventos." }, basis: ["orders"] },
+    { name: "Prometheus Bridge", kind: "business", domain: "Metrics", summary: { en: "Metrics.", es: "Métricas." }, basis: [] },
+    { name: "Place Order", kind: "business", domain: "Order Management", summary: { en: "Buy the cart.", es: "Comprar el carrito." }, basis: ["orders", "payment"] },
+    { name: "place orders", kind: "business", domain: "Orders", summary: { en: "dup", es: "dup" }, basis: ["main.go"] },
+    { name: "Pago con tarjeta", kind: "business", domain: "Pagos", summary: { en: "Pay.", es: "Pagar." }, basis: ["a table that does not exist"] },
   ],
 };
 
@@ -82,9 +85,9 @@ test("facts: names and paths, never the source code", () => {
   assert.doesNotMatch(facts.prompt, /secret-sauce|NewAsyncProducer/);
 });
 
-test("summaries of the repo and its features, with keys, capped confidence and cost", async () => {
+test("summaries of the repo and its features, without plumbing or repeated names, and their cost", async () => {
   const { model, prompts } = mockModel(repoAnswer, { features: [featureAnswer("place-order"), featureAnswer("feature:unknown")] });
-  const store = memoryStore({ known: [{ key: "feature:pago-con-tarjeta", name: "Pago con tarjeta" }] });
+  const store = memoryStore({ known: [{ key: "feature:pago-con-tarjeta", name: "Pago con tarjeta" }], domains: [{ key: "domain:orders", name: "Orders" }] });
   const result = await summarizeScan({
     store,
     ai: { model, modelId: "us.amazon.nova-lite-v1:0" },
@@ -101,7 +104,7 @@ test("summaries of the repo and its features, with keys, capped confidence and c
     repo.features.map((f) => [f.key, f.domain_key, f.confidence]),
     [
       ["feature:place-order", "domain:orders", 0.75],
-      ["feature:pago-con-tarjeta", "domain:pagos", 0.3],
+      ["feature:pago-con-tarjeta", "domain:pagos", 0.35],
     ],
   );
   // 1000 input and 200 output tokens on Nova Lite.
@@ -112,6 +115,19 @@ test("summaries of the repo and its features, with keys, capped confidence and c
   assert.equal(summary.es_plain, "El cliente compra el carrito.");
   assert.deepEqual(summary.rules.map((r) => r.en), ["Rule 0", "Rule 1", "Rule 2", "Rule 3"]);
   assert.match(prompts[0], /Features already known in this company: Pago con tarjeta/);
+  assert.match(prompts[0], /Domains already known in this company: Orders/);
+});
+
+test("a repo without code has a summary and no features", async () => {
+  const infra = scanRepo({
+    fullName: "khipufy-demo/ledger-db", commitSha: "abc", commits: [], knownRepos: [],
+    files: [{ path: "init.sql", text: "CREATE TABLE orders (id int);" }],
+  });
+  const { model } = mockModel(repoAnswer);
+  const store = memoryStore();
+  await summarizeScan({ store, ai: { model, modelId: "us.amazon.nova-lite-v1:0" }, scanId: 1, fullName: "khipufy-demo/ledger-db", graph: infra, paths: ["init.sql"], readme: "" });
+  assert.equal(store.saved.repo.node.kind, "repo");
+  assert.deepEqual(store.saved.repo.features, []);
 });
 
 test("nothing is spent when summaries are off or the budget is used up", async () => {
@@ -136,6 +152,25 @@ test("prices: Nova and Haiku known, others from the environment or counted high"
   assert.deepEqual(priceOf("us.anthropic.claude-haiku-4-5-20251001-v1:0", {}), [1.1, 5.5]);
   assert.deepEqual(priceOf("us.anthropic.claude-x", { BEDROCK_PRICE_INPUT: "1", BEDROCK_PRICE_OUTPUT: "5" }), [1, 5]);
   assert.ok(costOf("us.anthropic.claude-x", { inputTokens: 1e6, outputTokens: 0 }, {}) >= 15);
+});
+
+test("names that mean the same are one", () => {
+  for (const name of ["Orders", "Order Processing", "Order Management", "order service", "Order Flow Orchestration", "Order Storage"]) assert.equal(canonical(name), "order", name);
+  assert.equal(canonical("Categories"), "category");
+  assert.notEqual(canonical("Order Refunds"), canonical("Orders"));
+  // Made only of fillers: it keeps them instead of matching everything.
+  assert.equal(canonical("Process Management"), "process-management");
+});
+
+test("the confidence of a feature comes from facts that exist", () => {
+  const evidence = { changes: ["accounting.order"], uses: ["quote"], files: ["src/charge.js"], readme: "Sends the confirmation email." };
+  const of = (name, ...basis) => confidenceOf({ name, basis }, evidence);
+  assert.equal(of("Billing", "accounting.order"), 0.7);
+  assert.equal(of("Billing", "Accounting.Order", "quote"), 0.75);
+  assert.equal(of("Shipping Costs", "quote"), 0.6);
+  assert.equal(of("Card Payments", "charge.js"), 0.55);
+  assert.equal(of("Email Confirmation"), 0.45);
+  assert.equal(of("Loyalty Points", "loyalty.points"), 0.35);
 });
 
 test("slugs are stable across languages and accents", () => {

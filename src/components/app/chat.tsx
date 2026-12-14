@@ -7,11 +7,12 @@ import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/logo";
 import { format, type Dictionary } from "@/i18n";
 import { MAX_QUESTION, type ChatMessage, type Context } from "@/lib/chat/types";
+import type { Demo } from "@/lib/demos";
 import { AnswerText } from "./answer-text";
 import { EvidenceList } from "./ui";
 
 type Text = Dictionary["app"]["ask"];
-type Props = { demo: boolean; base: string; question?: string; text: Text; children?: React.ReactNode };
+type Props = { demo: Demo | false; base: string; question?: string; text: Text; children?: React.ReactNode };
 
 const EMPTY: Context = { nodes: [], sources: [], impact: null };
 const MAX_SOURCES = 8;

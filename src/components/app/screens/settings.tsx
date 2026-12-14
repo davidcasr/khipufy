@@ -3,6 +3,7 @@ import { format, type Dictionary } from "@/i18n";
 import { getLocale, getText } from "@/i18n/request";
 import { getSession } from "@/lib/backend";
 import { formatAgo, formatDate } from "@/lib/dates";
+import type { Demo } from "@/lib/demos";
 import { getGraph } from "@/lib/graph";
 import { countPeople } from "@/lib/people";
 import { getScope } from "@/lib/scope";
@@ -27,7 +28,7 @@ function Tabs({ current, text }: { current: (typeof TABS)[number]; text: Text })
 }
 
 /** Repos, scans and the GitHub connection. Visitors of the demo only see the repos. */
-export async function ReposSettings({ demo }: { demo: boolean }) {
+export async function ReposSettings({ demo }: { demo: Demo | false }) {
   const scope = await getScope(demo);
   const [{ app }, locale, graph, costs] = await Promise.all([
     getText(),
@@ -86,7 +87,7 @@ export async function ReposSettings({ demo }: { demo: boolean }) {
           )}
         </div>
         <RepoList
-          readOnly={demo}
+          readOnly={demo !== false}
           text={app.repos}
           columns={{ branch: t.branch, links: t.links, cost: t.cost, actions: t.actions }}
           repos={repos.map((repo) => ({

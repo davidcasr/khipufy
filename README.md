@@ -14,6 +14,8 @@
 - [What Khipufy does](#what-khipufy-does)
 - [Project status](#project-status)
 - [Example: the live demo](#example-the-live-demo)
+- [How accurate it is](#how-accurate-it-is)
+- [Use it from a coding agent](#use-it-from-a-coding-agent)
 - [How it works](#how-it-works)
 - [The graph model](#the-graph-model)
 - [Architecture](#architecture)
@@ -70,6 +72,8 @@ Khipufy is an MVP in active development. This table separates what runs today fr
 | Change plan: ordered steps, who to tell and a checklist to copy | Available |
 | Chat in English and Spanish with Amazon Bedrock, over the graph and with its sources | Available |
 | Features explained for developers or for product people | Available |
+| MCP server for coding agents, over the public demo | Available |
+| MCP server over private workspaces | Planned |
 | Vector search over the summaries | Planned |
 
 ## Example: the live demo
@@ -86,6 +90,31 @@ Khipufy finds 14 services and 4 tables in it. This is what it reports about who 
 | `catalog.products` | `product-catalog` | `legacy-backoffice` (direct) | `product-catalog`, `legacy-backoffice` (direct) |
 
 "Direct" means that a service reaches a table it does not own. Here, the monolith writes to `accounting.order` and `catalog.products` without going through the services that own them, so changing either table can break it.
+
+A second example, River Bank, is used to test the scanner on another stack and is not on the live site. It comes from [Bank of Anthos](https://github.com/GoogleCloudPlatform/bank-of-anthos) (Apache 2.0): three of its services share the `transactions` table and none of them owns it.
+
+## How accurate it is
+
+We labeled the real connections of five public systems by hand and compared them with the graph. "First run" is code the rules had never seen; "now" is after fixing what it showed.
+
+| System | First run: precision / coverage | Now: precision / coverage |
+| --- | --- | --- |
+| Astronomy Shop (demo) | 94% / 81% | 100% / 100% |
+| River Bank | 11% / 17% | 100% / 100% |
+| Robot Shop | 75% / 50% | 100% / 100% |
+| Voting App and Spring PetClinic | 81% / 58% | 97% / 86% |
+
+Precision is how many of the connections shown are real, and coverage is how many of the real ones are shown. The rules are now adjusted to these systems, so expect less on yours, above all with a framework that is not in the [list below](#what-the-rules-cover). `npm run measure` repeats the measurement, and [Scan accuracy](docs/features/scan-accuracy.md) explains it and lists what is still missed.
+
+## Use it from a coding agent
+
+Claude Code, Cursor and other MCP clients can ask the graph what a change breaks, who to tell and who uses a table:
+
+```bash
+claude mcp add --transport http khipufy https://khipufy.com/api/mcp/demo
+```
+
+It only reads, needs no account and serves the public demo. See [MCP server](docs/features/mcp-server.md).
 
 ## How it works
 
@@ -106,7 +135,27 @@ What the rules look for:
 | Databases | Connection strings and drivers, plus a flag for hardcoded passwords, never their value | [`connections.mjs`](functions/src/scanner/connections.mjs) |
 | People | Commits and reviews per person and service | [`people.mjs`](functions/src/scanner/people.mjs) |
 
-Static analysis has limits: names built at runtime, dynamic SQL and unusual frameworks can be missed. That is why every connection carries its confidence.
+### What the rules cover
+
+| Connection | Recognized |
+| --- | --- |
+| Tables in SQL | Any language, in `.sql` files and in strings |
+| Tables in an ORM | Entity Framework, JPA and Hibernate, Django, SQLAlchemy, Active Record, Eloquent, TypeORM, Drizzle, Sequelize and GORM, when the table name is written in the code |
+| HTTP | Common clients of JavaScript, Python, Go, Java, C#, PHP, Ruby and Rust, Spring Cloud Gateway, Feign and nginx proxies |
+| gRPC | Generated clients and stubs |
+| Queues | Kafka, RabbitMQ and SQS |
+| Databases | PostgreSQL, MySQL, SQL Server, MongoDB, Redis and Valkey |
+| Deployment | Kubernetes manifests and Compose files, to learn the address behind a variable |
+
+What they don't see:
+
+- Names built at runtime and dynamic SQL.
+- ORM classes that don't write their table name, such as a JPA `@Entity` without `@Table`, and Prisma schemas.
+- MongoDB collections, and Redis lists used as a queue.
+- Other queues, such as Google Pub/Sub, NATS or Kinesis, and GraphQL operations.
+- Addresses that live outside the repositories, such as in a secrets manager.
+
+That is why every connection carries its confidence.
 
 ## The graph model
 
@@ -226,7 +275,9 @@ npm run lint
 npm run build
 npm run check:docs             # links, names and lengths of the docs
 npm run test:db                # access rules; needs the local stack
-npm run test:unit              # visitors, khipu and database names
+npm run test:unit              # visitors and khipu
+npm run test:mcp               # MCP server; needs the app and the local stack
+npm run measure                # accuracy of the scanner; needs DATABASE_URL
 npm run test:graph             # graph queries; needs DATABASE_URL, see docs/features/graph-queries.md
 npm --prefix functions test    # scanner and API; needs the local stack
 ```
@@ -255,7 +306,8 @@ The app goes first, because its migrations create what the functions need. The s
 | [`functions/src/scanner/`](functions/src/scanner) | Extraction rules |
 | [`functions/src/`](functions/src) | API function, scan function and GitHub client |
 | [`functions/template.yaml`](functions/template.yaml) | AWS SAM template |
-| [`tests/`](tests), [`functions/test/`](functions/test) | Database access tests, and scanner and API tests |
+| [`tests/`](tests), [`functions/test/`](functions/test) | Database access and MCP tests, and scanner and API tests |
+| [`tests/accuracy/`](tests/accuracy) | Connections labeled by hand and the script that measures the scanner |
 | [`docs/`](docs/README.md) | Feature docs, decision records and the work log |
 | [`docs/system-design.html`](docs/system-design.html) | Design system (in Spanish) |
 | [`CLAUDE.md`](CLAUDE.md), [`AGENTS.md`](AGENTS.md) | Instructions for coding agents (`CLAUDE.md` is in Spanish) |

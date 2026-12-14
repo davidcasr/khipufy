@@ -1,42 +1,52 @@
 import "server-only";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { publicClient, userClient, type Client } from "./backend";
+import { DEMOS, type Demo } from "./demos";
 import { getRepos, getWorkspace, type Repo, type Workspace } from "./workspace";
 
 /**
  * Where a screen reads from. The same screens serve the signed-in workspace (/app) and the
- * public demo (/app/demo); row level security decides what each client can see.
+ * public demos (/app/demo, /app/demo-bank); row level security decides what each client can see.
  */
 export type Scope = {
   client: Client;
   workspaceId: string;
   name: string;
-  demo: boolean;
+  /** Which example this is, or false for a workspace with members. */
+  demo: Demo | false;
   /** Prefix of every link of the workspace. */
-  base: "/app" | "/app/demo";
+  base: "/app" | `/app/${Demo}`;
   repos: Repo[];
   maxRepos: number;
   github: Workspace["github"];
   answerLocale: string;
 };
 
+/** The demos of this environment, for the switcher. */
+export const getDemos = cache(async (): Promise<Demo[]> => {
+  const { data } = await publicClient().from("workspaces").select("slug").eq("is_demo", true);
+  return DEMOS.filter((demo) => data?.some((row) => row.slug === demo));
+});
+
 /** One object per request, so the queries below can be cached by it. */
-export const getScope = cache(async (demo: boolean): Promise<Scope> => {
+export const getScope = cache(async (demo: Demo | false): Promise<Scope> => {
   if (demo) {
     const client = publicClient();
-    const { data } = await client
+    const { data, error } = await client
       .from("workspaces")
       .select("id, name, max_repos, answer_locale")
       .eq("is_demo", true)
-      .single();
-    if (!data) throw new Error("The demo workspace is missing");
+      .eq("slug", demo)
+      .maybeSingle();
+    if (error) throw new Error("The demo workspace could not be read");
+    if (!data) notFound();
     return {
       client,
       workspaceId: data.id,
       name: data.name,
       demo,
-      base: "/app/demo",
+      base: `/app/${demo}`,
       repos: await getRepos(client, data.id),
       maxRepos: data.max_repos,
       github: null,

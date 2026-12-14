@@ -6,7 +6,8 @@ import { format, type Dictionary, type Locale } from "@/i18n";
 import { getLocale, getText } from "@/i18n/request";
 import { getSession } from "@/lib/backend";
 import { formatAgo, formatDate } from "@/lib/dates";
-import { getScope, type Scope } from "@/lib/scope";
+import type { Demo } from "@/lib/demos";
+import { getDemos, getScope, type Scope } from "@/lib/scope";
 import { LanguageForm } from "./header";
 import { SEARCH_ID, SECTIONS, SIDEBAR_ID } from "./sections";
 import { AutoRefresh, Crumb, SearchKey, Shortcuts, SideLink } from "./shell-client";
@@ -66,8 +67,8 @@ function Banners({ scope, app, locale }: { scope: Scope; app: App; locale: Local
 }
 
 /** Frame of every workspace screen: sections on the left, search and preferences on top. */
-export async function Shell({ demo, children }: { demo: boolean; children: React.ReactNode }) {
-  const [scope, { app, common }, locale] = await Promise.all([getScope(demo), getText(), getLocale()]);
+export async function Shell({ demo, children }: { demo: Demo | false; children: React.ReactNode }) {
+  const [scope, demos, { app, common }, locale] = await Promise.all([getScope(demo), getDemos(), getText(), getLocale()]);
   const user = demo ? null : (await getSession())?.user;
   const { base, name } = scope;
   const t = app.shell;
@@ -96,7 +97,12 @@ export async function Shell({ demo, children }: { demo: boolean; children: React
             <span className="name">{name}</span>
             <Icon name="switch" />
           </summary>
-          <Link href={demo ? "/app" : "/app/demo"}>{demo ? t.yours : t.demo}</Link>
+          {demo && <Link href="/app">{t.yours}</Link>}
+          {demos.filter((other) => other !== demo).map((other) => (
+            <Link key={other} href={`/app/${other}`}>
+              {format(t.demo, { name: app.demo.examples[other].name })}
+            </Link>
+          ))}
         </details>
         {SECTIONS.map((section) => (
           <SideLink key={section} base={base} section={section} text={t} />

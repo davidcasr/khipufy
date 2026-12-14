@@ -11,8 +11,10 @@ export function backendStore(admin, workspaceId) {
   const call = async (fn, args) => rows(await admin.rpc(fn, args));
   return {
     budgetLeft: async () => Number(await call("model_budget_left", { p_workspace_id: workspaceId, p_global_cap: globalCap() })),
-    knownFeatures: async () =>
-      rows(await admin.from("nodes").select("key, name").eq("workspace_id", workspaceId).eq("kind", "feature")),
+    async known() {
+      const all = rows(await admin.from("nodes").select("kind, key, name").eq("workspace_id", workspaceId).in("kind", ["feature", "domain"]));
+      return { features: all.filter((n) => n.kind === "feature"), domains: all.filter((n) => n.kind === "domain") };
+    },
     saveRepo: (scanId, result) => call("apply_summaries", { p_scan_id: scanId, p_result: result }),
     saveFeatures: (scanId, result) => call("apply_feature_summaries", { p_scan_id: scanId, p_result: result }),
     async featureContext(keys) {

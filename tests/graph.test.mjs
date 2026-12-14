@@ -45,7 +45,7 @@ describe("graph", { skip: !hasDatabase && "set DATABASE_URL to a Postgres 16 ser
 
   before(async () => {
     db = await createDatabase();
-    [{ id: demo }] = await db.query("select id from workspaces where is_demo");
+    [{ id: demo }] = await db.query("select id from workspaces where slug = 'demo'");
     await scanAll(demo);
   });
 
@@ -125,6 +125,90 @@ describe("graph", { skip: !hasDatabase && "set DATABASE_URL to a Postgres 16 ser
     });
   });
 
+  describe("links that need more than one repo", () => {
+    const config = (body) => ({ "config.yaml": `apiVersion: v1\nkind: ConfigMap\ndata:\n${body}` });
+    const repo = (name, files) => ({ name, files, commits: [] });
+    async function company(slug, repos) {
+      const [{ id: workspace }] = await db.query("insert into workspaces (name, slug, max_repos) values ($1, $1, 20) returning id", [slug]);
+      await scanAll(workspace, repos);
+      return workspace;
+    }
+    const edges = async (workspace, ...kinds) =>
+      (
+        await db.query(
+          `select s.name || ' ' || e.kind || ' ' || d.name as edge from edges e join nodes s on s.id = e.src_id join nodes d on d.id = e.dst_id
+           where e.workspace_id = $1 and e.kind = any($2) order by 1`,
+          [workspace, kinds],
+        )
+      ).map((row) => row.edge);
+    const names = async (workspace, kind) =>
+      (await db.query("select name from nodes where workspace_id = $1 and kind = $2 order by 1", [workspace, kind])).map((row) => row.name);
+
+    const web = repo("web", { "a.py": 'requests.get(os.environ["BALANCES_API_ADDR"])' });
+    const reader = repo("balancereader", { "a.py": 'q = "SELECT amount FROM transactions"\nimport psycopg2\nuri = os.environ["LEDGER_DB_URI"]' });
+    const platform = repo("platform", config('  BALANCES_API_ADDR: "balancereader:8080"\n  LEDGER_DB_URI: postgresql://u:p@db:5432/ledger'));
+
+    test("a variable of the deployment names the service and the database, in any order of scan", async () => {
+      for (const [slug, order] of [["config-last", [web, reader, platform]], ["config-first", [platform, reader, web]]]) {
+        const workspace = await company(slug, order);
+        assert.deepEqual(await edges(workspace, "calls", "uses"), ["balancereader uses ledger", "web calls balancereader"], slug);
+        // No placeholder is left behind, and the proof moved with the link.
+        assert.deepEqual([await names(workspace, "service"), await names(workspace, "database")], [["balancereader", "web"], ["ledger"]]);
+        const [proof] = await db.query("select v.path from evidence v join edges e on e.id = v.edge_id where e.workspace_id = $1 and e.kind = 'calls'", [workspace]);
+        assert.equal(proof.path, "a.py");
+        const [{ id: ledger }] = await db.query("select id from nodes where workspace_id = $1 and key = 'database:ledger'", [workspace]);
+        assert.deepEqual((await db.query("select name from impact($1) where depth = 1", [ledger])).map((row) => row.name), ["balancereader"]);
+        // Scanning again ends in the same graph.
+        await scanAll(workspace, order);
+        assert.deepEqual(await edges(workspace, "calls", "uses"), ["balancereader uses ledger", "web calls balancereader"], slug);
+      }
+    });
+
+    test("a table created by a repo without code has no owner to skip when several services use it", async () => {
+      const schema = repo("ledger-db", { "init.sql": "CREATE TABLE transactions (id int);" });
+      const writer = repo("ledgerwriter", { "a.py": 'q = "INSERT INTO transactions (id) VALUES (1)"' });
+      const workspace = await company("schema-repo", [schema, reader, writer]);
+      const access = await db.query("select distinct is_direct from table_access where workspace_id = $1", [workspace]);
+      assert.deepEqual(access, [{ is_direct: null }]);
+      const shared = await db.query("select name, state, direct_services from shared_tables where workspace_id = $1", [workspace]);
+      assert.deepEqual(shared, [{ name: "transactions", state: "no_owner", direct_services: 0 }]);
+    });
+
+    test("two deployments that disagree decide nothing", async () => {
+      const other = repo("platform-eu", config('  BALANCES_API_ADDR: "balances-eu:8080"\n  LEDGER_DB_URI: postgresql://u:p@db:5432/ledger_eu'));
+      const workspace = await company("disagree", [web, reader, platform, other]);
+      assert.deepEqual(await edges(workspace, "calls", "uses"), ["balancereader uses postgresql", "web calls balances"]);
+    });
+
+    test("the engine becomes the named database that holds its tables", async () => {
+      const infra = (sql) => repo("infra", { "init.sql": sql });
+      const sql = "CREATE DATABASE store;\nCREATE TABLE transactions (id int);";
+      const joined = await company("by-table", [reader, infra(sql)]);
+      assert.deepEqual(await edges(joined, "uses"), ["balancereader uses store"]);
+      // A table of unknown place: nothing is guessed.
+      const stray = repo("balancereader", { "a.py": 'import psycopg2\nq = "SELECT 1 FROM transactions JOIN elsewhere ON true"' });
+      assert.deepEqual(await edges(await company("stray", [stray, infra(sql)]), "uses"), ["balancereader uses postgresql"]);
+    });
+
+    test("a table belongs to its only user, until a second one appears", async () => {
+      const infra = repo("infra", { "init.sql": "CREATE TABLE transactions (id int);" });
+      const workspace = await company("only-user", [infra, reader]);
+      assert.deepEqual(await edges(workspace, "owns"), ["balancereader owns transactions", "infra owns transactions"]);
+      const direct = async () => (await db.query("select bool_or(is_direct) as direct from table_access where workspace_id = $1", [workspace]))[0].direct;
+      assert.equal(await direct(), false);
+      await scanAll(workspace, [repo("history", { "a.py": 'q = "SELECT id FROM transactions"' })]);
+      assert.deepEqual(await edges(workspace, "owns"), ["infra owns transactions"]);
+      assert.equal(await direct(), null);
+    });
+
+    test("clients cannot call it", async () => {
+      for (const role of ["anon", "authenticated"]) {
+        await assert.rejects(db.as(role, null, (q) => q("select resolve_links($1)", [demo])), /permission denied/);
+        await assert.rejects(db.as(role, null, (q) => q("select move_edge($1, $1)", [demo])), /permission denied/);
+      }
+    });
+  });
+
   describe("case 5: shared database", () => {
     test("tables touched by several repos, with direct access", async () => {
       const rows = await db.as("anon", null, (q) =>
@@ -140,7 +224,8 @@ describe("graph", { skip: !hasDatabase && "set DATABASE_URL to a Postgres 16 ser
 
     test("the owner is the service, not the infrastructure repo that creates the table", async () => {
       const rows = await db.query(
-        `select t.name, r.full_name from shared_tables t join repos r on r.id = t.owner_repo order by 1`,
+        `select t.name, r.full_name from shared_tables t join repos r on r.id = t.owner_repo where t.workspace_id = $1 order by 1`,
+        [demo],
       );
       assert.deepEqual(
         rows.map((r) => `${r.name} ${r.full_name}`),

@@ -495,7 +495,7 @@ export const es: Dictionary = {
       searchLabel: "Pregunta o ve directo a un nodo",
       switch: "Cambiar de espacio",
       yours: "Tu espacio",
-      demo: "Demo: Astronomy Shop",
+      demo: "Demo: {name}",
       demoBadge: "datos de ejemplo",
       upToDate: "Grafo al día",
       scanning: "Escaneo en curso",
@@ -553,6 +553,7 @@ export const es: Dictionary = {
     },
     insights: {
       direct: { title: "Servicios que llegan a {name} sin la API de su dueño: {count}", kind: "acceso directo" },
+      no_owner: { title: "{count} servicios comparten {name} y ninguno es su dueño", kind: "tabla compartida" },
       risk: {
         title: "{name} depende de una sola persona",
         gone: "Su autor principal, {person}, no tiene actividad en 180 días",
@@ -828,7 +829,7 @@ export const es: Dictionary = {
       notice: {
         direct:
           "Servicios que llegan a esta tabla sin la API de su dueño: {count}. Un cambio aquí los rompe sin aviso.",
-        no_owner: "Tabla compartida sin dueño. Nadie está a cargo de aprobar sus cambios.",
+        no_owner: "Ningún servicio es dueño de esta tabla compartida. Nadie está a cargo de aprobar sus cambios.",
         shared: "Varios repos usan esta tabla, siempre a través de su dueño.",
       },
       yes: "sí",
@@ -960,10 +961,19 @@ export const es: Dictionary = {
       retry: "Reintentar",
     },
     demo: {
-      title: "Astronomy Shop",
-      lead: "Una tienda en línea repartida en 16 repos, escaneada por Khipufy. No necesitas cuenta.",
-      credit:
-        "Basada en OpenTelemetry Demo (Apache 2.0) con autores seudónimos, más un back office legado que escribimos para esta demo.",
+      examples: {
+        demo: {
+          name: "Astronomy Shop",
+          lead: "Una tienda en línea repartida en 16 repos, escaneada por Khipufy. No necesitas cuenta.",
+          credit:
+            "Basada en OpenTelemetry Demo (Apache 2.0) con autores seudónimos, más un back office legado que escribimos para esta demo.",
+        },
+        "demo-bank": {
+          name: "River Bank",
+          lead: "Un banco repartido en 9 repos en Java y Python, con bases que comparten varios servicios. No necesitas cuenta.",
+          credit: "Basada en Bank of Anthos (Apache 2.0) con autores seudónimos.",
+        },
+      },
       signUp: "Acceso anticipado",
       empty: "Los repos de ejemplo aún no se han escaneado. Vuelve pronto.",
     },
