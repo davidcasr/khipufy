@@ -3,4 +3,3 @@ export const SECTIONS = ["home", "map", "ask", "impact", "features", "experts"] 
 export type Section = (typeof SECTIONS)[number] | "settings" | "node";
 
 export const SIDEBAR_ID = "sidebar";
-export const SEARCH_ID = "search";

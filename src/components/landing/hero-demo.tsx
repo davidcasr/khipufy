@@ -267,9 +267,6 @@ export function HeroDemo({ text }: { text: Text }) {
           {active ? question : question.slice(0, typed)}
           <span className="caret" />
         </span>
-        <span className="kbd" aria-hidden="true">
-          ⌘K
-        </span>
       </div>
       <div className="chips" role="group" aria-label={text.questions}>
         {ORDER.map((id) => (

@@ -9,8 +9,8 @@ import { formatAgo, formatDate } from "@/lib/dates";
 import type { Demo } from "@/lib/demos";
 import { getDemos, getScope, type Scope } from "@/lib/scope";
 import { LanguageForm } from "./header";
-import { SEARCH_ID, SECTIONS, SIDEBAR_ID } from "./sections";
-import { AutoRefresh, Crumb, SearchKey, Shortcuts, SideLink } from "./shell-client";
+import { SECTIONS, SIDEBAR_ID } from "./sections";
+import { AutoRefresh, Crumb, SideLink } from "./shell-client";
 import { ThemeButton } from "./theme-button";
 import { Avatar, Icon, shortList } from "./ui";
 
@@ -139,8 +139,7 @@ export async function Shell({ demo, children }: { demo: Demo | false; children: 
           </p>
           <Form action={`${base}/ask`} className="searchbar" role="search">
             <Icon name="search" />
-            <input id={SEARCH_ID} name="q" type="search" placeholder={t.search} aria-label={t.searchLabel} maxLength={300} required autoComplete="off" />
-            <SearchKey />
+            <input name="q" type="search" placeholder={t.search} aria-label={t.searchLabel} maxLength={300} required autoComplete="off" />
           </Form>
           {demo && <span className="badge mono">{t.demoBadge}</span>}
           <LanguageForm />
@@ -151,7 +150,6 @@ export async function Shell({ demo, children }: { demo: Demo | false; children: 
           {children}
         </main>
       </div>
-      <Shortcuts base={base} />
       {scope.repos.some((repo) => repo.status === "scanning") && <AutoRefresh />}
     </div>
   );
