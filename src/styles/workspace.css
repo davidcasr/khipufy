@@ -1194,17 +1194,6 @@ a.chip::before,
   padding: var(--space-4) var(--space-6);
 }
 
-.change .input {
-  flex: 0 1 auto;
-  width: auto;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.change .input.mono {
-  flex: 1 1 240px;
-}
-
 .summary {
   display: flex;
   flex-wrap: wrap;

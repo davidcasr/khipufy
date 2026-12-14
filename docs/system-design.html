@@ -65,6 +65,7 @@
   --warning: #B45309;
   --success: #15803D;
   --info: #0068D6;
+  --shadow: rgba(0, 0, 0, 0.16);
 }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-padding-top: var(--space-6); }
@@ -128,6 +129,199 @@ td code, .pair { white-space: nowrap; }
 .btn.show::before { outline: 1px dashed var(--text-muted); }
 .input { height: var(--control-md); padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg); color: var(--text); font: 400 16px var(--font-sans); }
 .input::placeholder { color: var(--text-muted); }
+/* Wrapper: draws the chevron with a token color. */
+.select {
+  position: relative;
+  display: inline-block;
+  width: 208px;
+  max-width: 100%;
+}
+
+
+.select.wide {
+  width: 320px;
+}
+
+
+.select::after {
+  content: "";
+  position: absolute;
+  top: calc((var(--control-md) - var(--icon)) / 2);
+  right: var(--space-3);
+  width: var(--icon);
+  height: var(--icon);
+  background: var(--text-muted);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+
+.select select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: var(--control-md);
+  padding: 0 calc(var(--space-3) + var(--icon) + var(--space-2)) 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--text);
+  font: 400 14px / calc(var(--control-md) - 2px) var(--font-sans);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+/* Node names are code. The placeholder is not. */
+.select.mono select {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+
+.select select:has(option[value=""]:checked) {
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+
+
+.select select:hover {
+  border-color: var(--edge);
+}
+
+.select select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.select select[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.select:has(select:disabled) {
+  opacity: 0.5;
+}
+
+.select select:disabled {
+  cursor: not-allowed;
+}
+
+/* On phones each select takes the full row. Below 16px, iOS zooms in on focus. */
+@media (max-width: 600px) {
+  .select,
+  .select.wide {
+    width: 100%;
+  }
+
+  .select select,
+  .select.mono select,
+  .select select:has(option[value=""]:checked) {
+    font-size: 16px;
+  }
+}
+
+/* The open menu. Browsers without base-select keep their native list. */
+@supports (appearance: base-select) {
+  .select select,
+  .select select::picker(select) {
+    appearance: base-select;
+  }
+
+
+  /* Long names stop before the chevron. */
+  .select select {
+    overflow: clip;
+    overflow-clip-margin: content-box;
+  }
+
+  .select select::picker-icon {
+    display: none;
+  }
+
+
+  .select select::picker(select) {
+    box-sizing: border-box;
+    width: anchor-size(width);
+    max-height: 320px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--edge) transparent;
+    margin: var(--space-1) 0;
+    padding: var(--space-1);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-raised);
+    color: var(--text);
+    box-shadow: 0 8px 24px -8px var(--shadow, rgba(0, 0, 0, 0.7));
+  }
+
+
+  .select optgroup {
+    padding-top: var(--space-2);
+    color: var(--text-muted);
+    font: 500 12px / 16px var(--font-sans);
+  }
+
+
+  .select option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-nav);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font: 400 14px / 20px var(--font-sans);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+
+  .select.mono option {
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+
+
+  .select option[hidden] {
+    display: none;
+  }
+
+
+  .select option:hover,
+  .select option:focus-visible {
+    background: var(--border-strong);
+  }
+
+  /* Inside the row, so the menu does not cut the ring. */
+  .select option:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+
+  .select option::checkmark {
+    content: "";
+    order: 1;
+    flex: none;
+    width: var(--icon);
+    height: var(--icon);
+    margin-left: auto;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 8.5 3.5 3.5L13 5'/%3E%3C/svg%3E");
+  }
+
+  /* Touch: 44px rows, with the highlight still at 36px. */
+  @media (pointer: coarse) {
+    .select option {
+      min-height: var(--hit);
+      border-block: var(--space-1) solid transparent;
+      background-clip: padding-box;
+    }
+  }
+}
 .chip { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-2); border: 1px solid var(--border-strong); border-radius: var(--radius-full); font: 400 12px/16px var(--font-mono); }
 .dot { width: 8px; height: 8px; border-radius: var(--radius-full); }
 pre { margin: 0; overflow-x: auto; }
@@ -265,7 +459,7 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <li><b>Cuándo:</b> la app abre en oscuro. El claro solo se activa si la persona lo elige con el botón de tema. No se usa <code>prefers-color-scheme</code>.</li>
 <li><b>Botón de tema:</b> en la barra superior, justo después del selector EN/ES. Muestra el tema al que cambia: un sol en el oscuro y una luna en el claro. Su nombre accesible dice la acción, por ejemplo "Cambiar a tema claro".</li>
 <li><b>En el código:</b> la elección se guarda un año en la cookie <code>kf-theme</code>. El servidor la lee y escribe <code>data-theme</code> en <code>html</code>, así la página no parpadea al cargar.</li>
-<li><b>Al diseñar una pantalla de la app:</b> usa solo tokens y revísala en los dos temas. <code>glow</code> y <code>shadow</code> todavía tienen un solo valor, pensado para el oscuro: hay que definir el claro antes de usarlos en la app. <code>edge</code> ya lo tiene: <code>#A3A3A3</code> en el claro, con el mismo contraste bajo que <code>#4A4A4A</code> sobre <code>surface</code> en el oscuro.</li>
+<li><b>Al diseñar una pantalla de la app:</b> usa solo tokens y revísala en los dos temas. <code>glow</code> todavía tiene un solo valor, pensado para el oscuro: hay que definir el claro antes de usarlo en la app. <code>shadow</code> ya lo tiene: <code>rgba(0, 0, 0, 0.16)</code>. <code>edge</code> ya lo tiene: <code>#A3A3A3</code> en el claro, con el mismo contraste bajo que <code>#4A4A4A</code> sobre <code>surface</code> en el oscuro.</li>
 </ul></section>
 
 <section id="tipografia"><h2>Tipografía</h2>
@@ -354,6 +548,8 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <tr><td>Selector EN/ES</td><td>36px, <code>control-nav</code></td><td>13px mono, 500</td><td>2px por fuera, 10px por opción</td><td><code>radius-md</code>, opción <code>radius-sm</code></td></tr>
 <tr><td>Botón de tema (app)</td><td>36 × 36px, <code>control-nav</code></td><td>Ícono de 16px, <code>icon</code></td><td>Ninguno; táctil de 44 × 44px</td><td><code>radius-md</code></td></tr>
 <tr><td>Campo de texto</td><td>40px, <code>control-md</code></td><td>16px</td><td>12px, <code>space-3</code></td><td><code>radius-md</code></td></tr>
+<tr><td>Dropdown (<code>.select</code>)</td><td>40px, <code>control-md</code></td><td>14px; 13px mono para nombres de nodos; 16px hasta 600px de ancho</td><td>12px, <code>space-3</code>; flecha de 16px, <code>icon</code></td><td><code>radius-md</code></td></tr>
+<tr><td>Opción de un dropdown</td><td>36px, <code>control-nav</code>; fila de 44px, <code>hit</code>, en pantallas táctiles</td><td>14px, o 13px mono para nombres de nodos</td><td>8px, <code>space-2</code></td><td><code>radius-sm</code></td></tr>
 <tr><td>Opción (radio)</td><td>40px, <code>control-md</code></td><td>15px</td><td>16px, <code>space-4</code></td><td><code>radius-md</code></td></tr>
 <tr><td>Botones del hero (landing)</td><td>44px</td><td>15px, 500</td><td>18px</td><td><code>radius-md</code></td></tr>
 <tr><td>Botón del formulario (landing)</td><td>48px, <code>control-lg</code></td><td>15px, 500</td><td>18px</td><td><code>radius-md</code></td></tr>
@@ -364,6 +560,17 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 </tbody></table></div>
 <p>En la app, hasta 440px de ancho y con un botón de acción en la barra, la marca muestra solo el ícono para que todo quede en una fila.</p>
 <div class="card row"><button class="btn primary" type="button">Primario</button><button class="btn" type="button">Secundario</button><button class="btn small" type="button">En tabla</button><input class="input" aria-label="Ejemplo de campo" placeholder="Campo"><span class="chip"><span class="dot" style="background:var(--warning)"></span>billing-svc</span></div>
+<h3>Dropdown</h3>
+<p>Un <code>&lt;select&gt;</code> real dentro de un <code>.select</code>, que dibuja la flecha en <code>text-muted</code>. Así el formulario funciona sin JavaScript.</p>
+<ul>
+<li>Ancho: 208px, o 320px con <code>.wide</code>. Nunca se estira por toda la fila, salvo hasta 600px de ancho, donde cada uno ocupa la suya.</li>
+<li>Los nombres de nodos van en mono (<code>.mono</code>). El texto de "Elige un nodo" va en Geist y <code>text-muted</code>.</li>
+<li>Menú: <code>surface-raised</code>, borde <code>border-strong</code>, <code>radius-md</code>, a 4px del control y con su mismo ancho y hasta 320px de alto. Un nombre largo se corta antes de la flecha en el control y pasa a otra línea en el menú. Las opciones se agrupan por tipo.</li>
+<li>La opción señalada lleva fondo <code>border-strong</code>, y con teclado también el anillo de foco de 2px, por dentro de la fila; la elegida, un check de 16px.</li>
+<li>Al pasar el cursor, el borde del control cambia a <code>edge</code>. Con error, a <code>danger</code>. Deshabilitado: opacidad de 0.5.</li>
+<li>Los navegadores sin <code>appearance: base-select</code> abren su lista nativa; el control cerrado no cambia.</li>
+</ul>
+<div class="card row"><span class="select"><select aria-label="Ejemplo de cambio"><option>renombro</option><option>elimino</option><option>cambio cómo funciona</option></select></span><span class="select wide mono"><select aria-label="Ejemplo de nodo"><option value="" disabled selected hidden>Elige un nodo</option><optgroup label="Servicios"><option>billing-svc</option><option>checkout-api</option></optgroup><optgroup label="Tablas"><option>invoices</option><option>orders</option></optgroup></select></span></div>
 </section>
 
 <section id="pantallas"><h2>Pantallas de la app</h2>
