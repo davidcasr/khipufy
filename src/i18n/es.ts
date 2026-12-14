@@ -572,6 +572,46 @@ export const es: Dictionary = {
         product: "Las funcionalidades del negocio, su dominio y los servicios que las implementan.",
         people: "Las tres personas que más conocen cada servicio, según commits y revisiones.",
       },
+      viewsLabel: "Vista del mapa",
+      views: { links: "Conexiones", khipu: "Khipu" },
+      khipu: {
+        lead: "Dónde están los riesgos: cada cuerda es un sistema y cuelga hasta los datos que comparte.",
+        label: "Khipu de la empresa",
+        headline: {
+          both: {
+            one: "{name} entra directo a {count} tabla y pocas personas pueden responder por él",
+            many: "{name} entra directo a {count} tablas y pocas personas pueden responder por él",
+          },
+          bothGone: {
+            one: "{name} entra directo a {count} tabla y nadie activo lo conoce",
+            many: "{name} entra directo a {count} tablas y nadie activo lo conoce",
+          },
+          direct: {
+            one: "{name} entra directo a {count} tabla, sin pasar por su dueño",
+            many: "{name} entra directo a {count} tablas, sin pasar por su dueño",
+          },
+          gone: "Nadie activo conoce {name}",
+          alone: "{name} depende de una sola persona",
+        },
+        details: "Ver detalle",
+        first: "Qué mirar primero",
+        reasons: {
+          tables: "Tablas a las que entra sin su dueño: {count}",
+          gone: "Nadie activo lo conoce",
+          alone: "Lo sabe una persona y su autor principal no tiene actividad en 180 días",
+        },
+        contact: {
+          title: "Con quién hablar",
+          best: "Con actividad, y quien más lo conoce",
+          near: "Con actividad, y conoce {name}, que comparte sus datos",
+          nobody: "Nadie con actividad lo conoce, ni a los sistemas que comparten sus datos.",
+        },
+        legend: { uses: "Lo usa", creates: "Solo lo crea", unsure: "Sin certeza, menos de 0.80", nobody: "Nadie activo" },
+        rows: { features: "Funcionalidades", active: "Personas activas", risk: "Riesgo de conocimiento" },
+        states: { direct: "Acceso directo, sin el dueño", no_owner: "Sin dueño detectado" },
+        hidden: "Datos sin dibujar, porque solo los usa un sistema o no caben: {count}. Están en el detalle de cada sistema.",
+        hint: "Elige un sistema para ver todo lo que toca y quién lo conoce. Elige una tabla para ver quién la comparte.",
+      },
       layersLabel: "Capa del grafo",
       layers: { system: "Sistema", product: "Producto", people: "Personas" },
       columns: {
@@ -758,7 +798,7 @@ export const es: Dictionary = {
         noRelated: "No comparte servicios con otras funcionalidades.",
         ask: "A quién preguntarle",
         risk: {
-          high: "Pocas personas pueden responder por esta funcionalidad: nadie activo la conoce, o una persona concentra el conocimiento y el autor principal ya no está.",
+          high: "Pocas personas pueden responder por esta funcionalidad: nadie activo la conoce, o una persona concentra el conocimiento y su autor principal no tiene actividad en 180 días.",
           medium: "Esta funcionalidad depende de pocas personas. Pregunta con tiempo.",
         },
       },
@@ -844,12 +884,12 @@ export const es: Dictionary = {
       risk: "Riesgo",
       risks: { high: "Alto", medium: "Medio", low: "Bajo" },
       reasons: {
-        high: "Lo sabe una persona y el autor principal se fue",
-        medium: "Lo sabe una persona, o el autor principal se fue",
+        high: "Nadie activo lo conoce, o lo sabe una persona y su autor principal está inactivo",
+        medium: "Lo sabe una persona, o su autor principal está inactivo",
         low: "El conocimiento está repartido",
       },
       layers: { system: "sistema", product: "producto" },
-      gone: "se fue",
+      gone: "sin actividad",
     },
     settings: {
       metaTitle: "Configuración · Khipufy",

@@ -538,6 +538,46 @@ export const en = {
         product: "Business features, the domain they belong to and the services that implement them.",
         people: "The three people who know each service best, from commits and reviews.",
       },
+      viewsLabel: "View of the map",
+      views: { links: "Connections", khipu: "Khipu" },
+      khipu: {
+        lead: "Where the risks are: each cord is a system, and it hangs down to the data it shares.",
+        label: "Khipu of the company",
+        headline: {
+          both: {
+            one: "{name} goes straight into {count} table, and few people can answer for it",
+            many: "{name} goes straight into {count} tables, and few people can answer for it",
+          },
+          bothGone: {
+            one: "{name} goes straight into {count} table, and nobody active knows it",
+            many: "{name} goes straight into {count} tables, and nobody active knows it",
+          },
+          direct: {
+            one: "{name} goes straight into {count} table, without its owner",
+            many: "{name} goes straight into {count} tables, without their owner",
+          },
+          gone: "Nobody active knows {name}",
+          alone: "{name} depends on one person",
+        },
+        details: "See details",
+        first: "What to look at first",
+        reasons: {
+          tables: "Tables reached without their owner: {count}",
+          gone: "Nobody active knows it",
+          alone: "One person holds it, and its main author has no activity in 180 days",
+        },
+        contact: {
+          title: "Who to ask",
+          best: "Active, and knows it best",
+          near: "Active, and knows {name}, which shares its data",
+          nobody: "Nobody active knows it or the systems that share its data.",
+        },
+        legend: { uses: "Uses it", creates: "Only creates it", unsure: "Not sure, under 0.80", nobody: "Nobody active" },
+        rows: { features: "Features", active: "Active people", risk: "Knowledge risk" },
+        states: { direct: "Direct access, without the owner", no_owner: "No owner found" },
+        hidden: "Data not drawn, because only one system uses it or there is no room: {count}. The details of each system list it.",
+        hint: "Pick a system to see everything it touches and who knows it. Pick a table to see who shares it.",
+      },
       layersLabel: "Layer of the graph",
       layers: { system: "System", product: "Product", people: "People" },
       columns: {
@@ -716,7 +756,7 @@ export const en = {
         noRelated: "It shares no service with other features.",
         ask: "Who to ask",
         risk: {
-          high: "Few people can answer for this feature: nobody active knows it, or one person holds most of it and its main author left.",
+          high: "Few people can answer for this feature: nobody active knows it, or one person holds most of it and its main author has no activity in 180 days.",
           medium: "This feature depends on few people. Ask early.",
         },
       },
@@ -800,12 +840,12 @@ export const en = {
       risk: "Risk",
       risks: { high: "High", medium: "Medium", low: "Low" },
       reasons: {
-        high: "One person holds it and the main author left",
-        medium: "One person holds it, or the main author left",
+        high: "Nobody active knows it, or one person holds it and its main author is inactive",
+        medium: "One person holds it, or its main author is inactive",
         low: "Knowledge is spread",
       },
       layers: { system: "system", product: "product" },
-      gone: "left",
+      gone: "inactive",
     },
     settings: {
       metaTitle: "Settings · Khipufy",

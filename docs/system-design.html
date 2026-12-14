@@ -315,7 +315,7 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <tr><td><code>radius-sm</code></td><td><code>6px</code></td><td><span class="box" style="width:40px;height:40px;border-radius:6px"></span></td><td>Chips pequeños, badges y checkboxes.</td></tr>
 <tr><td><code>radius-md</code></td><td><code>8px</code></td><td><span class="box" style="width:40px;height:40px;border-radius:8px"></span></td><td>Botones e inputs.</td></tr>
 <tr><td><code>radius-lg</code></td><td><code>12px</code></td><td><span class="box" style="width:40px;height:40px;border-radius:12px"></span></td><td>Tarjetas, paneles y modales.</td></tr>
-<tr><td><code>radius-full</code></td><td><code>9999px</code></td><td><span class="box" style="width:40px;height:40px;border-radius:9999px"></span></td><td>Chips de nodo, avatares y nudos del grafo.</td></tr>
+<tr><td><code>radius-full</code></td><td><code>9999px</code></td><td><span class="box" style="width:40px;height:40px;border-radius:9999px"></span></td><td>Chips de nodo, avatares y nudos del grafo, salvo el nudo cuadrado de la vista khipu.</td></tr>
 </tbody></table></div>
 </section>
 
@@ -375,7 +375,7 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <tr><td>Barra lateral</td><td>232px de ancho, fija; menos de 900px: menú de hasta 280px sobre la página</td></tr>
 <tr><td>Enlace de la barra lateral</td><td>36px, <code>control-nav</code>; texto de 14px e ícono de 16px</td></tr>
 <tr><td>Barra superior de la app</td><td>64px: ruta, buscador de 36px, EN/ES y tema. Sin la marca, que está en la barra lateral</td></tr>
-<tr><td>Contenido</td><td>Hasta 1440px de ancho; columna derecha de 320px</td></tr>
+<tr><td>Contenido</td><td>Hasta 1440px de ancho; columna derecha de 320px (280px en la vista khipu, para que quepan 16 cuerdas)</td></tr>
 <tr><td>Título de pantalla</td><td><code>h2</code>, 28px</td></tr>
 <tr><td>Control segmentado</td><td>36px por fuera, 2px de borde interior, letra de 13px</td></tr>
 <tr><td>Buscador de una pantalla</td><td>48px, <code>control-lg</code></td></tr>
@@ -399,13 +399,16 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <li>Las aristas neutras usan <code>edge</code>.</li>
 <li><code>warning</code> también marca el acceso directo a la base de datos: solo en la línea y en el punto del chip, nunca de relleno. En la vista de impacto ese acceso pasa a gris con la etiqueta "direct".</li>
 <li><code>info</code> también marca una tabla sin dueño detectado, lo que hay que revisar a mano y las aristas del nodo seleccionado.</li>
-<li>Riesgo de conocimiento: <code>danger</code> para alto (lo sabe una persona y el autor principal se fue), <code>warning</code> para medio y <code>success</code> para bajo, siempre con la palabra al lado.</li>
+<li>Riesgo de conocimiento: <code>danger</code> para alto (nadie activo lo conoce, o lo sabe una persona y el autor principal no tiene actividad en 180 días), <code>warning</code> para medio y <code>success</code> para bajo, siempre con la palabra al lado.</li>
 <li>Chip de nodo del mapa: un botón de <code>control-sm</code> (32px), padding lateral <code>space-3</code>, texto de 12px mono y <code>radius-full</code>. Las filas van cada <code>space-12</code> (48px), así su zona táctil de 44px no se cruza con la de al lado.</li>
 <li>En el mapa las aristas son tramos rectos con ángulos de 90 grados: 1.5px, y 2px las del nodo seleccionado.</li>
 <li>Impacto: <code>danger</code> para lo que se rompe, <code>warning</code> para lo probablemente afectado e <code>info</code> para lo que hay que revisar a mano (confianza menor a 0.60). Siempre con la palabra al lado.</li>
 <li>El acceso directo a la base de datos también usa 2px en el mapa.</li>
 <li>Personas: punto <code>success</code> con actividad en los últimos 180 días y <code>warning</code> sin ella, siempre con el texto al lado.</li>
 <li>Dibujo del khipu: una cuerda horizontal (lo que cambia), cuerdas verticales (a quién llega) y un nudo en cada una.</li>
+<li>Vista khipu del mapa: una cuerda por sistema y una fila de 44px (<code>hit</code>) por dato compartido, con los nombres en una columna de 108px. El fondo de una fila señalada mide <code>control-sm</code> (32px).</li>
+<li>Nudos de la vista khipu: anillo de 12px con borde de 2px si el sistema usa el dato, y de 20px con borde de 5px en <code>warning</code> si entra directo. Cuadrado sin radio si solo lo crea. Anillo cortado en seis si la confianza es menor a 0.80: a ese tamaño no se distinguen guiones de puntos, así que hay un solo nivel y el número va en el detalle.</li>
+<li>Cero personas activas: el número dentro de un círculo de <code>space-6</code> (24px) con borde de 1.5px.</li>
 <li>Un estado nunca se comunica solo con color: lleva texto visible o para lector de pantalla.</li>
 </ul>
 <h3>Confianza de una conexión</h3>

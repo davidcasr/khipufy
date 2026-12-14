@@ -49,7 +49,7 @@ Inside `failed`, the codes are `not_allowed`, `scan_limit_reached`, `budget_reac
 - **Table owner:** the service whose repository creates the table, or whose name matches the table's schema. Rows inserted next to a `CREATE TABLE` are seed data, not a write.
 - **Unknown services:** a call to a repository that isn't in the workspace creates a placeholder, which that repository takes over when it is scanned.
 - **Large graphs:** the Data API accepts 1 MiB, so evidence is cut first, then the people who left longest ago.
-- **Known limitation:** one database can appear as two nodes when one repository names it in the code and another receives the name from configuration.
+- **Known limitation:** one database can appear as two nodes when one repository names it in the code and another receives the name from configuration. The app [joins them](graph-queries.md) when the tables leave no doubt.
 
 ## Security
 

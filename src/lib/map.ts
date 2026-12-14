@@ -1,6 +1,7 @@
 import "server-only";
 import { getEvidence, getGraph, getSharedTables, type Evidence, type NodeKind, type SharedTable, type Text2 } from "./graph";
-import { getMainPeople } from "./people";
+import { tieKnots, type Khipu } from "./khipu";
+import { getKnowledgeRisk, getMainPeople } from "./people";
 import type { Scope } from "./scope";
 
 export const LAYERS = ["system", "product", "people"] as const;
@@ -24,7 +25,7 @@ export type MapData = {
   edges: MapEdge[];
   shared: SharedTable[];
   /** People who know each system best. */
-  experts: Record<string, { id: string; name: string }[]>;
+  experts: Record<string, { id: string; name: string; active: boolean }[]>;
 };
 
 /** More people than this per system turn the layer into a wall of cords. */
@@ -35,6 +36,50 @@ const KINDS: Record<MapLayer, NodeKind[]> = {
   product: ["service", "repo", "feature", "domain"],
   people: ["service", "repo"],
 };
+
+type Links = Awaited<ReturnType<typeof getMainPeople>>;
+
+const knowsEdges = (links: Links): MapEdge[] =>
+  links.map((l) => ({
+    id: `${l.id}:${l.nodeId}`, src: l.id, dst: l.nodeId, kind: "knows", confidence: null, method: "git", direct: null, evidence: [],
+  }));
+
+const personNodes = (links: Links): MapNode[] =>
+  [...new Map(links.map((l) => [l.id, l.name]))].map(([id, name]) => ({ id, name, kind: "person", repo: null, summary: {} }));
+
+function expertsBySystem(links: Links) {
+  const experts: MapData["experts"] = {};
+  for (const k of links) (experts[k.nodeId] ??= []).push({ id: k.id, name: k.name, active: k.active });
+  return experts;
+}
+
+export type KhipuData = Pick<MapData, "nodes" | "edges" | "shared" | "experts"> & Khipu;
+
+/** The three layers at once, as cords and knots. */
+export async function getKhipu(scope: Scope): Promise<KhipuData> {
+  const [graph, shared, everyone, risk] = await Promise.all([
+    getGraph(scope),
+    getSharedTables(scope),
+    getMainPeople(scope, Infinity),
+    getKnowledgeRisk(scope),
+  ]);
+  const people = everyone.filter((l) => graph.nodes.has(l.nodeId));
+  // The knots count everyone; the details name the best ones. They come sorted, best first.
+  const taken = new Map<string, number>();
+  const links = people.filter((l) => {
+    const place = taken.get(l.nodeId) ?? 0;
+    taken.set(l.nodeId, place + 1);
+    return place < PEOPLE_PER_SYSTEM;
+  });
+  const evidence = await getEvidence(scope, graph.edges.map((e) => e.id));
+  return {
+    nodes: [...[...graph.nodes.values()].map(({ id, kind, name, repo, summary }) => ({ id, kind, name, repo, summary })), ...personNodes(links)],
+    edges: [...graph.edges.map((e) => ({ ...e, evidence: evidence.get(e.id) ?? [] })), ...knowsEdges(links)],
+    shared,
+    experts: expertsBySystem(links),
+    ...tieKnots({ nodes: graph.nodes.values(), edges: graph.edges, people, risk: new Map(risk.map((r) => [r.id, r.risk])) }),
+  };
+}
 
 /** One layer of the graph, ready to draw. */
 export async function getMap(scope: Scope, layer: MapLayer): Promise<MapData> {
@@ -49,19 +94,14 @@ export async function getMap(scope: Scope, layer: MapLayer): Promise<MapData> {
   let edges: MapEdge[];
   if (layer === "people") {
     const links = knowledge.filter((k) => ids.has(k.nodeId));
-    const people = new Map(links.map((l) => [l.id, l.name]));
-    nodes = [...nodes, ...[...people].map(([id, name]) => ({ id, name, kind: "person" as const, repo: null, summary: {} }))];
-    edges = links.map((l) => ({
-      id: `${l.id}:${l.nodeId}`, src: l.id, dst: l.nodeId, kind: "knows", confidence: null, method: "git", direct: null, evidence: [],
-    }));
+    nodes = [...nodes, ...personNodes(links)];
+    edges = knowsEdges(links);
   } else {
     const drawn = layer === "product" ? inside.filter((e) => e.kind === "implements" || e.kind === "part_of") : inside;
     const evidence = layer === "system" ? await getEvidence(scope, drawn.map((e) => e.id)) : new Map<string, Evidence[]>();
     edges = drawn.map((e) => ({ ...e, evidence: evidence.get(e.id) ?? [] }));
   }
   const linked = new Set(edges.flatMap((e) => [e.src, e.dst]));
-  const experts: MapData["experts"] = {};
-  for (const k of knowledge) (experts[k.nodeId] ??= []).push({ id: k.id, name: k.name });
   return {
     layer,
     nodes: nodes
@@ -70,6 +110,6 @@ export async function getMap(scope: Scope, layer: MapLayer): Promise<MapData> {
       .map(({ id, kind, name, repo, summary }) => ({ id, kind, name, repo, summary })),
     edges,
     shared: layer === "system" ? shared : [],
-    experts,
+    experts: expertsBySystem(knowledge),
   };
 }
