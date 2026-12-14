@@ -21,8 +21,8 @@ Check, in this order:
 3. **Landing and app match.** Buttons, language switch, brand and top bar exist
    in both `landing.css` and `app.css`. Flag a shared measure that differs when
    the table doesn't say it should.
-4. **Tokens.** Flag raw colors outside the allowed places (`src/app/og`,
-   `src/app/icon.svg`, CSS masks) and raw sizes that have a token. The linter
+4. **Tokens.** Flag raw colors outside the allowed places (`src/app/icon.svg`,
+   CSS masks) and raw sizes that have a token. The linter
    doesn't catch these. Flag any `var(--x)` that nothing defines: variables
    come from `tokens.css`, `src/lib/fonts.ts` or an inline style.
 5. **Documents in sync.** Every token in `tokens.css` has the same value in

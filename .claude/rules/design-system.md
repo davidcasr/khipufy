@@ -27,7 +27,7 @@ in one PR. If they disagree, stop and ask which one is right.
   In new code, a raw color or a raw size that has a token is a bug.
 - Need a value that has no token? Ask before adding one, and add it to the
   document in the same PR.
-- Raw colors are allowed only in `src/app/og`, `src/app/icon.svg` and CSS masks.
+- Raw colors are allowed only in `src/app/icon.svg` and CSS masks.
 
 ## Control sizes
 

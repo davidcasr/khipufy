@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getDictionary, localeKey, type Locale } from "@/i18n";
 import { fontClasses } from "@/lib/fonts";
 import { siteUrl } from "@/lib/site";
+import { socialImage } from "@/lib/social-image";
 
 type Page = "" | "/privacy";
 
@@ -14,12 +15,7 @@ export function landingMetadata(locale: Locale, page: Page = ""): Metadata {
   const { meta, privacy } = getDictionary(locale);
   const title = page ? `${privacy.title} · Khipufy` : meta.title;
   const path = localePath(locale, page);
-  const image = {
-    url: `/og/${locale}`,
-    width: 1200,
-    height: 630,
-    alt: meta.ogTitle,
-  };
+  const image = socialImage(locale);
   return {
     metadataBase: new URL(siteUrl),
     title,
@@ -41,7 +37,7 @@ export function landingMetadata(locale: Locale, page: Page = ""): Metadata {
       locale: locale === "es" ? "es_CO" : "en_US",
       images: [image],
     },
-    twitter: { card: "summary_large_image", title, description: meta.description, images: [image.url] },
+    twitter: { card: "summary_large_image", title, description: meta.description, images: [image] },
   };
 }
 
