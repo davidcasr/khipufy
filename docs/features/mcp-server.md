@@ -5,10 +5,10 @@ Lets a coding agent, such as Claude Code or Cursor, ask Khipufy what a change br
 ## Connect
 
 ```bash
-claude mcp add --transport http khipufy https://khipufy.com/api/mcp/demo
+claude mcp add --transport http khipufy https://www.khipufy.com/api/mcp/demo
 ```
 
-In Cursor, add `{ "mcpServers": { "khipufy": { "url": "https://khipufy.com/api/mcp/demo" } } }` to `.cursor/mcp.json`. The bank example, `/api/mcp/demo-bank`, only exists in preview.
+In Cursor, add `{ "mcpServers": { "khipufy": { "url": "https://www.khipufy.com/api/mcp/demo" } } }` to `.cursor/mcp.json`. The bank example, `/api/mcp/demo-bank`, only exists in preview.
 
 ## Tools
 
@@ -34,6 +34,7 @@ They are the same tools that the [chat](ask.md) gives its model, so both answer 
 
 ## Rules and edge cases
 
+- **Use the address with `www`.** `khipufy.com` redirects there, and MCP clients do not follow a redirect to another host.
 - **No account and no token.** It reads as a visitor, so row level security shows it the demos and nothing else.
 - **Private workspaces are not available.** They need an access token per user, which doesn't exist yet.
 - **No model runs on the server,** so a call costs nothing on Bedrock. The server has no request limit of its own.

@@ -214,3 +214,25 @@ test("a huge graph is cut down to what the API accepts", () => {
   assert.ok(small.contributions.length > 0);
   assert.equal(fitPayload(graph, 1e9), graph);
 });
+
+test("what a hosting platform, an email or a logo sets is not a service, and known platforms are outside", () => {
+  const graph = scanRepo({
+    fullName: "acme/acme-web", commitSha: "abc", commits: [], knownRepos: [],
+    files: [{ path: "src/links.ts", text: `const own = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const from = process.env.RESEND_FROM_ADDRESS;
+const logo = process.env.LOGO_URL;
+const auth = process.env.SUPABASE_URL;
+const files = process.env.R2_ENDPOINT;` }],
+  });
+  assert.deepEqual([links(graph, "calls"), links(graph, "uses").sort()], [[], ["external:r2", "external:supabase"]]);
+});
+
+test("a variable without the name of the company finds its repo", () => {
+  const scan = (knownRepos) => links(scanRepo({
+    fullName: "acme/acme-web", commitSha: "abc", commits: [], knownRepos,
+    files: [{ path: "a.ts", text: "const doctors = process.env.DOCTORS_APP_URL;" }],
+  }), "calls");
+  assert.deepEqual(scan(["acme/acme-web", "acme/acme-doctors", "acme/acme-admin"]), ["service:acme-doctors"]);
+  // Two repos that share a word are not a company name.
+  assert.deepEqual(scan(["acme/acme-web", "acme/acme-doctors", "acme/cart", "acme/orders"]), ["service:doctors"]);
+});

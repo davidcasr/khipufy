@@ -16,6 +16,18 @@ const roleCredentials = async () => ({
   sessionToken: process.env.AWS_SESSION_TOKEN,
 });
 
+/**
+ * Ids travel in the address of the request, and the firewall of Amplify blocks a query over 2048 bytes: about
+ * 50 ids. The local backend has no firewall, so a longer list only fails once deployed.
+ */
+const IDS_PER_REQUEST = 40;
+
+/** Reads a list of ids in parts: read(part) is the query for one of them. */
+export async function inParts(ids, read) {
+  const parts = Array.from({ length: Math.ceil(ids.length / IDS_PER_REQUEST) }, (_, i) => ids.slice(i * IDS_PER_REQUEST, (i + 1) * IDS_PER_REQUEST));
+  return (await Promise.all(parts.map(async (part) => rows(await read(part))))).flat();
+}
+
 /** Returns the rows of a query or throws. The error keeps the database's code only. */
 export function rows({ data, error }) {
   if (error) {

@@ -1,5 +1,5 @@
 // The reads and writes summaries need, through the Data API as service_role.
-import { rows } from "../backend.mjs";
+import { inParts, rows } from "../backend.mjs";
 
 /** App-wide Bedrock cap per month, on top of each workspace's own cap. */
 const globalCap = () => Number(process.env.BEDROCK_GLOBAL_BUDGET_USD ?? 30);
@@ -30,19 +30,15 @@ export function backendStore(admin, workspaceId) {
           .eq("kind", "implements")
           .in("dst_id", features.map((f) => f.id)),
       );
-      const services = rows(
-        await admin.from("nodes").select("id, name, summary").in("id", [...new Set(links.map((l) => l.src_id))]),
+      const services = await inParts([...new Set(links.map((l) => l.src_id))], (ids) =>
+        admin.from("nodes").select("id, name, summary").in("id", ids),
       );
       // What each service reads, writes, calls and publishes: the facts behind the business rules.
-      const facts = rows(
-        await admin
-          .from("edges")
-          .select("src_id, dst_id, kind")
-          .eq("workspace_id", workspaceId)
-          .in("kind", FACT_KINDS)
-          .in("src_id", services.map((s) => s.id)),
+      const facts = await inParts(services.map((s) => s.id), (ids) =>
+        admin.from("edges").select("src_id, dst_id, kind").eq("workspace_id", workspaceId).in("kind", FACT_KINDS).in("src_id", ids),
       );
-      const targets = rows(await admin.from("nodes").select("id, name").in("id", [...new Set(facts.map((e) => e.dst_id))]));
+      // One service can touch more tables than fit in a request.
+      const targets = await inParts([...new Set(facts.map((e) => e.dst_id))], (ids) => admin.from("nodes").select("id, name").in("id", ids));
       const names = new Map(targets.map((n) => [n.id, n.name]));
       const linksOf = (id) =>
         facts.filter((e) => e.src_id === id).map((e) => `${e.kind} ${names.get(e.dst_id)}`).sort().slice(0, MAX_LINKS);
