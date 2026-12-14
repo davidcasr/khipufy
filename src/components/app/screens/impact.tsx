@@ -185,18 +185,22 @@ export async function ImpactScreen({ demo, query }: { demo: Demo | false; query:
       {/* A plain GET form: works without JavaScript and the address can be shared. */}
       <form method="get" className="card change">
         <span className="muted">{t.before}</span>
-        <select name="change" className="input" aria-label={t.changeLabel} defaultValue={change} key={change}>
-          {CHANGES.map((c) => (
-            <option key={c} value={c}>
-              {t.changes[c]}
+        <span className="select">
+          <select name="change" aria-label={t.changeLabel} defaultValue={change} key={change}>
+            {CHANGES.map((c) => (
+              <option key={c} value={c}>
+                {t.changes[c]}
+              </option>
+            ))}
+          </select>
+        </span>
+        <span className="select wide mono">
+          <TargetSelect key={selected ?? ""} name="node" aria-label={t.node} targets={targets} groups={app.groups} defaultValue={selected ?? ""} required>
+            <option value="" disabled hidden>
+              {t.pick}
             </option>
-          ))}
-        </select>
-        <TargetSelect key={selected ?? ""} name="node" className="input mono" aria-label={t.node} targets={targets} groups={app.groups} defaultValue={selected ?? ""} required>
-          <option value="" disabled>
-            {t.pick}
-          </option>
-        </TargetSelect>
+          </TargetSelect>
+        </span>
         <button className="btn primary">{t.submit}</button>
       </form>
       {impact ? (

@@ -49,7 +49,8 @@ a {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 
@@ -352,6 +353,201 @@ input {
 
 .input::placeholder {
   color: var(--text-muted);
+}
+
+/* ---------- select ---------- */
+/* Wrapper: draws the chevron with a token color. */
+.select {
+  position: relative;
+  display: inline-block;
+  width: 208px;
+  max-width: 100%;
+}
+
+
+.select.wide {
+  width: 320px;
+}
+
+
+.select::after {
+  content: "";
+  position: absolute;
+  top: calc((var(--control-md) - var(--icon)) / 2);
+  right: var(--space-3);
+  width: var(--icon);
+  height: var(--icon);
+  background: var(--text-muted);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+
+.select select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: var(--control-md);
+  padding: 0 calc(var(--space-3) + var(--icon) + var(--space-2)) 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--text);
+  font: 400 var(--text-ui) / calc(var(--control-md) - 2px) var(--font-sans);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+/* Node names are code. The placeholder is not. */
+.select.mono select {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+
+.select select:has(option[value=""]:checked) {
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+}
+
+
+.select select:hover {
+  border-color: var(--edge);
+}
+
+.select select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.select select[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.select:has(select:disabled) {
+  opacity: 0.5;
+}
+
+.select select:disabled {
+  cursor: not-allowed;
+}
+
+/* On phones each select takes the full row. Below 16px, iOS zooms in on focus. */
+@media (max-width: 600px) {
+  .select,
+  .select.wide {
+    width: 100%;
+  }
+
+  .select select,
+  .select.mono select,
+  .select select:has(option[value=""]:checked) {
+    font-size: var(--text-md);
+  }
+}
+
+/* The open menu. Browsers without base-select keep their native list. */
+@supports (appearance: base-select) {
+  .select select,
+  .select select::picker(select) {
+    appearance: base-select;
+  }
+
+
+  /* Long names stop before the chevron. */
+  .select select {
+    overflow: clip;
+    overflow-clip-margin: content-box;
+  }
+
+  .select select::picker-icon {
+    display: none;
+  }
+
+
+  .select select::picker(select) {
+    box-sizing: border-box;
+    width: anchor-size(width);
+    max-height: 320px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--edge) transparent;
+    margin: var(--space-1) 0;
+    padding: var(--space-1);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface-raised);
+    color: var(--text);
+    box-shadow: 0 8px 24px -8px var(--shadow);
+  }
+
+
+  .select optgroup {
+    padding-top: var(--space-2);
+    color: var(--text-muted);
+    font: 500 var(--text-xs) / 16px var(--font-sans);
+  }
+
+
+  .select option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-nav);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font: 400 var(--text-ui) / 20px var(--font-sans);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+
+  .select.mono option {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+
+  .select option[hidden] {
+    display: none;
+  }
+
+
+  .select option:hover,
+  .select option:focus-visible {
+    background: var(--border-strong);
+  }
+
+  /* Inside the row, so the menu does not cut the ring. */
+  .select option:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+
+  .select option::checkmark {
+    content: "";
+    order: 1;
+    flex: none;
+    width: var(--icon);
+    height: var(--icon);
+    margin-left: auto;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 8.5 3.5 3.5L13 5'/%3E%3C/svg%3E");
+  }
+
+  /* Touch: 44px rows, with the highlight still at 36px. */
+  @media (pointer: coarse) {
+    .select option {
+      min-height: var(--hit);
+      border-block: var(--space-1) solid transparent;
+      background-clip: padding-box;
+    }
+  }
 }
 
 .filter {
