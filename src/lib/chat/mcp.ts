@@ -16,7 +16,7 @@ export function mcpServer(scope: Scope) {
       instructions: `Khipufy's graph of ${scope.name}: services, tables, queues, features and who knows them, read from source code and git history. Before changing a table, queue or service, call analyze_impact: it lists what breaks with file and line, who to tell and the steps in order. describe_node says who reads and writes a table. Every connection has a confidence from 0 to 1; check the low ones in the code.`,
     },
   );
-  const tools = graphTools(scope, getDictionary("en").app, "en", () => {});
+  const tools = graphTools(scope, getDictionary("en").app, "en", () => {}, { layers: false });
   for (const name of TOOLS) {
     const { description, inputSchema, execute } = tools[name] as { description: string; inputSchema: unknown; execute: unknown };
     server.registerTool(

@@ -10,10 +10,11 @@ import { MAX_QUESTION } from "@/lib/chat/types";
 import type { Demo } from "@/lib/demos";
 import { getGraph, type Evidence, type GraphNode } from "@/lib/graph";
 import { whyOf } from "@/lib/plan";
+import { getLayers } from "@/lib/layers";
 import { getScope } from "@/lib/scope";
 import { Chat } from "../chat";
 import { SEVERITY_TONE } from "./impact";
-import { EvidenceList, first, hrefOf, NodeChips, PageHead, PersonRow, relationText, summaryOf, type Query } from "../ui";
+import { EvidenceList, first, LayersCard, hrefOf, NodeChips, PageHead, PersonRow, relationText, summaryOf, type Query } from "../ui";
 
 type App = Dictionary["app"];
 type Source = { name: string; evidence: Evidence[] };
@@ -191,6 +192,21 @@ function readAnswer(answer: Answer, app: App, locale: Locale, base: string): Vie
   }
 }
 
+/** The node an answer is about, to show it in the three layers. */
+function subjectOf(answer: Answer): string | null {
+  switch (answer.type) {
+    case "impact":
+      return answer.impact.node.id;
+    case "experts":
+      return answer.node.id;
+    case "feature":
+    case "explain":
+      return answer.view.node.id;
+    default:
+      return null;
+  }
+}
+
 export async function AskScreen({ demo, query }: { demo: Demo | false; query: Query }) {
   const scope = await getScope(demo);
   const [{ app }, locale] = await Promise.all([getText(), getLocale()]);
@@ -203,6 +219,8 @@ export async function AskScreen({ demo, query }: { demo: Demo | false; query: Qu
   const chat = chatEnabled && first(query.by) !== "graph";
   const answer = question && !chat ? await ask(scope, question) : null;
   const view = answer && readAnswer(answer, app, locale, base);
+  const subject = answer && subjectOf(answer);
+  const layers = subject ? await getLayers(scope, subject) : null;
   const examples = exampleNodes(await getGraph(scope));
   const suggestions = [
     examples.table && format(t.examples.impact, { name: examples.table.name }),
@@ -240,6 +258,7 @@ export async function AskScreen({ demo, query }: { demo: Demo | false; query: Qu
               <Logo size={28} />
               <div className="stack">
                 {view.body}
+                {layers && <LayersCard layers={layers} t={t.layers} base={base} />}
                 <p className="hint">{t.note}</p>
               </div>
             </div>

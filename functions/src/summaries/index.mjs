@@ -2,7 +2,7 @@
 // the rules found. The model sees names, file paths and the README, never the source code.
 import { generateText, Output } from "ai";
 import { z } from "zod";
-import { canonical, confidenceOf, findKnown, isTechnical, slug } from "./features.mjs";
+import { canonical, findKnown, isTechnical, slug, supportOf } from "./features.mjs";
 import { costOf } from "./model.mjs";
 
 const MAX_PATHS = 200;
@@ -164,7 +164,7 @@ export async function summarizeRepo({ model, modelId, facts, readKnown }) {
       domain_key: domain?.key ?? null,
       domain: domain?.name ?? "",
       summary: cleanText(feature.summary),
-      confidence: confidenceOf(feature, facts.evidence),
+      ...supportOf(feature, facts.evidence),
     });
   }
   return { node: facts.node, summary: cleanText(output.summary), features: [...features.values()], usage: usageOf(modelId, usage) };

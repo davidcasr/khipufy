@@ -1,7 +1,7 @@
 import "server-only";
 import {
   getEvidence, getGraph, getSharedTables, isSystem, systemsBehind,
-  type Evidence, type Graph, type GraphEdge, type GraphNode, type SharedTable,
+  type Basis, type Evidence, type Graph, type GraphEdge, type GraphNode, type SharedTable,
 } from "./graph";
 import { getExperts, type Expert } from "./people";
 import type { Scope } from "./scope";
@@ -57,7 +57,7 @@ export type FeatureView = {
   node: GraphNode;
   domain: GraphNode | null;
   /** Services that implement it, in the order they call each other. */
-  services: { node: GraphNode; confidence: number }[];
+  services: { node: GraphNode; confidence: number; basis: Basis[] | null }[];
   data: { node: GraphNode; direct: boolean }[];
   experts: Expert[];
   /** Features that share a service with it. */
@@ -106,7 +106,7 @@ export async function getFeature(scope: Scope, id: string): Promise<FeatureView 
   const node = graph.nodes.get(id);
   if (node?.kind !== "feature") return null;
   const implementers = relationsOf(graph, id).filter((r) => r.edge.kind === "implements");
-  const confidence = new Map(implementers.map((r) => [r.other.id, r.edge.confidence]));
+  const links = new Map(implementers.map((r) => [r.other.id, r.edge]));
   const data = new Map<string, { node: GraphNode; direct: boolean }>();
   for (const { other: service } of implementers) {
     for (const r of relationsOf(graph, service.id)) {
@@ -121,7 +121,7 @@ export async function getFeature(scope: Scope, id: string): Promise<FeatureView 
   return {
     node,
     domain: domainOf(graph, id),
-    services: inCallOrder(graph, implementers.map((r) => r.other)).map((s) => ({ node: s, confidence: confidence.get(s.id)! })),
+    services: inCallOrder(graph, implementers.map((r) => r.other)).map((s) => ({ node: s, confidence: links.get(s.id)!.confidence, basis: links.get(s.id)!.basis })),
     data: [...data.values()].sort((a, b) => byName(a.node, b.node)),
     experts,
     related: [...new Set(related)].sort(byName),

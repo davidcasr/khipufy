@@ -5,7 +5,7 @@ import { useMemo, useRef, useState } from "react";
 import { format, type Dictionary, type Locale } from "@/i18n";
 import type { NodeKind, SharedTable } from "@/lib/graph";
 import type { MapData, MapEdge, MapLayer, MapNode } from "@/lib/map";
-import { dashOf, EvidenceList, hrefOf, Icon, LineSample, PersonRow, relationText, summaryOf } from "./ui";
+import { basisText, dashOf, EvidenceList, hrefOf, Icon, LineSample, PersonRow, relationText, summaryOf } from "./ui";
 
 type App = Dictionary["app"];
 
@@ -215,6 +215,7 @@ export function Details({ node, relations, state, experts, note, text, locale, b
                   </p>
                 )}
                 {edge.evidence.length > 0 && <EvidenceList list={edge.evidence} />}
+                {edge.kind === "implements" && edge.method === "llm" && <p className="hint">{basisText(edge.basis, text.evidence, locale)}</p>}
               </li>
             ))}
           </ul>

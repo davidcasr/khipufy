@@ -7,8 +7,9 @@ A chat about the company's software, in English and Spanish. A Bedrock model ans
 1. A question that is only a name opens that node. Anything else goes to `POST /api/ask`.
 2. `start_question` checks the limits and reserves the most an answer can cost.
 3. The model looks things up with six read-only tools: search, overview, node, impact, experts and person. They use the same code as the screens and the visitor's own access, so row level security applies.
-4. The text streams to the browser with the nodes and files each tool returned. Names become links. The sources list keeps the connections whose two ends appear in the answer.
-5. `finish_question` replaces the reserve with the real cost.
+4. The text streams to the browser with the nodes and files each tool returned. Names become links. The sources list keeps the connections whose two ends appear in the answer, each file with what the rule saw in that line and its commit.
+5. Under the answer, a card shows the first node the model looked up in the three layers: its features and domain, its services and data, and who knows it. The answer without a model shows the same card.
+6. `finish_question` replaces the reserve with the real cost.
 
 The model never sees source code: the graph doesn't have it ([decision 0006](../decisions/0006-answer-questions-with-graph-tools.md)).
 

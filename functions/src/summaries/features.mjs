@@ -35,22 +35,41 @@ const SUPPORT = { changes: 0.7, uses: 0.6, files: 0.55, readme: 0.45 };
 const NO_SUPPORT = 0.35;
 const SECOND_KIND = 0.05;
 
+/** Facts kept per feature to show why it was inferred. More would not fit next to the confidence. */
+const MAX_BASIS = 4;
+
 /**
- * How much the facts support a feature. The model says which ones made it think of it, and only those that
- * exist count: data the service changes says more than data it reads, and both more than the name of a file.
+ * How much the facts support a feature, and which ones. The model says which ones made it think of it, and
+ * only those that exist count: data the service changes says more than data it reads, and both more than the
+ * name of a file. `basis` keeps the facts that counted, with their own names, so the app can show them.
  * @param {{name: string, basis?: string[]}} feature
  * @param {{changes: string[], uses: string[], files: string[], readme: string}} evidence see repoFacts
+ * @returns {{confidence: number, basis: {kind: "changes" | "uses" | "file" | "readme", name?: string}[]}}
  */
-export function confidenceOf({ name, basis = [] }, evidence) {
+export function supportOf({ name, basis = [] }, evidence) {
   const said = new Set(basis.map((one) => one.trim().toLowerCase()).filter(Boolean));
-  const cited = (names) => names.some((one) => said.has(one.toLowerCase()));
-  const readme = evidence.readme.toLowerCase();
+  const cited = (names) => names.filter((one) => said.has(one.toLowerCase()));
+  const changes = cited(evidence.changes);
+  const uses = cited(evidence.uses);
+  const files = evidence.files.filter((path) => said.has(path.toLowerCase()) || said.has(path.split("/").at(-1).toLowerCase()));
+  const readme = canonical(name).split("-").every((word) => evidence.readme.toLowerCase().includes(word));
   const found = [
-    cited(evidence.changes) && SUPPORT.changes,
-    cited(evidence.uses) && SUPPORT.uses,
-    cited([...evidence.files, ...evidence.files.map((path) => path.split("/").at(-1))]) && SUPPORT.files,
-    canonical(name).split("-").every((word) => readme.includes(word)) && SUPPORT.readme,
+    changes.length > 0 && SUPPORT.changes,
+    uses.length > 0 && SUPPORT.uses,
+    files.length > 0 && SUPPORT.files,
+    readme && SUPPORT.readme,
   ].filter(Boolean);
-  if (found.length === 0) return NO_SUPPORT;
-  return Number((Math.max(...found) + (found.length > 1 ? SECOND_KIND : 0)).toFixed(2));
+  const facts = [
+    ...changes.map((one) => ({ kind: "changes", name: one })),
+    ...uses.map((one) => ({ kind: "uses", name: one })),
+    ...files.map((one) => ({ kind: "file", name: one })),
+  ];
+  return {
+    confidence: found.length === 0 ? NO_SUPPORT : Number((Math.max(...found) + (found.length > 1 ? SECOND_KIND : 0)).toFixed(2)),
+    basis: [...new Map(facts.map((one) => [`${one.kind} ${one.name}`, one])).values()]
+      .slice(0, readme ? MAX_BASIS - 1 : MAX_BASIS)
+      .concat(readme ? [{ kind: "readme" }] : []),
+  };
 }
+
+export const confidenceOf = (feature, evidence) => supportOf(feature, evidence).confidence;

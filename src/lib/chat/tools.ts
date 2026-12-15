@@ -1,11 +1,12 @@
 import "server-only";
 import { tool } from "ai";
 import { z } from "zod";
-import { relationText, summaryOf } from "@/components/app/ui";
+import { basisText, relationText, summaryOf } from "@/components/app/ui";
 import type { Dictionary, Locale } from "@/i18n";
 import { rankNodes } from "../ask";
 import { getGraph, getSharedTables, type Evidence, type Graph, type GraphNode } from "../graph";
 import { CHANGES, getImpact } from "../impact";
+import { getLayers, type Layers } from "../layers";
 import { getFeature, getNodeView } from "../node";
 import { findPerson, getExperts, getKnowledgeRisk, getPerson, plain, type Expert } from "../people";
 import { buildPlan, whyOf } from "../plan";
@@ -17,7 +18,8 @@ const MAX_LINKS = 30;
 const MAX_SUMMARY = 400;
 
 const named = z.string().max(200).describe("Exact name of the node, as another tool returned it.");
-const files = (evidence: Evidence[]) => evidence.map((e) => e.label);
+/** "src/orders.ts:42 (SQL UPDATE)": the line and what the rule saw there. */
+const files = (evidence: Evidence[]) => evidence.map((e) => (e.why ? `${e.label} (${e.why})` : e.label));
 const day = (date: string | null) => date?.slice(0, 10) ?? null;
 const personFacts = (p: Expert) => ({
   name: p.name,
@@ -39,11 +41,20 @@ function findNode(graph: Graph, name: string): GraphNode | null {
  * The questions the model can ask the graph. They read with the client of the scope, so row level
  * security applies, and none of them writes.
  * @param publish receives everything read so far each time there is something new
+ * @param layers also reads the first node looked up in its three layers, for the card under the answer
  */
-export function graphTools(scope: Scope, app: Dictionary["app"], locale: Locale, publish: (context: Context) => void) {
+export function graphTools(
+  scope: Scope,
+  app: Dictionary["app"],
+  locale: Locale,
+  publish: (context: Context) => void,
+  { layers = true }: { layers?: boolean } = {},
+) {
   const nodes = new Map<string, Context["nodes"][number]>();
   const sources = new Map<string, Context["sources"][number]>();
   let impactOf: Context["impact"] = null;
+  let layersOf: Layers | null = null;
+  let subject: string | null = null;
   const see = (...seen: { id: string; kind: GraphNode["kind"]; name: string }[]) => {
     for (const { id, kind, name } of seen) nodes.set(id, { id, kind, name });
   };
@@ -52,7 +63,7 @@ export function graphTools(scope: Scope, app: Dictionary["app"], locale: Locale,
     if (evidence.length) sources.set(`${from} ${to} ${files(evidence).join()}`, { from, to, evidence });
   };
   const done = <T>(answer: T) => {
-    publish({ nodes: [...nodes.values()], sources: [...sources.values()], impact: impactOf });
+    publish({ nodes: [...nodes.values()], sources: [...sources.values()], impact: impactOf, layers: layersOf });
     return answer;
   };
   const summary = (node: GraphNode) => summaryOf(node, locale)?.slice(0, MAX_SUMMARY) ?? null;
@@ -63,7 +74,12 @@ export function graphTools(scope: Scope, app: Dictionary["app"], locale: Locale,
     const node = findNode(graph, name);
     if (node) {
       see(node);
-      return done(await read(node, graph));
+      const answer = await read(node, graph);
+      if (layers && subject === null) {
+        subject = node.id;
+        layersOf = await getLayers(scope, node.id);
+      }
+      return done(answer);
     }
     const similar = rankNodes(graph, plain(name)).slice(0, 5);
     return { error: "not_found", similar: similar.map(({ node }) => node.name) };
@@ -131,7 +147,12 @@ export function graphTools(scope: Scope, app: Dictionary["app"], locale: Locale,
               domain: view.domain?.name,
               summary: summary(node),
               rules: node.summary.rules?.map((r) => r[locale] ?? r.en),
-              services_in_call_order: view.services.map((s) => ({ name: s.node.name, summary: summary(s.node), confidence: s.confidence })),
+              services_in_call_order: view.services.map((s) => ({
+                name: s.node.name,
+                summary: summary(s.node),
+                confidence: s.confidence,
+                why: basisText(s.basis, app.evidence, locale),
+              })),
               data: view.data.map((d) => ({ name: d.node.name, kind: d.node.kind, skips_the_owner: d.direct })),
               experts: view.experts.map(personFacts),
             };

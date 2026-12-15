@@ -48,6 +48,15 @@ All of them respect row level security: each caller sees their own workspaces an
 
 - `direct`: a service reaches a table that another one owns. `no_owner`: no service owns it, even if a repository without code creates it. `shared`: none of these.
 
+**Why each link exists**
+
+- A link the rules found shows up to 3 files and lines, what the rule saw there (`SQL UPDATE`, `HTTP call`, `Queue name`) and the first 7 characters of the commit. The `evidence` table stores the rule as `extractor` and the SQL operation in `detail.op`, never the code.
+- A link the model made (`implements`) shows the facts it cited that exist in the repository: data the service changes or uses, files and the README. They live in `props.basis` of the edge. Links from scans before 15 Dec have no `basis`, and the app says to scan again. An empty `basis` means no fact backs it, and the app says to check it by hand.
+
+**Three layers at once**
+
+- `getLayers` (`src/lib/layers.ts`) puts one node in the product (features and domains), the system (services and the data they touch) and the people (best experts) for the card under an answer. A table counts as its own data, so other tables of the same services don't show up. Each list shows up to 5 and counts the rest.
+
 **Links that need more than one repository**
 
 Code often names only a variable, such as `BALANCES_API_ADDR`, and another repository gives it a value. `resolve_links` runs inside `apply_scan`, after each scan, and joins both ends:
@@ -62,6 +71,8 @@ Code often names only a variable, such as `BALANCES_API_ADDR`, and another repos
 - [`create_graph.sql`](../../migrations/20261212123158_create_graph.sql): `impact`, `expertise`, `table_access`, `graph_deps`
 - [`add_graph_queries.sql`](../../migrations/20261218090000_add_graph_queries.sql): `experts`, `knowledge_risk`, `shared_tables`
 - [`resolve_links.sql`](../../migrations/20261228090000_resolve_links.sql): `resolve_links` and the current `apply_scan`
+- [`feature_basis.sql`](../../migrations/20261229090000_feature_basis.sql): the current `apply_summaries`, which keeps `basis`
+- [`layers.ts`](../../src/lib/layers.ts): one node in the three layers
 - [`impact.ts`](../../src/lib/impact.ts), [`plan.ts`](../../src/lib/plan.ts), [`people.ts`](../../src/lib/people.ts), [`graph.ts`](../../src/lib/graph.ts): how the app reads them
 
 ## Test it

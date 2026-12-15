@@ -402,6 +402,17 @@ describe("graph", { skip: !hasDatabase && "set DATABASE_URL to a Postgres 16 ser
       assert.deepEqual(risk, { layer: "product", bus_factor: 2, risk: "low" });
     });
 
+    test("a feature link keeps the facts that backed it, and older results leave none", async () => {
+      const scanId = scans.get("checkout");
+      const basis = [{ kind: "changes", name: "accounting.order" }, { kind: "readme" }];
+      const props = async () =>
+        (await db.query("select props from edges where workspace_id = $1 and kind = 'implements'", [demo]))[0].props;
+      await db.as(SERVICE, null, (q) => q("select apply_summaries($1, $2)", [scanId, result([{ ...placeOrder, basis }])]), { keep: true });
+      assert.deepEqual((await props()).basis, basis);
+      await db.as(SERVICE, null, (q) => q("select apply_summaries($1, $2)", [scanId, result([placeOrder])]), { keep: true });
+      assert.equal("basis" in (await props()), false);
+    });
+
     test("a rule rescan keeps the model's features", async () => {
       const checkout = demoOrg().find((r) => r.name === "checkout");
       await scanAll(demo, [checkout]);

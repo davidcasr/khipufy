@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { format, type Dictionary, type Locale } from "@/i18n";
-import type { Evidence, GraphNode, NodeKind, Target } from "@/lib/graph";
+import type { Basis, Evidence, GraphNode, NodeKind, Target } from "@/lib/graph";
+import type { Layers } from "@/lib/layers";
 import type { Expert } from "@/lib/people";
 
 /** Line icons on a 24px grid, drawn at 16px. */
@@ -86,22 +87,98 @@ export const percent = (value: number, locale: Locale) =>
 
 export const listOf = (items: string[], locale: Locale) => new Intl.ListFormat(locale, { type: "conjunction" }).format(items);
 
-/** File and line behind a link. Opens the exact commit on GitHub when the repo is there. */
+/**
+ * File and line behind a link, what the rule saw there and in which commit. Opens that commit on GitHub when
+ * the repo is there.
+ */
 export function EvidenceList({ list }: { list: Evidence[] }) {
   return (
     <ul className="evidence">
-      {list.map(({ label, href }) => (
-        <li key={label} className="mono">
-          {href ? (
-            <a href={href} target="_blank" rel="noreferrer">
-              {label}
-            </a>
-          ) : (
-            label
-          )}
+      {list.map(({ label, href, why, commit }) => (
+        <li key={label}>
+          <span className="mono">
+            {href ? (
+              <a href={href} target="_blank" rel="noreferrer">
+                {label}
+              </a>
+            ) : (
+              label
+            )}
+          </span>
+          {(why || commit) && <span className="why">{[why, commit].filter(Boolean).join(" · ")}</span>}
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Why the model linked two nodes: the facts of the repo it cited that exist. */
+export function basisText(basis: Basis[] | null, t: Dictionary["app"]["evidence"], locale: Locale) {
+  if (basis === null) return t.byModelOld;
+  if (basis.length === 0) return t.byModelNone;
+  return format(t.byModel, { facts: listOf(basis.map(({ kind, name }) => format(t.facts[kind], { name })), locale) });
+}
+
+type LayersText = Dictionary["app"]["ask"]["layers"];
+
+function Row({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="layer-row">
+      <h3 className="label">{title}</h3>
+      <div className="layer-body">{children}</div>
+    </div>
+  );
+}
+
+const More = ({ count, t }: { count: number; t: LayersText }) => (count > 0 ? <p className="hint">{format(t.more, { count })}</p> : null);
+
+/** One node in the product, the system and the people at once: the answer to "who knows payments?" in one card. */
+export function LayersCard({ layers, t, base }: { layers: Layers; t: LayersText; base: string }) {
+  const { features, domains, services, data, people, more } = layers;
+  return (
+    <section className="card pad layers-card" aria-label={t.title}>
+      <h2 className="label">{t.title}</h2>
+      <Row title={t.product}>
+        {features.length ? <NodeChips nodes={features} base={base} /> : <p className="muted">{t.noFeatures}</p>}
+        <More count={more.features} t={t} />
+        {domains.length > 0 && <p className="hint">{format(t.domain, { name: domains.map((d) => d.name).join(", ") })}</p>}
+      </Row>
+      <Row title={t.system}>
+        {services.length ? (
+          <>
+            <p className="hint">{t.services}</p>
+            <NodeChips nodes={services} base={base} />
+            <More count={more.services} t={t} />
+          </>
+        ) : (
+          <p className="muted">{t.noSystems}</p>
+        )}
+        {data.length > 0 && (
+          <>
+            <p className="hint">{t.data}</p>
+            <NodeChips nodes={data} base={base} />
+            <More count={more.data} t={t} />
+          </>
+        )}
+      </Row>
+      <Row title={t.people}>
+        {people.length ? (
+          <div className="people-chips">
+            {people.map((p) => (
+              <PersonRow
+                key={p.id}
+                person={p}
+                base={base}
+                note={[format(t.stats, p), !p.active && t.inactive].filter(Boolean).join(" · ")}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="muted">{t.noPeople}</p>
+        )}
+        <More count={more.people} t={t} />
+      </Row>
+    </section>
   );
 }
 
