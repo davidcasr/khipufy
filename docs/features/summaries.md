@@ -26,6 +26,7 @@ Each workspace also has its own monthly cap, 5 USD by default. The lower remaini
 - **Unknown prices count high** (15 and 75 USD per million tokens), so the cap stops spending early instead of late.
 - **Confidence comes from the facts, not from the model** ([decision 0007](../decisions/0007-compute-feature-confidence-from-facts.md)). Only facts that exist in the scan count, and the best kind wins: data the service changes 0.70, data it reads or systems it uses 0.60, a file 0.55, the README 0.45, nothing 0.35. A second kind adds 0.05. The maximum is 0.75, so the map never draws a feature as a solid line.
 - **The confidence of a feature** is that of the service that shows it best, and it can go down after a scan.
+- **The facts behind it are kept.** Up to 4 facts that counted, with their kind (`changes`, `uses`, `file`, `readme`), go to `props.basis` of the `implements` edge, so the app shows why the model linked them. Older scans have none until the repository is scanned again with summaries on.
 - **Names that mean the same are one:** "Orders", "Order Processing" and "Order Management" join the first one known, for features and domains. Synonyms, such as "Purchase", stay apart.
 - **A repository without code has a summary but no features:** it can create tables or deploy services, not implement them.
 - **Technical features are dropped:** the ones the model marks, and a short list of names such as "Prometheus".

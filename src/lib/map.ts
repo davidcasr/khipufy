@@ -1,5 +1,5 @@
 import "server-only";
-import { getEvidence, getGraph, getSharedTables, type Evidence, type NodeKind, type SharedTable, type Text2 } from "./graph";
+import { getEvidence, getGraph, getSharedTables, type Basis, type Evidence, type NodeKind, type SharedTable, type Text2 } from "./graph";
 import { tieKnots, type Khipu } from "./khipu";
 import { getKnowledgeRisk, getMainPeople } from "./people";
 import type { Scope } from "./scope";
@@ -17,6 +17,8 @@ export type MapEdge = {
   confidence: number | null;
   method: string;
   direct: boolean | null;
+  /** Links the model made: the facts behind them (see GraphEdge). */
+  basis: Basis[] | null;
   evidence: Evidence[];
 };
 export type MapData = {
@@ -41,7 +43,7 @@ type Links = Awaited<ReturnType<typeof getMainPeople>>;
 
 const knowsEdges = (links: Links): MapEdge[] =>
   links.map((l) => ({
-    id: `${l.id}:${l.nodeId}`, src: l.id, dst: l.nodeId, kind: "knows", confidence: null, method: "git", direct: null, evidence: [],
+    id: `${l.id}:${l.nodeId}`, src: l.id, dst: l.nodeId, kind: "knows", confidence: null, method: "git", direct: null, basis: null, evidence: [],
   }));
 
 const personNodes = (links: Links): MapNode[] =>

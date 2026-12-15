@@ -8,7 +8,7 @@ import { getFeature, listFeatures, type FeatureView } from "@/lib/node";
 import { getKnowledgeRisk, type Risk } from "@/lib/people";
 import { getScope } from "@/lib/scope";
 import { FeatureNav } from "../feature-nav";
-import { Experts, first, hrefOf, NodeChips, PageHead, summaryOf, type Query } from "../ui";
+import { basisText, Experts, first, hrefOf, NodeChips, PageHead, summaryOf, type Query } from "../ui";
 
 const VIEWS = ["developer", "product"] as const;
 type Props = { view: FeatureView; app: Dictionary["app"]; locale: Locale; base: string };
@@ -46,12 +46,13 @@ function DeveloperView(props: Props) {
           <p className="muted">{t.howHint}</p>
         </div>
         <ol className="timeline">
-          {services.map(({ node: service, confidence }) => (
+          {services.map(({ node: service, confidence, basis }) => (
             <li key={service.id}>
               <p>{summaryOf(service, locale) ?? app.common.noSummary}</p>
               <p className="hint mono">
                 <Link href={hrefOf(base, service)}>{service.name}</Link> · {app.common.confidence.toLowerCase()} {confidence.toFixed(2)}
               </p>
+              <p className="hint">{basisText(basis, app.evidence, locale)}</p>
             </li>
           ))}
         </ol>

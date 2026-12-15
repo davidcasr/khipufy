@@ -1,4 +1,6 @@
 import "server-only";
+import { format, type Dictionary } from "@/i18n";
+import { getText } from "@/i18n/request";
 import { oncePerScope, type Scope } from "./scope";
 
 export type Text2 = { en?: string; es?: string };
@@ -38,6 +40,8 @@ export type GraphNode = {
   summary: Summary;
   confidence: number;
 };
+/** A fact the model cited for a feature, kept only when it exists in the repo (functions/src/summaries/features.mjs). */
+export type Basis = { kind: "changes" | "uses" | "file" | "readme"; name?: string };
 export type GraphEdge = {
   id: string;
   src: string;
@@ -47,6 +51,8 @@ export type GraphEdge = {
   method: string;
   /** reads and writes only: true when the service skips the table's owner, null when the owner is unknown. */
   direct: boolean | null;
+  /** Links the model made: the facts behind them. Null for rule links, and for model links from older scans. */
+  basis: Basis[] | null;
 };
 export type Graph = {
   /** Everything but people. */
@@ -93,7 +99,7 @@ export const getGraph = oncePerScope(async ({ client, workspaceId, repos }: Scop
       .limit(MAX_ROWS),
     client
       .from("edges")
-      .select("id, src_id, dst_id, kind, confidence, method")
+      .select("id, src_id, dst_id, kind, confidence, method, props")
       .eq("workspace_id", workspaceId)
       .limit(MAX_ROWS),
     client
@@ -135,6 +141,7 @@ export const getGraph = oncePerScope(async ({ client, workspaceId, repos }: Scop
       confidence: e.confidence,
       method: e.method,
       direct: direct.get(`${e.src_id} ${e.kind} ${e.dst_id}`) ?? null,
+      basis: e.method === "llm" && Array.isArray(e.props?.basis) ? e.props.basis : null,
     }));
   const around = new Map<string, GraphEdge[]>();
   for (const edge of edges) {
@@ -145,19 +152,30 @@ export const getGraph = oncePerScope(async ({ client, workspaceId, repos }: Scop
 
 export const isSystem = (node: GraphNode) => node.kind === "service" || node.kind === "repo";
 
-export type Evidence = { label: string; href: string | null };
+/** A file and line behind a link: where it is, what was found there and in which commit. */
+export type Evidence = { label: string; href: string | null; why: string | null; commit: string | null };
 const EVIDENCE_PER_EDGE = 3;
+const SHORT_SHA = 7;
+
+/** What the rule that found a link saw in that line: "SQL UPDATE", "HTTP call". */
+function whyFound(extractor: string, op: unknown, t: Dictionary["app"]["evidence"]["found"]): string | null {
+  if (extractor === "sql") return typeof op === "string" && op ? format(t.sql, { op }) : t.sqlAny;
+  return t[extractor as keyof typeof t] ?? null;
+}
 
 /** File and line behind each edge, with its address on GitHub. The demo repos are not on GitHub. */
 export async function getEvidence(scope: Scope, edgeIds: string[]): Promise<Map<string, Evidence[]>> {
-  const rows = await inParts(edgeIds, (ids) =>
-    scope.client
-      .from("evidence")
-      .select("edge_id, repo_id, path, line_start, commit_sha")
-      .in("edge_id", ids)
-      .order("path")
-      .limit(MAX_ROWS),
-  );
+  const [rows, { app }] = await Promise.all([
+    inParts(edgeIds, (ids) =>
+      scope.client
+        .from("evidence")
+        .select("edge_id, repo_id, path, line_start, commit_sha, extractor, detail")
+        .in("edge_id", ids)
+        .order("path")
+        .limit(MAX_ROWS),
+    ),
+    getText(),
+  ]);
   const repoNames = new Map(scope.repos.map((repo) => [repo.id, repo.name]));
   const proofs = new Map<string, Evidence[]>();
   for (const row of rows) {
@@ -170,6 +188,8 @@ export async function getEvidence(scope: Scope, edgeIds: string[]): Promise<Map<
     list.push({
       label,
       href: linked ? `https://github.com/${repo}/blob/${row.commit_sha}/${path}${row.line_start ? `#L${row.line_start}` : ""}` : null,
+      why: whyFound(row.extractor, row.detail?.op, app.evidence.found),
+      commit: /^[0-9a-f]{7,40}$/i.test(row.commit_sha ?? "") ? row.commit_sha.slice(0, SHORT_SHA) : null,
     });
     proofs.set(row.edge_id, list);
   }

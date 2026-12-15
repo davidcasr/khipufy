@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { MockLanguageModelV4 } from "ai/test";
 import { scanRepo } from "../src/scanner/index.mjs";
-import { canonical, confidenceOf, slug } from "../src/summaries/features.mjs";
+import { canonical, confidenceOf, slug, supportOf } from "../src/summaries/features.mjs";
 import { repoFacts, summarizeScan } from "../src/summaries/index.mjs";
 import { backendStore } from "../src/summaries/store.mjs";
 import { bedrockModel, costOf, priceOf } from "../src/summaries/model.mjs";
@@ -108,6 +108,8 @@ test("summaries of the repo and its features, without plumbing or repeated names
       ["feature:pago-con-tarjeta", "domain:pagos", 0.35],
     ],
   );
+  assert.deepEqual(repo.features[0].basis, [{ kind: "changes", name: "orders" }, { kind: "uses", name: "payment" }]);
+  assert.deepEqual(repo.features[1].basis, []);
   // 1000 input and 200 output tokens on Nova Lite.
   assert.deepEqual(repo.usage, { model_id: "us.amazon.nova-lite-v1:0", input_tokens: 1000, output_tokens: 200, cost_usd: 0.00011 });
   assert.deepEqual(features.features.map((f) => f.key), ["feature:place-order"]);
@@ -172,6 +174,13 @@ test("the confidence of a feature comes from facts that exist", () => {
   assert.equal(of("Card Payments", "charge.js"), 0.55);
   assert.equal(of("Email Confirmation"), 0.45);
   assert.equal(of("Loyalty Points", "loyalty.points"), 0.35);
+});
+
+test("a feature keeps the facts that backed it, with their own names", () => {
+  const evidence = { changes: ["accounting.order"], uses: ["quote"], files: ["src/charge.js"], readme: "Card payments with a charge." };
+  const { basis } = supportOf({ name: "Card Payments", basis: ["Accounting.Order", "charge.js", "made up"] }, evidence);
+  assert.deepEqual(basis, [{ kind: "changes", name: "accounting.order" }, { kind: "file", name: "src/charge.js" }, { kind: "readme" }]);
+  assert.deepEqual(supportOf({ name: "Loyalty Points", basis: ["loyalty.points"] }, evidence).basis, []);
 });
 
 test("slugs are stable across languages and accents", () => {

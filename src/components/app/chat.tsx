@@ -9,12 +9,12 @@ import { format, type Dictionary } from "@/i18n";
 import { MAX_QUESTION, type ChatMessage, type Context } from "@/lib/chat/types";
 import type { Demo } from "@/lib/demos";
 import { AnswerText } from "./answer-text";
-import { EvidenceList } from "./ui";
+import { EvidenceList, LayersCard } from "./ui";
 
 type Text = Dictionary["app"]["ask"];
 type Props = { demo: Demo | false; base: string; question?: string; text: Text; children?: React.ReactNode };
 
-const EMPTY: Context = { nodes: [], sources: [], impact: null };
+const EMPTY: Context = { nodes: [], sources: [], impact: null, layers: null };
 const MAX_SOURCES = 8;
 
 /** The answer is what follows the last lookup. Anything before it only announces it. */
@@ -107,13 +107,14 @@ export function Chat({ demo, base, question, text, children }: Props) {
             );
           }
           if (!content) return null;
-          const { impact, nodes } = contextOf(message);
+          const { impact, nodes, layers } = contextOf(message);
           const finished = message !== last || !busy;
           return (
             <div key={message.id} className="answer" aria-live="polite" aria-busy={!finished}>
               <Logo size={28} />
               <div className="stack">
                 <AnswerText text={content} nodes={nodes} base={base} />
+                {finished && layers && <LayersCard layers={layers} t={text.layers} base={base} />}
                 {finished && impact && (
                   <Link href={`${base}/impact?change=${impact.change}&node=${impact.id}`} className="btn">
                     {format(t.plan, { name: impact.name })}
