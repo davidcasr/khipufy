@@ -29,7 +29,7 @@ Spanish adds `/es` in front. All of them are static, and any other address under
 
 - **Say only what works today.** Each page has a section with its limits. When a limit or a result changes in the docs above, change the page in the same PR.
 - **The text of the demo is copied by hand.** If the demo is scanned again, compare the hero, the use cases and the impact and map pages with it.
-- **The hero asks what the demo answers.** Its three questions use the live demo, Astronomy Shop, and its facts come from the hand-labeled answers in [`astronomy-shop.mjs`](../../tests/accuracy/astronomy-shop.mjs). Its precision figure comes from the table of the accuracy page: change both together.
+- **The hero asks what the demo answers.** Its three questions use the live demo, Astronomy Shop, and its facts come from the hand-labeled answers in [`astronomy-shop.mjs`](../../tests/accuracy/astronomy-shop.mjs).
 - **Nothing waits for a scroll.** Every section and every FAQ answer is visible on load, so a capture of the whole page shows all of it. Animations only add motion to what is already there.
 - **No prices.** The site says that it is free while in early access, on the sign-up page only.
 - **Menu:** on screens over 1000px, panels that open when the mouse is over them, or with a press on touch and keyboard. Under that width, one folded list. Moving the mouse away, Escape, a press outside or moving the focus out closes it. Without JavaScript, the footer has every link.

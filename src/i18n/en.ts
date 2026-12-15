@@ -36,10 +36,7 @@ export const en = {
     demo: "Try the live demo",
     early: "Get early access",
     note: "No sign-up. Sample repos, already scanned.",
-    proof: {
-      accuracy: "97–100% precision on 5 systems labeled by hand",
-      built: "Built on AWS Amplify and Amazon Bedrock",
-    },
+    built: "Built on AWS Amplify",
     questions: "Example questions",
     figure:
       "Repos drawn as cords hanging from a main cord, with knots for tables and features and people at the ends",
@@ -240,7 +237,7 @@ export const en = {
     contact: "Contact",
     email: "Write to {email}",
     youtube: "Khipufy on YouTube",
-    built: "Built on AWS Amplify and Amazon Bedrock.",
+    built: "Built on AWS Amplify.",
     privacy: "Privacy",
     github: "GitHub",
   },

@@ -50,12 +50,7 @@ export function Landing({ locale }: { locale: Locale }) {
               </a>
             </div>
             <p className="fine center">{t.hero.note}</p>
-            <ul className="proof">
-              <li>
-                <a href={localePath(locale, SITE_PAGES.accuracy)}>{t.hero.proof.accuracy}</a>
-              </li>
-              <li>{t.hero.proof.built}</li>
-            </ul>
+            <p className="built">{t.hero.built}</p>
             <HeroDemo text={t.hero} />
             <p className="sample">{t.hero.sample}</p>
           </div>

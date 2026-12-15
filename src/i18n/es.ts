@@ -37,10 +37,7 @@ export const es: Dictionary = {
     demo: "Prueba la demo",
     early: "Acceso anticipado",
     note: "Sin registro. Con repos de ejemplo ya escaneados.",
-    proof: {
-      accuracy: "97–100% de precisión en 5 sistemas etiquetados a mano",
-      built: "Hecho sobre AWS Amplify y Amazon Bedrock",
-    },
+    built: "Hecho sobre AWS Amplify",
     questions: "Preguntas de ejemplo",
     figure:
       "Repos dibujados como cuerdas que cuelgan de una cuerda principal, con nudos para tablas y funcionalidades y personas en los extremos",
@@ -251,7 +248,7 @@ export const es: Dictionary = {
     contact: "Contacto",
     email: "Escribe a {email}",
     youtube: "Khipufy en YouTube",
-    built: "Hecho sobre AWS Amplify y Amazon Bedrock.",
+    built: "Hecho sobre AWS Amplify.",
     privacy: "Privacidad",
     github: "GitHub",
   },
