@@ -21,7 +21,7 @@ Spanish adds `/es` in front. All of them are static, and any other address under
 ## Add a page
 
 1. Add its key and address to [`site-pages.ts`](../../src/lib/site-pages.ts). The sitemap, the menu and the footer read it from there.
-2. Write its text under the same key of `pages`, in both dictionaries.
+2. Write its text under the same key of `pages`, in both dictionaries. `description` is for search engines: keep it under 160 characters.
 3. Add its drawing to [`page-art.tsx`](../../src/components/landing/page-art.tsx).
 4. Outside `/product` and `/developers`, add its route in `(en)` and `(es)`, like `security`.
 

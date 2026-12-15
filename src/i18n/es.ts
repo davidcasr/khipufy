@@ -260,6 +260,7 @@ export const es: Dictionary = {
     impact: {
       name: "Análisis de impacto",
       hint: "Qué se rompe si cambias esto y a quién avisar",
+      description: "Antes de renombrar o quitar una tabla, mira qué servicios y funcionalidades se rompen, a quién avisar y en qué orden hacer el cambio.",
       title: "Mira qué se rompe antes de cambiarlo",
       lead: "Elige una tabla, un servicio o una cola. Khipufy sigue sus conexiones y te entrega un plan: qué se afecta, en qué orden cambiarlo y a quién avisar.",
       points: [
@@ -276,7 +277,7 @@ export const es: Dictionary = {
           ["Preparar", "Agrega el nombre nuevo y deja `accounting.order` funcionando al lado."],
           ["Actualizar el monolito", "Cambia `legacy-backoffice`, que lee y escribe la tabla en cuatro archivos. Quien mejor lo conoce no tiene actividad reciente."],
           ["Actualizar al dueño", "Cambia `accounting`, que escribe en la tabla."],
-          ["Probar", "Prueba con producto o QA las funcionalidades en juego, como los reembolsos y los reportes de ventas."],
+          ["Probar", "Prueba con producto o QA las funcionalidades que dependen de la tabla."],
           ["Terminar", "Quita el nombre anterior cuando nada lo use."],
         ],
       },
@@ -292,12 +293,13 @@ export const es: Dictionary = {
     experts: {
       name: "Expertos y riesgo",
       hint: "Quién sabe de qué, y qué depende de una persona",
-      title: "Encuentra a quien sabe, antes de que se vaya",
+      description: "Encuentra quién conoce cada servicio según commits y revisiones, y qué partes de tu sistema dependen de una persona o de alguien que se fue.",
+      title: "Sabe quién conoce cada servicio, y qué depende de una sola persona",
       lead: "Khipufy lee commits y revisiones para decirte quién conoce cada servicio, y te avisa cuando ese conocimiento está en una sola persona.",
       points: [
         { title: "Lo reciente pesa más", text: "El puntaje de una persona baja con el tiempo desde su última actividad. Una revisión vale la mitad que un commit." },
         { title: "Personas, no bots", text: "Las cuentas automáticas no entran en la lista." },
-        { title: "Con actividad o sin ella", text: "Ves quién lleva 180 días sin actividad, para no esperar a alguien que ya está en otra cosa." },
+        { title: "Quién ya no está", text: "Ves quién lleva 180 días sin actividad, para no esperar a alguien que ya está en otra cosa." },
       ],
       detail: {
         title: "Cómo se decide el riesgo de conocimiento",
@@ -320,6 +322,7 @@ export const es: Dictionary = {
     features: {
       name: "Funcionalidades",
       hint: "Cómo funciona cada parte del negocio, sin jerga",
+      description: "Cada funcionalidad del negocio con los servicios que la sostienen, explicada para desarrollo o en palabras simples para producto y QA.",
       title: "Del negocio al código, en una sola página",
       lead: "Cada funcionalidad del negocio con los servicios que la implementan, explicada para desarrollo o para producto, QA y soporte.",
       points: [
@@ -340,13 +343,14 @@ export const es: Dictionary = {
         title: "Qué tener en cuenta",
         items: [
           "Un modelo deduce las funcionalidades a partir de nombres, rutas de archivos y el README, no de tu código fuente.",
-          "Por eso una funcionalidad nunca muestra una confianza mayor a 0.75. Tómala como un primer borrador.",
+          "Por eso una funcionalidad nunca muestra una confianza mayor a 0.75. Tómala como un borrador que confirma el equipo.",
         ],
       },
     },
     map: {
       name: "Mapa del ecosistema",
       hint: "Repos, servicios y tablas compartidas en una vista",
+      description: "Todos tus repos, servicios, colas y bases de datos en un mapa, con las tablas que varios sistemas tocan sin pasar por su dueño.",
       title: "Todos tus sistemas en un mapa",
       lead: "Servicios, colas, bases de datos y APIs externas, con las tablas que tocan varios sistemas a la vista.",
       points: [
@@ -376,11 +380,12 @@ export const es: Dictionary = {
     mcp: {
       name: "Servidor MCP",
       hint: "Consulta el grafo desde Claude Code o Cursor",
-      title: "Que tu agente pregunte antes de editar",
+      description: "Conecta Claude Code o Cursor a Khipufy con un comando, para que tu agente pregunte qué rompe un cambio y quién conoce el código.",
+      title: "Tu agente de código ya sabe qué se rompe",
       lead: "Conecta Claude Code, Cursor u otro cliente MCP y pregunta qué rompe un cambio, quién lo conoce y cómo se conecta todo. Hoy funciona con la demo.",
       points: [
         { title: "Un solo comando", text: "Sin cuenta ni token: lee la demo pública y nada más." },
-        { title: "Solo lectura", text: "Sus herramientas consultan. Ninguna cambia el grafo ni tu código." },
+        { title: "No cambia nada", text: "Sus herramientas consultan. Ninguna cambia el grafo ni tu código." },
         { title: "Respuestas con fuentes", text: "Las conexiones traen el archivo y la línea que las muestran." },
       ],
       detail: {
@@ -402,16 +407,17 @@ export const es: Dictionary = {
     accuracy: {
       name: "Precisión medida",
       hint: "Cuánto acierta el escaneo, con números y límites",
+      description: "Cuánto acierta el escaneo de Khipufy en cinco sistemas públicos etiquetados a mano: la primera vez, ahora y lo que todavía no ve.",
       title: "Medimos cuánto acertamos",
       lead: "Etiquetamos a mano las conexiones reales de cinco sistemas públicos y las comparamos con el grafo. Aquí están los dos resultados: el primero y el actual.",
       points: [
-        { title: "Precisión", text: "Cuántas de las conexiones que mostramos son reales." },
-        { title: "Cobertura", text: "Cuántas de las conexiones reales mostramos." },
-        { title: "Expertos", text: "Quien hizo más commits en los últimos 12 meses aparece primero en 19 de 25 repositorios, y entre los tres primeros en todos." },
+        { title: "Etiquetado a mano", text: "Cinco sistemas públicos, etiquetados leyendo su código." },
+        { title: "Publicamos las dos medidas", text: "La primera vez y la actual, también la del 11%." },
+        { title: "También los expertos", text: "Quien hizo más commits en los últimos 12 meses aparece primero en 19 de 25 repositorios, y entre los tres primeros en todos." },
       ],
       detail: {
         title: "La primera vez y ahora",
-        lead: "«Ahora» es después de corregir lo que mostró la primera vez, así que prueba que las correcciones funcionan. En tus repos, espera menos al comienzo. Medido el 14 de diciembre de 2026.",
+        lead: "La precisión es cuántas de las conexiones que mostramos son reales, y la cobertura, cuántas de las reales mostramos. «Ahora» es después de corregir lo que mostró la primera vez, así que prueba que las correcciones funcionan. En tus repos, espera menos al comienzo. Medido el 14 de diciembre de 2026.",
         head: ["Sistema", "Primera vez: precisión / cobertura", "Ahora: precisión / cobertura"],
         rows: [
           ["Astronomy Shop (la demo)", "94% / 81%", "100% / 100%"],
@@ -433,6 +439,7 @@ export const es: Dictionary = {
     security: {
       name: "Seguridad",
       hint: "Qué leemos, qué guardamos y qué nunca tocamos",
+      description: "Khipufy lee tus repos con un token de GitHub de solo lectura y nunca guarda tu código fuente. Mira qué conservamos y dónde.",
       title: "Leemos tu código y nunca lo guardamos",
       lead: "Khipufy entra a GitHub con un token de solo lectura. Guarda rutas de archivos, números de línea y el grafo resultante, no tu código fuente.",
       points: [

@@ -248,6 +248,7 @@ export const en = {
     impact: {
       name: "Impact analysis",
       hint: "What breaks if you change this, and who to tell",
+      description: "Before you rename or remove a table, see which services and features break, who to tell and in what order to make the change.",
       title: "See what breaks before you change it",
       lead: "Pick a table, a service or a queue. Khipufy follows its connections and gives you a plan: what is affected, in what order to change it and who to tell.",
       points: [
@@ -264,7 +265,7 @@ export const en = {
           ["Prepare", "Add the new name and keep `accounting.order` working next to it."],
           ["Update the monolith", "Change `legacy-backoffice`, which reads and writes the table in four files. The person who knows it best has no recent activity."],
           ["Update the owner", "Change `accounting`, which writes to the table."],
-          ["Test", "Test the features at stake with product or QA, such as refunds and sales reports."],
+          ["Test", "Test the features that depend on the table with product or QA."],
           ["Finish", "Remove the old name when nothing uses it."],
         ],
       },
@@ -280,12 +281,13 @@ export const en = {
     experts: {
       name: "Experts and risk",
       hint: "Who knows what, and what depends on one person",
-      title: "Find who knows, before they leave",
+      description: "Find who knows each service from commits and reviews, and see which parts of your system depend on one person or on someone who left.",
+      title: "Know who knows each service, and what depends on one person",
       lead: "Khipufy reads commits and reviews to tell you who knows each service, and warns you when that knowledge sits with one person.",
       points: [
         { title: "Recent work counts more", text: "A person's score fades as time passes since their last activity. A review counts half as much as a commit." },
         { title: "People, not bots", text: "Automated accounts are left out of the ranking." },
-        { title: "Active or not", text: "You see who has had no activity in 180 days, so you don't wait for someone who moved on." },
+        { title: "Who has moved on", text: "You see who has had no activity in 180 days, so you don't wait for someone who moved on." },
       ],
       detail: {
         title: "How knowledge risk is decided",
@@ -308,6 +310,7 @@ export const en = {
     features: {
       name: "Features",
       hint: "How each part of the business works, without jargon",
+      description: "Every business feature with the services behind it, explained for developers or in plain words for product, QA and support.",
       title: "From the business to the code, on one page",
       lead: "Each business feature with the services that implement it, explained for developers or for product, QA and support.",
       points: [
@@ -328,13 +331,14 @@ export const en = {
         title: "What to keep in mind",
         items: [
           "A model infers features from names, file paths and the README, not from your source code.",
-          "That is why a feature never shows a confidence above 0.75. Treat it as a first draft of the truth.",
+          "That is why a feature never shows a confidence above 0.75. Treat it as a draft for the team to confirm.",
         ],
       },
     },
     map: {
       name: "Ecosystem map",
       hint: "Repos, services and shared tables in one view",
+      description: "Every repo, service, queue and database on one map, with the tables that several systems reach without going through their owner.",
       title: "All your systems on one map",
       lead: "Services, queues, databases and external APIs, with the tables that several systems touch in plain sight.",
       points: [
@@ -364,11 +368,12 @@ export const en = {
     mcp: {
       name: "MCP server",
       hint: "Ask the graph from Claude Code or Cursor",
-      title: "Let your agent ask before it edits",
+      description: "Connect Claude Code or Cursor to Khipufy with one command, so your agent can ask what a change breaks and who knows the code.",
+      title: "Your coding agent already knows what breaks",
       lead: "Connect Claude Code, Cursor or another MCP client and ask what a change breaks, who knows it and how things connect. Today it works with the live demo.",
       points: [
         { title: "One command", text: "No account and no token: it reads the public demo and nothing else." },
-        { title: "Read-only", text: "Its tools look things up. None of them changes the graph or your code." },
+        { title: "It changes nothing", text: "Its tools look things up. None of them changes the graph or your code." },
         { title: "Answers with sources", text: "Connections come with the file and line that show them." },
       ],
       detail: {
@@ -390,16 +395,17 @@ export const en = {
     accuracy: {
       name: "Measured accuracy",
       hint: "How often the scan is right, with numbers and limits",
+      description: "How often the Khipufy scan is right on five public systems labeled by hand, with the first run, the current one and what it misses.",
       title: "We measure how often we're right",
       lead: "We labeled the real connections of five public systems by hand and compared them with the graph. Here are both results: the first run and the current one.",
       points: [
-        { title: "Precision", text: "How many of the connections shown are real." },
-        { title: "Coverage", text: "How many of the real connections are shown." },
-        { title: "Experts", text: "Whoever made the most commits in the last 12 months comes first in 19 of 25 repositories, and among the first three in all." },
+        { title: "Labeled by hand", text: "Five public systems, labeled by reading their code." },
+        { title: "Both runs published", text: "The first run and the current one, including the 11%." },
+        { title: "Experts too", text: "Whoever made the most commits in the last 12 months comes first in 19 of 25 repositories, and among the first three in all." },
       ],
       detail: {
         title: "First run and now",
-        lead: "“Now” is after fixing what the first run showed, so it proves the fixes work. On your repos, expect less at the start. Measured on December 14, 2026.",
+        lead: "Precision is how many of the connections shown are real. Coverage is how many of the real ones are shown. “Now” is after fixing what the first run showed, so it proves the fixes work. On your repos, expect less at the start. Measured on December 14, 2026.",
         head: ["System", "First run: precision / coverage", "Now: precision / coverage"],
         rows: [
           ["Astronomy Shop (live demo)", "94% / 81%", "100% / 100%"],
@@ -421,6 +427,7 @@ export const en = {
     security: {
       name: "Security",
       hint: "What we read, what we store and what we never touch",
+      description: "Khipufy reads your repos with a read-only GitHub token and never stores your source code. See what we keep and where it lives.",
       title: "We read your code and never store it",
       lead: "Khipufy reaches GitHub with a read-only token. It keeps file paths, line numbers and the resulting graph, not your source code.",
       points: [

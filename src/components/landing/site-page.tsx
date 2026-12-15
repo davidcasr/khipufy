@@ -19,8 +19,8 @@ const DEMO_SCREENS: Partial<Record<PageKey, string>> = {
 const ORDER = Object.keys(SITE_PAGES) as PageKey[];
 
 export function sitePageMetadata(locale: Locale, page: PageKey): Metadata {
-  const { name, lead } = getDictionary(locale).pages[page];
-  return landingMetadata(locale, { path: SITE_PAGES[page], title: name, description: lead });
+  const { name, description } = getDictionary(locale).pages[page];
+  return landingMetadata(locale, { path: SITE_PAGES[page], title: name, description });
 }
 
 /** Dictionary text where {email} becomes a link. */
