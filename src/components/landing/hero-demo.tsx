@@ -13,48 +13,55 @@ type Knot = { at: number; table?: string; step?: string };
 const knot = (at: number, step?: string): Knot => ({ at, step });
 const table = (at: number, name: string): Knot => ({ at, table: name });
 
-/** Sample company. Each repo is a cord: its knots are features and tables, its end is a person. */
+/**
+ * The live demo, Astronomy Shop: each repo is a cord, its knots are steps of a flow and tables, its end is the person
+ * who knows it best. Taken from the hand-labeled answers in tests/accuracy/astronomy-shop.mjs.
+ */
 const CORDS: { name: string; person: string; knots: Knot[] }[] = [
-  { name: "web-app", person: "SG", knots: [knot(0.2)] },
-  { name: "checkout-web", person: "SG", knots: [knot(0.22), knot(0.4, "1")] },
-  { name: "orders-svc", person: "JP", knots: [knot(0.3, "2"), table(0.7, "orders")] },
-  { name: "billing-api", person: "JP", knots: [knot(0.4, "3"), table(0.56, "customers")] },
+  { name: "storefront-web", person: "RV", knots: [knot(0.22, "1")] },
+  { name: "checkout", person: "RV", knots: [knot(0.32, "2")] },
+  { name: "cart", person: "RV", knots: [knot(0.24)] },
+  { name: "currency", person: "XG", knots: [knot(0.3)] },
+  { name: "payment", person: "RV", knots: [knot(0.42, "3")] },
+  { name: "shipping", person: "XG", knots: [knot(0.5, "4")] },
+  { name: "quote", person: "RV", knots: [knot(0.36)] },
+  { name: "email", person: "RV", knots: [knot(0.42, "5")] },
+  { name: "fraud-detection", person: "RV", knots: [knot(0.28)] },
+  { name: "accounting", person: "RV", knots: [knot(0.34, "6"), table(0.56, "accounting.order")] },
   {
-    name: "legacy-erp",
-    person: "MR",
-    knots: [knot(0.26), table(0.56, "customers"), table(0.7, "orders")],
+    name: "legacy-backoffice",
+    person: "LF",
+    knots: [knot(0.26), table(0.56, "accounting.order"), table(0.7, "catalog.products")],
   },
-  { name: "payments-svc", person: "DC", knots: [knot(0.48, "4"), knot(0.34)] },
-  { name: "crm-sync", person: "AL", knots: [knot(0.3), table(0.56, "customers")] },
-  { name: "auth-svc", person: "DC", knots: [knot(0.24)] },
-  { name: "notifications", person: "AL", knots: [knot(0.58, "5")] },
-  { name: "reports-job", person: "AL", knots: [table(0.56, "customers"), table(0.7, "orders")] },
+  { name: "product-catalog", person: "RV", knots: [knot(0.24), table(0.7, "catalog.products")] },
 ];
+const TABLE_AT = 0.56;
+const TABLE = "accounting.order";
 
 const ORDER: SceneId[] = ["impact", "expert", "explain"];
 const VIEW: Record<SceneId, { cords: Record<string, State>; hit?: string; route?: boolean; dots: string[] }> = {
   impact: {
-    cords: { "legacy-erp": "chg", "billing-api": "aff", "crm-sync": "aff", "reports-job": "aff" },
-    hit: "customers",
-    dots: ["var(--danger)", "var(--warning)", "var(--warning)", "var(--warning)"],
+    cords: { "legacy-backoffice": "chg", accounting: "aff" },
+    hit: TABLE,
+    dots: ["var(--danger)", "var(--warning)", "var(--text-muted)"],
   },
-  expert: { cords: { "payments-svc": "sel" }, dots: ["var(--text)", "var(--warning)"] },
+  expert: { cords: { accounting: "sel", "legacy-backoffice": "aff" }, dots: ["var(--text)", "var(--warning)"] },
   explain: {
     cords: {
-      "checkout-web": "sel",
-      "orders-svc": "sel",
-      "billing-api": "sel",
-      "payments-svc": "sel",
-      notifications: "sel",
+      "storefront-web": "sel",
+      checkout: "sel",
+      payment: "sel",
+      shipping: "sel",
+      email: "sel",
+      accounting: "sel",
     },
     route: true,
     dots: ["var(--text)"],
   },
 };
 const PEOPLE = [
-  ["MR", "Marta R."],
-  ["JP", "Julián P."],
-  ["AL", "Ana L."],
+  ["RV", "Ramiro V."],
+  ["LF", "Lucia F."],
 ];
 export const RANKING = [
   { person: "DC", width: "92%", score: 142 },
@@ -92,7 +99,7 @@ function Khipu({ scene, active, label }: { scene: SceneId; active: boolean; labe
   const step = (right - left) / (CORDS.length - 1);
   const y = (at: number) => top + (bottom - top) * (0.26 + at * 0.74);
   const view = VIEW[scene];
-  const tableY = y(0.56);
+  const tableY = y(TABLE_AT);
   const route = CORDS.flatMap((cord, i) =>
     cord.knots.filter((k) => k.step).map((k) => ({ step: k.step!, x: left + i * step, y: y(k.at) })),
   ).sort((a, b) => a.step.localeCompare(b.step));
@@ -107,7 +114,7 @@ function Khipu({ scene, active, label }: { scene: SceneId; active: boolean; labe
         strokeLinecap="round"
       />
       <text x={left - 30} y={top - 16} className="org">
-        acme
+        khipufy-demo
       </text>
       <line
         className={`tline${active && view.hit ? " on" : ""}`}
@@ -116,16 +123,9 @@ function Khipu({ scene, active, label }: { scene: SceneId; active: boolean; labe
         x2={right}
         y2={tableY}
       />
-      {!narrow && (
-        <text
-          className={`tlabel${active && view.hit ? " on" : ""}`}
-          x={left - 30}
-          y={tableY + 4}
-          textAnchor="end"
-        >
-          customers
-        </text>
-      )}
+      <text className={`tlabel${active && view.hit ? " on" : ""}`} x={left - (narrow ? 0 : 24)} y={tableY - 8}>
+        {TABLE}
+      </text>
       {CORDS.map((cord, i) => {
         const x = left + i * step;
         const d = `M${x} ${top} V ${bottom}`;
@@ -184,7 +184,6 @@ function Answer({ scene, text }: { scene: SceneId; text: Text }) {
       <p className="at">
         <Rich text={title} />
       </p>
-      {scene === "expert" && <Ranking />}
       {flow.length > 0 && (
         <div className="flowv">
           {flow.map((item) => (

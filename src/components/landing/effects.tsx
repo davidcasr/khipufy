@@ -2,9 +2,10 @@
 
 import { useEffect } from "react";
 
-const REVEALED = ".head, .prob, .lay, .bento, .faq";
-
-/** Scroll and pointer effects. The page is complete and readable without them. */
+/**
+ * Scroll and pointer effects. Nothing waits for them to be seen: a capture of the whole page, which never scrolls,
+ * shows every section.
+ */
 export function Effects() {
   useEffect(() => {
     const controller = new AbortController();
@@ -36,12 +37,8 @@ export function Effects() {
       },
       { threshold: 0.12 },
     );
-    const items = document.querySelectorAll<HTMLElement>(`${REVEALED.split(", ").map((s) => `section ${s}`)}, .thread`);
-    items.forEach((item) => {
-      // What is already on screen stays put: hiding it now would make it blink.
-      if (item.getBoundingClientRect().top > innerHeight) item.classList.add("reveal");
-      observer.observe(item);
-    });
+    // The thread plays its messages once it scrolls into view, starting from what is already there.
+    document.querySelectorAll<HTMLElement>(".thread").forEach((thread) => observer.observe(thread));
     return () => {
       controller.abort();
       observer.disconnect();

@@ -23,7 +23,7 @@ const AUTHORS = [
   ["AL", "Ana L.", "14:15"],
   ["SG", "Sofía G.", "16:40"],
 ];
-const INVOICE_PATH = ["checkout-web", "orders-svc", "billing-api", "payments-svc"];
+const ORDER_PATH = ["storefront-web", "checkout", "payment", "accounting"];
 
 export function Landing({ locale }: { locale: Locale }) {
   const t = getDictionary(locale);
@@ -50,6 +50,7 @@ export function Landing({ locale }: { locale: Locale }) {
               </a>
             </div>
             <p className="fine center">{t.hero.note}</p>
+            <p className="built">{t.hero.built}</p>
             <HeroDemo text={t.hero} />
             <p className="sample">{t.hero.sample}</p>
           </div>
@@ -138,18 +139,13 @@ export function Landing({ locale }: { locale: Locale }) {
                 <div className="mini">
                   <div>
                     <b style={{ background: "var(--danger)" }} />
-                    <code>legacy-erp</code>
+                    <code>legacy-backoffice</code>
                     <span className="r">{t.uses.impact.raw}</span>
                   </div>
                   <div>
                     <b style={{ background: "var(--warning)" }} />
-                    <code>reports-job</code>
-                    <span className="r">{t.uses.impact.nightly}</span>
-                  </div>
-                  <div>
-                    <b style={{ background: "var(--warning)" }} />
-                    <code>orders-svc</code>
-                    <span className="r">ORM</span>
+                    <code>accounting</code>
+                    <span className="r">{t.uses.impact.owner}</span>
                   </div>
                 </div>
               </div>
@@ -168,7 +164,7 @@ export function Landing({ locale }: { locale: Locale }) {
                   {more("features")}
                 </div>
                 <div className="flowv">
-                  {INVOICE_PATH.map((service) => (
+                  {ORDER_PATH.map((service) => (
                     <div key={service}>{service}</div>
                   ))}
                 </div>
@@ -213,8 +209,8 @@ export function Landing({ locale }: { locale: Locale }) {
           <div className="wrap faq">
             <h2 className="fade">{t.faq.title}</h2>
             <div>
-              {t.faq.items.map((item, i) => (
-                <details key={item.question} open={i === 0}>
+              {t.faq.items.map((item) => (
+                <details key={item.question} open>
                   <summary>{item.question}</summary>
                   <p>{item.answer}</p>
                 </details>
