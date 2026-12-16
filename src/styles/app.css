@@ -308,6 +308,101 @@ select {
   stroke-linejoin: round;
 }
 
+/* Theme button: a CRT monitor. "on" shows the prompt (it leads to light); "off" fills the screen
+   and leaves a dot carved in the middle (it leads to dark). Switching collapses the prompt to a line
+   and the line to a dot, or the reverse, in slow motion. */
+.crt {
+  --crt-speed: 4; /* Slow motion: 4 × 0.5s, picked by eye */
+  --crt-cut: var(--bg);
+}
+
+/* The dot and the line are "carved", so they take the button's own background. */
+.btn:hover .crt {
+  --crt-cut: var(--surface-raised);
+}
+
+.crt * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.crt .prompt {
+  transition:
+    transform calc(var(--crt-speed) * 0.25s) ease-out calc(var(--crt-speed) * 0.3s),
+    opacity calc(var(--crt-speed) * 0.2s) ease calc(var(--crt-speed) * 0.3s);
+}
+
+.crt[data-screen="off"] .prompt {
+  transform: scaleY(0);
+  opacity: 0;
+  transition:
+    transform calc(var(--crt-speed) * 0.18s) ease-in,
+    opacity calc(var(--crt-speed) * 0.12s) ease calc(var(--crt-speed) * 0.06s);
+}
+
+.crt .screen {
+  fill: currentColor;
+  stroke: none;
+  opacity: 0;
+  transition: opacity calc(var(--crt-speed) * 0.2s) ease calc(var(--crt-speed) * 0.25s);
+}
+
+.crt[data-screen="off"] .screen {
+  opacity: 1;
+  transition: opacity calc(var(--crt-speed) * 0.12s) ease;
+}
+
+.crt .dot {
+  fill: var(--crt-cut);
+  stroke: none;
+  opacity: 0;
+  transform: scale(0);
+  transition:
+    opacity calc(var(--crt-speed) * 0.1s) ease,
+    transform calc(var(--crt-speed) * 0.1s) ease;
+}
+
+.crt[data-screen="off"] .dot {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity calc(var(--crt-speed) * 0.15s) ease calc(var(--crt-speed) * 0.42s),
+    transform calc(var(--crt-speed) * 0.2s) cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--crt-speed) * 0.42s);
+}
+
+.crt .scanline {
+  stroke: var(--crt-cut);
+  opacity: 0;
+}
+
+.crt[data-moved][data-screen="off"] .scanline {
+  animation: crt-off calc(var(--crt-speed) * 0.5s) ease-in-out;
+}
+
+.crt[data-moved][data-screen="on"] .scanline {
+  animation: crt-on calc(var(--crt-speed) * 0.5s) ease-in-out;
+}
+
+@keyframes crt-off {
+  0% { opacity: 0; transform: scaleX(1); }
+  25% { opacity: 1; transform: scaleX(1); }
+  85% { opacity: 1; transform: scaleX(0.06); }
+  100% { opacity: 0; transform: scaleX(0.06); }
+}
+
+@keyframes crt-on {
+  0% { opacity: 1; transform: scaleX(0.06); }
+  55% { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
 /* Touch targets of at least 44px that leave the visible size alone. */
 .btn::before,
 .lang button::before,
