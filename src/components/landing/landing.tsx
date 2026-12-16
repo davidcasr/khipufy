@@ -30,6 +30,9 @@ export function Landing({ locale }: { locale: Locale }) {
   const more = (page: PageKey) => (
     <a className="more" href={localePath(locale, SITE_PAGES[page])} aria-label={`${t.pages.more}: ${t.pages[page].name}`}>
       {t.pages.more}
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M3 8h10M9 4l4 4-4 4" />
+      </svg>
     </a>
   );
   return (
@@ -133,7 +136,6 @@ export function Landing({ locale }: { locale: Locale }) {
                 <div>
                   <h3>{t.uses.impact.title}</h3>
                   <p>{t.uses.impact.text}</p>
-                  {more("impact")}
                 </div>
                 <div className="ask">{t.uses.impact.question}</div>
                 <div className="mini">
@@ -148,36 +150,37 @@ export function Landing({ locale }: { locale: Locale }) {
                     <span className="r">{t.uses.impact.owner}</span>
                   </div>
                 </div>
+                {more("impact")}
               </div>
               <div className="cell n">
                 <div>
                   <h3>{t.uses.expert.title}</h3>
                   <p>{t.uses.expert.text}</p>
-                  {more("experts")}
                 </div>
                 <Ranking />
+                {more("experts")}
               </div>
               <div className="cell n">
                 <div>
                   <h3>{t.uses.explain.title}</h3>
                   <p>{t.uses.explain.text}</p>
-                  {more("features")}
                 </div>
                 <div className="flowv">
                   {ORDER_PATH.map((service) => (
                     <div key={service}>{service}</div>
                   ))}
                 </div>
+                {more("features")}
               </div>
               <div className="cell w">
                 <div>
                   <h3>{t.uses.map.title}</h3>
                   <p>{t.uses.map.text}</p>
-                  {more("map")}
                 </div>
                 <div className="mapv">
                   <EcosystemMap />
                 </div>
+                {more("map")}
               </div>
             </div>
             <div className="next">
