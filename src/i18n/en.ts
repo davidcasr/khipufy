@@ -162,7 +162,7 @@ export const en = {
     ],
   },
   uses: {
-    title: "Ask what you'd ask your most senior engineer",
+    title: "The questions only your senior engineer could answer",
     impact: {
       title: "Impact analysis",
       text: "Affected services, monoliths and features, and who to tell before you merge.",

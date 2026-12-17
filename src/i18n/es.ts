@@ -166,7 +166,7 @@ export const es: Dictionary = {
     ],
   },
   uses: {
-    title: "Pregúntale lo que le preguntarías a tu ingeniero más senior",
+    title: "Lo que antes solo sabía tu ingeniero más senior",
     impact: {
       title: "Análisis de impacto",
       text: "Servicios, monolitos y funcionalidades afectadas, y a quién avisar antes del merge.",
