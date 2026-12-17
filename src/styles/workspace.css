@@ -1199,11 +1199,222 @@ a.chip::before,
 
 /* ---------- impact ---------- */
 .change {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+}
+
+.change-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+}
+
+/* Search: the field and the list of nodes under it. */
+.node-search {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.node-search-field {
+  display: flex;
+  align-items: center;
   gap: var(--space-3);
-  padding: var(--space-4) var(--space-6);
+  height: var(--control-md);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+}
+
+.node-search-field:hover {
+  border-color: var(--edge);
+}
+
+/* The input itself draws no outline: the ring goes around the whole field. */
+.node-search-field:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.node-search-field svg {
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.node-search-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text);
+  /* Below 16px, phones zoom in on focus. */
+  font: 400 var(--text-md) / 24px var(--font-sans);
+}
+
+.node-search-field input::placeholder {
+  color: var(--text-muted);
+}
+
+.node-search kbd {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font: 500 var(--text-xs) / 16px var(--font-mono);
+}
+
+.node-search-menu {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  box-shadow: 0 8px 24px -8px var(--shadow);
+}
+
+.node-search-menu[hidden] {
+  display: none;
+}
+
+.node-search-menu > ul {
+  max-height: 320px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge) transparent;
+}
+
+.node-search-menu .label {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+}
+
+/* The same measures as an option of the dropdown (.select option). */
+.node-search [role="option"] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-nav);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.node-search-repo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.node-search-links {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.node-search [role="option"][data-active] {
+  background: var(--border-strong);
+}
+
+/* The picked node: a check, as in the dropdown. Always takes its room, so rows stay aligned. */
+.node-search [role="option"]::after {
+  content: "";
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+}
+
+.node-search [role="option"][aria-selected="true"]::after {
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 8.5 3.5 3.5L13 5'/%3E%3C/svg%3E");
+}
+
+/* Touch: 44px rows, with the highlight still at 36px. */
+@media (pointer: coarse) {
+  .node-search [role="option"] {
+    min-height: var(--hit);
+    border-block: var(--space-1) solid transparent;
+    background-clip: padding-box;
+  }
+}
+
+.node-search-empty {
+  padding: var(--space-3);
+}
+
+.node-search-keys {
+  display: flex;
+  gap: var(--space-4);
+  margin-top: var(--space-1);
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  border-top: 1px solid var(--border-strong);
+  font-size: var(--text-xs);
+}
+
+/* Before the first analysis: where to start. */
+.suggestions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: var(--space-4);
+}
+
+.suggest {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+.suggest a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-md);
+  margin: 0 calc(-1 * var(--space-3));
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--text);
+  text-decoration: none;
+}
+
+/* 40px rows with a 44px target. */
+.suggest a::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - var(--hit)) / 2)) 0;
+}
+
+.suggest a:hover {
+  background: var(--surface-raised);
+}
+
+.suggest a > :last-child {
+  margin-left: auto;
+  text-align: right;
+}
+
+@media (max-width: 699px) {
+  .change-row > .btn {
+    width: 100%;
+  }
+
+  .node-search-field kbd,
+  .node-search-keys {
+    display: none;
+  }
 }
 
 .summary {

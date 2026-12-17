@@ -2,19 +2,36 @@ import Link from "next/link";
 import { format, type Dictionary, type Locale } from "@/i18n";
 import { getLocale, getText } from "@/i18n/request";
 import type { Demo } from "@/lib/demos";
-import { getGraph, isNodeId, targetsOf } from "@/lib/graph";
+import { getGraph, isNodeId, targetsOf, type Graph, type NodeKind, type Target } from "@/lib/graph";
 import { CHANGES, getImpact, type Change, type Hit, type Impact, type Severity } from "@/lib/impact";
 import { buildPlan, planText, whyOf, type PlanStep } from "@/lib/plan";
 import { getScope } from "@/lib/scope";
 import { CopyButton } from "../copy-button";
-import { CordDrawing, EvidenceList, first, hrefOf, NodeChips, PageHead, PersonRow, shortList, TargetSelect, type Query } from "../ui";
+import { NodeSearch, type SearchOption } from "../node-search";
+import { RecentImpacts, RememberImpact } from "../recent-impacts";
+import { RISK_DOT } from "../risk";
+import { CordDrawing, EvidenceList, first, hrefOf, NodeChips, PageHead, PersonRow, shortList, type Query } from "../ui";
 
 type App = Dictionary["app"];
 
 export const SEVERITY_TONE: Record<Severity, "danger" | "warning" | "info"> = { breaks: "danger", likely: "warning", check: "info" };
-const RISK_DOT: Record<Impact["risk"], string> = { high: "danger", medium: "warning", low: "info", none: "success" };
 /** The drawing scrolls past this many cords; the list below has them all. */
 const MAX_CORDS = 12;
+/** What a change can start from: the system layer, not features or people. */
+const KINDS: NodeKind[] = ["service", "table", "topic", "repo", "database", "external"];
+const SUGGESTED = 5;
+
+const linksOf = (graph: Graph, id: string) => graph.around.get(id)?.length ?? 0;
+
+/** The node a typed name means: the exact name, else the most connected one that contains it. */
+function resolve(graph: Graph, targets: Target[], text: string | undefined) {
+  const q = text?.trim().toLowerCase();
+  if (!q) return undefined;
+  const exact = targets.find((t) => t.name.toLowerCase() === q);
+  if (exact) return exact.id;
+  const hits = targets.filter((t) => t.name.toLowerCase().includes(q));
+  return hits.sort((a, b) => linksOf(graph, b.id) - linksOf(graph, a.id))[0]?.id;
+}
 
 export function messageFor(impact: Impact, change: Change, app: App, locale: Locale) {
   const systems = impact.systems.filter((h) => h.severity !== "check").map((h) => h.node.name);
@@ -170,43 +187,87 @@ function Result({ impact, change, app, locale, base, demo }: { impact: Impact; c
   );
 }
 
+/** Before the first analysis: where to start, from the graph and from this browser. */
+function Suggestions({ graph, targets, change, app, locale, base }: { graph: Graph; targets: Target[]; change: Change; app: App; locale: Locale; base: string }) {
+  const t = app.impact;
+  const top = [...targets].sort((a, b) => linksOf(graph, b.id) - linksOf(graph, a.id)).slice(0, SUGGESTED);
+  return (
+    <>
+      <p className="muted">{t.hint}</p>
+      <div className="suggestions">
+        {top.length > 0 && (
+          <section className="card pad suggest">
+            <h2 className="label">{t.suggest.connected}</h2>
+            <ul>
+              {top.map((n) => (
+                <li key={n.id}>
+                  <Link href={`${base}/impact?node=${n.id}&change=${change}`}>
+                    <span className="mono">{n.name}</span>
+                    <span className="hint">{app.kinds[n.kind]}</span>
+                    <span className="mono hint">{format(t.search.links, { count: linksOf(graph, n.id) })}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <RecentImpacts base={base} locale={locale} text={{ title: t.suggest.recent, changes: t.changeOptions, risk: t.risk }} />
+      </div>
+    </>
+  );
+}
+
 export async function ImpactScreen({ demo, query }: { demo: Demo | false; query: Query }) {
   const scope = await getScope(demo);
   const [{ app }, locale, graph] = await Promise.all([getText(), getLocale(), getGraph(scope)]);
   const t = app.impact;
   const nodeId = first(query.node);
+  const typed = first(query.q);
   const change = CHANGES.find((c) => c === first(query.change)) ?? "rename";
-  const targets = targetsOf(graph, ["table", "service", "topic", "repo", "database", "external"]);
-  const selected = isNodeId(nodeId) && graph.nodes.has(nodeId) ? nodeId : undefined;
+  const targets = targetsOf(graph, KINDS);
+  const picked = isNodeId(nodeId) && graph.nodes.has(nodeId) ? nodeId : undefined;
+  // Without JavaScript only the typed text arrives: find the node it names.
+  const selected = picked ?? resolve(graph, targets, typed);
   const impact = selected ? await getImpact(scope, selected, change) : null;
+  const options: SearchOption[] = KINDS.flatMap((kind) =>
+    targets
+      .filter((n) => n.kind === kind)
+      .map((n) => ({ id: n.id, name: n.name, kind, group: app.groups[kind], repo: graph.nodes.get(n.id)?.repo ?? null, links: linksOf(graph, n.id) })),
+  );
   return (
     <>
       <PageHead title={t.title} lead={t.lead} />
-      {/* A plain GET form: works without JavaScript and the address can be shared. */}
-      <form method="get" className="card change">
-        <span className="muted">{t.before}</span>
-        <span className="select">
-          <select name="change" aria-label={t.changeLabel} defaultValue={change} key={change}>
+      {/* A plain GET form: the address can be shared, and it works without JavaScript. */}
+      <form method="get" action={`${scope.base}/impact`} className="card change">
+        <NodeSearch
+          key={selected ?? typed ?? ""}
+          options={options}
+          selected={selected}
+          query={typed}
+          text={{ ...t.search, label: t.node }}
+        />
+        <div className="change-row">
+          <fieldset className="segmented" key={change}>
+            <legend className="sr-only">{t.changeLabel}</legend>
             {CHANGES.map((c) => (
-              <option key={c} value={c}>
-                {t.changes[c]}
-              </option>
+              <label key={c}>
+                <input type="radio" name="change" value={c} defaultChecked={c === change} />
+                {t.changeOptions[c]}
+              </label>
             ))}
-          </select>
-        </span>
-        <span className="select wide mono">
-          <TargetSelect key={selected ?? ""} name="node" aria-label={t.node} targets={targets} groups={app.groups} defaultValue={selected ?? ""} required>
-            <option value="" disabled hidden>
-              {t.pick}
-            </option>
-          </TargetSelect>
-        </span>
-        <button className="btn primary">{t.submit}</button>
+          </fieldset>
+          <button className="btn primary">{t.submit}</button>
+        </div>
       </form>
       {impact ? (
-        <Result impact={impact} change={change} app={app} locale={locale} base={scope.base} demo={demo} />
+        <>
+          <RememberImpact base={scope.base} entry={{ node: impact.node.id, name: impact.node.name, change, risk: impact.risk }} />
+          <Result impact={impact} change={change} app={app} locale={locale} base={scope.base} demo={demo} />
+        </>
+      ) : typed ? (
+        <p className="muted">{format(t.search.notFound, { q: typed })}</p>
       ) : (
-        <p className="muted">{t.hint}</p>
+        <Suggestions graph={graph} targets={targets} change={change} app={app} locale={locale} base={scope.base} />
       )}
     </>
   );

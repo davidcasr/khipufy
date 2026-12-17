@@ -5,6 +5,9 @@ paths:
   - "migrations/**"
   - "src/lib/**"
   - "src/components/landing/**"
+  - "src/components/app/screens/impact.tsx"
+  - "src/components/app/node-search.tsx"
+  - "src/components/app/recent-impacts.tsx"
 ---
 # Keep the docs in step with this code
 
@@ -20,6 +23,7 @@ PR. A refactor with the same behavior needs no doc change.
 | `functions/src/scanner/` rules, `tests/accuracy/` | `docs/features/scan-accuracy.md` |
 | `src/app/api/mcp/`, `src/lib/chat/mcp.ts`, tools in `src/lib/chat/tools.ts` | `docs/features/mcp-server.md` |
 | `src/lib/khipu.ts`, `getKhipu` in `src/lib/map.ts` | `docs/features/khipu-view.md` |
+| `src/components/app/screens/impact.tsx`, `node-search.tsx`, `recent-impacts.tsx` | `docs/features/impact-screen.md` |
 | `src/components/landing/`, `src/lib/site-pages.ts`, `pages` in the dictionaries | `docs/features/public-site.md` |
 | Node or edge kinds, setup, environment variables | `README.md` |
 
