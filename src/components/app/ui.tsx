@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { format, type Dictionary, type Locale } from "@/i18n";
-import type { Basis, Evidence, GraphNode, NodeKind, Target } from "@/lib/graph";
+import type { Basis, Evidence, GraphNode, NodeKind } from "@/lib/graph";
 import type { Layers } from "@/lib/layers";
 import type { Expert } from "@/lib/people";
 
@@ -227,30 +227,6 @@ export function Experts({ list, base, locale, none }: { list: Expert[]; base: st
 }
 
 /** Everything someone can pick, grouped by kind. */
-export function TargetSelect({
-  targets,
-  groups,
-  ...select
-}: { targets: Target[]; groups: Dictionary["app"]["groups"] } & React.ComponentProps<"select">) {
-  const kinds = (Object.keys(groups) as NodeKind[]).filter((kind) => targets.some((t) => t.kind === kind));
-  return (
-    <select {...select}>
-      {select.children}
-      {kinds.map((kind) => (
-        <optgroup key={kind} label={groups[kind]}>
-          {targets
-            .filter((t) => t.kind === kind)
-            .map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-        </optgroup>
-      ))}
-    </select>
-  );
-}
-
 export type Cord = { id: string; name: string; href: string; tone: "danger" | "warning" | "info"; confidence: number; note: string };
 
 /** The khipu of one node: it is the main cord, and what depends on it hangs from it. */
