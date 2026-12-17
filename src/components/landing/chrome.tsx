@@ -58,18 +58,23 @@ export function Nav({ locale, page = "" }: Props) {
             {nav.cta}
           </a>
         </Menu>
-        <LanguageSwitch
-          current={locale}
-          label={common.language}
-          paths={{ en: localePath("en", page), es: localePath("es", page) }}
-        />
-        <ThemeSwitch labels={common.theme} />
-        <a className="btn sign-in" href={SIGN_IN}>
-          {nav.signIn}
-        </a>
-        <a className="btn primary" href={demoIn(locale)}>
-          {nav.cta}
-        </a>
+        {/* Two groups: preferences, then actions. */}
+        <div className="nav-group">
+          <LanguageSwitch
+            current={locale}
+            label={common.language}
+            paths={{ en: localePath("en", page), es: localePath("es", page) }}
+          />
+          <ThemeSwitch labels={common.theme} />
+        </div>
+        <div className="nav-group nav-acts">
+          <a className="btn sign-in" href={SIGN_IN}>
+            {nav.signIn}
+          </a>
+          <a className="btn primary" href={demoIn(locale)}>
+            {nav.cta}
+          </a>
+        </div>
       </div>
     </nav>
   );
