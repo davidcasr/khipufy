@@ -54,7 +54,7 @@ export function Nav({ locale, page = "" }: Props) {
           <a className="btn" href={SIGN_IN}>
             {nav.signIn}
           </a>
-          <a className="btn pri" href={demoIn(locale)}>
+          <a className="btn primary" href={demoIn(locale)}>
             {nav.cta}
           </a>
         </Menu>
@@ -67,7 +67,7 @@ export function Nav({ locale, page = "" }: Props) {
         <a className="sign-in" href={SIGN_IN}>
           {nav.signIn}
         </a>
-        <a className="btn pri" href={demoIn(locale)}>
+        <a className="btn primary" href={demoIn(locale)}>
           {nav.cta}
         </a>
       </div>

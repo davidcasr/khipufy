@@ -38,15 +38,18 @@ The visible height and the touch target are separate things:
 | App buttons, inputs and options | `--control-md` (40px) |
 | Buttons inside tables | `--control-sm` (32px) |
 | Top bar buttons, language switch, theme button, question chips | `--control-nav` (36px) |
-| Landing hero buttons | 44px |
+| Landing hero buttons (`.btn.lg`) | `--control-hero` (44px) |
 | Landing form | `--control-lg` (48px) |
 
 - The 44px target (`--hit`) is an invisible `::before`, as in `.btn`. **Never
   set `height` or `min-height` to 44px to reach it**: that shipped once and
   made the controls too big.
-- The landing and the app have separate stylesheets. When a shared control
-  (button, language switch, brand, top bar) changes in `landing.css`, change it
-  in `app.css` too, and the other way round.
+- Buttons live once, in `src/styles/controls.css`, loaded by the app and the
+  public site: `.btn`, `.primary`, `.small`, `.lg`, `.icon` and `.glow`.
+  Don't redefine `.btn` in `landing.css` or `app.css`; only the top bar of each
+  may set its height.
+- The other shared controls (language switch, brand, top bar) still exist in
+  both `landing.css` and `app.css`. When one changes, change the other too.
 
 ## Color
 

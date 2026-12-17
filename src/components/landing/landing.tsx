@@ -45,10 +45,10 @@ export function Landing({ locale }: { locale: Locale }) {
             <h1 className="fade center">{t.hero.title}</h1>
             <p className="lead">{t.hero.lead}</p>
             <div className="acts">
-              <a className="btn pri" href={demoIn(locale)}>
+              <a className="btn primary lg glow" href={demoIn(locale)}>
                 {t.hero.demo}
               </a>
-              <a className="btn" href="#join">
+              <a className="btn lg" href="#join">
                 {t.hero.early}
               </a>
             </div>

@@ -178,11 +178,11 @@ export function Details({ node, relations, state, experts, note, text, locale, b
       {!plain && <p className={summary ? undefined : "muted"}>{summary ?? text.common.noSummary}</p>}
       <div className="panel-actions">
         {!plain && node.kind !== "feature" && (
-          <Link href={`${base}/impact?node=${node.id}`} className="btn">
+          <Link href={`${base}/impact?node=${node.id}`} className="btn small">
             {t.impact}
           </Link>
         )}
-        <Link href={hrefOf(base, node)} className="btn">
+        <Link href={hrefOf(base, node)} className="btn small">
           {t.open}
         </Link>
       </div>

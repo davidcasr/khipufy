@@ -5,6 +5,7 @@ import { siteUrl } from "@/lib/site";
 import { socialImage } from "@/lib/social-image";
 import { getTheme } from "@/lib/theme";
 import "@/styles/tokens.css";
+import "@/styles/controls.css";
 import "@/styles/app.css";
 import "@/styles/workspace.css";
 
