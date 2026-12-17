@@ -310,6 +310,24 @@ describe("graph", { skip: !hasDatabase && "set DATABASE_URL to a Postgres 16 ser
       assert.equal(by.checkout.bus_factor, 2);
       assert.equal(by.accounting.main, "Lucia Q");
     });
+
+    test("knowledge risk: the main person is who knows it best now, with their own last commit", async () => {
+      const rows = await db.query(
+        `select k.name, k.main_active, k.active_people, k.main_last_at, k.last_activity, x.last_at as own_last_at
+         from knowledge_risk k
+         join expertise x on x.node_id = k.node_id and x.person_id = k.main_person_id
+         where k.kind = 'service'`,
+      );
+      assert.ok(rows.length > 0);
+      for (const r of rows) {
+        assert.deepEqual(r.main_last_at, r.own_last_at, r.name);
+        assert.ok(r.main_last_at <= r.last_activity, r.name);
+        assert.equal(r.main_active, r.main_last_at > new Date(Date.now() - 180 * 86400e3), r.name);
+      }
+      const experts = await db.query("select name from experts($1, 1)", [await id("service", "service:accounting")]);
+      const [risk] = await db.query("select p.name from knowledge_risk k join nodes p on p.id = k.main_person_id where k.name = 'accounting'");
+      assert.equal(risk.name, experts[0].name);
+    });
   });
 
   describe("chat limits", () => {

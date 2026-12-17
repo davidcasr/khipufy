@@ -4,7 +4,7 @@ A drawing of the whole company as a khipu, inside the map. It answers one questi
 
 ## How it works
 
-It opens with `?view=khipu` on the map, in the demo and in each workspace. The map still opens on the connections.
+It is the first view of the map, in the demo and in each workspace, because it opens with a finding. The connections are at `?view=links`, and each layer at `?view=links&layer=product` or `people`.
 
 | Part | Meaning |
 | --- | --- |

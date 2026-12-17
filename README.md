@@ -95,16 +95,17 @@ A second example, River Bank, is used to test the scanner on another stack and i
 
 ## How accurate it is
 
-We labeled the real connections of five public systems by hand and compared them with the graph. "First run" is code the rules had never seen; "now" is after fixing what it showed.
+We labeled the real connections of six public systems by hand and compared them with the graph. "First run" is code the rules had never seen; "now" is after fixing what it showed. One system is held out: labeled before any scan and measured once, so the rules are never tuned to it.
 
 | System | First run: precision / coverage | Now: precision / coverage |
 | --- | --- | --- |
 | Astronomy Shop (demo) | 94% / 81% | 100% / 100% |
 | River Bank | 11% / 17% | 100% / 100% |
 | Robot Shop | 75% / 50% | 100% / 100% |
-| Voting App and Spring PetClinic | 81% / 58% | 97% / 86% |
+| Voting App and Spring PetClinic (two systems) | 81% / 58% | 97% / 86% |
+| AspnetRun eShop, .NET (held out) | 0% / 0% | not tuned to it |
 
-Precision is how many of the connections shown are real, and coverage is how many of the real ones are shown. The rules are now adjusted to these systems, so expect less on yours, above all with a framework that is not in the [list below](#what-the-rules-cover). `npm run measure` repeats the measurement, and [Scan accuracy](docs/features/scan-accuracy.md) explains it and lists what is still missed.
+Precision is how many of the connections shown are real, and coverage is how many of the real ones are shown. The rules are now adjusted to the first four, so expect less on yours. The held-out .NET system shows how much less when a stack is new to the rules: they found one database out of 24 connections. `npm run measure` repeats the measurement, and [Scan accuracy](docs/features/scan-accuracy.md) explains it and lists what is still missed.
 
 ## Use it from a coding agent
 
@@ -140,10 +141,10 @@ What the rules look for:
 | Connection | Recognized |
 | --- | --- |
 | Tables in SQL | Any language, in `.sql` files and in strings |
-| Tables in an ORM | Entity Framework, JPA and Hibernate, Django, SQLAlchemy, Active Record, Eloquent, TypeORM, Drizzle, Sequelize and GORM, when the table name is written in the code |
+| Tables in an ORM | Entity Framework, JPA and Hibernate, Django, SQLAlchemy, Active Record, Eloquent, TypeORM, Drizzle, Sequelize and GORM, when the table name is written in the code (an Entity Framework `DbSet` alone is not enough) |
 | HTTP | Common clients of JavaScript, Python, Go, Java, C#, PHP, Ruby and Rust, Spring Cloud Gateway, Feign and nginx proxies |
-| gRPC | Generated clients and stubs |
-| Queues | Kafka, RabbitMQ and SQS |
+| gRPC | Generated clients and stubs, but not .NET clients registered with `AddGrpcClient` |
+| Queues | Kafka, RabbitMQ and SQS, but not through MassTransit |
 | Databases | PostgreSQL, MySQL, SQL Server, MongoDB, Redis and Valkey |
 | Deployment | Kubernetes manifests and Compose files, to learn the address behind a variable |
 

@@ -20,7 +20,7 @@ export function FeatureNav({ items, selected, base, view, text }: { items: Featu
           <li key={f.id}>
             <Link href={`${base}/features?view=${view}&node=${f.id}`} className="side-link" aria-current={f.id === selected ? "page" : undefined} scroll={false}>
               <span>{f.name}</span>
-              <span className="hint mono" aria-label={format(text.servicesCount, { count: f.services })}>
+              <span className="hint mono" aria-label={format(f.services === 1 ? text.servicesCount.one : text.servicesCount.many, { count: f.services })}>
                 {f.services}
               </span>
             </Link>

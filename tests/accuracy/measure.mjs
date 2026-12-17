@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { scanFolder } from "../../functions/src/local.mjs";
 import { createDatabase } from "../support/db.mjs";
 import astronomyShop from "./astronomy-shop.mjs";
+import eshop from "./eshop-microservices.mjs";
 import riverBank from "./river-bank.mjs";
 import robotShop from "./robot-shop.mjs";
 import latest from "./voting-app-and-petclinic.mjs";
@@ -114,12 +115,14 @@ async function measure(db, truth, workspace) {
 const percent = (part, whole) => (whole === 0 ? "—" : `${((100 * part) / whole).toFixed(0)}%`);
 const total = (rows) => rows.reduce((sum, { right, wrong, missed }) => ({ right: sum.right + right, wrong: sum.wrong + wrong.length, missed: sum.missed + missed.length }), { right: 0, wrong: 0, missed: 0 });
 
-/** One table per group. The last one is two small systems counted together. */
+/** One table per group. Voting App and PetClinic are two small systems counted together. */
 const GROUPS = [
   { title: "Astronomy Shop", systems: [astronomyShop], held: true },
   { title: "River Bank", systems: [riverBank], held: true },
   { title: "Robot Shop", systems: [robotShop] },
   { title: "Voting App and Spring PetClinic", systems: latest },
+  // Held out: never used to change the rules, and not held to the 90% goal. See its file.
+  { title: "AspnetRun eShop (held out)", systems: [eshop] },
 ];
 
 const db = await createDatabase();

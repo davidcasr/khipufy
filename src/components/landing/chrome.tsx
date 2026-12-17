@@ -1,6 +1,6 @@
 import { Logo } from "@/components/logo";
 import { format, getDictionary, type Locale } from "@/i18n";
-import { contactEmail, demoUrl, githubUrl, showGithub, youtubeUrl } from "@/lib/site";
+import { contactEmail, demoIn, githubUrl, showGithub, youtubeUrl } from "@/lib/site";
 import { DEVELOPER_PAGES, localePath, PRODUCT_PAGES, SITE_PAGES, type PageKey, type SitePath } from "@/lib/site-pages";
 import { LanguageSwitch } from "./language-switch";
 import { Menu, type MenuGroup } from "./menu";
@@ -53,7 +53,7 @@ export function Nav({ locale, page = "" }: Props) {
           <a className="btn" href={SIGN_IN}>
             {nav.signIn}
           </a>
-          <a className="btn pri" href={demoUrl}>
+          <a className="btn pri" href={demoIn(locale)}>
             {nav.cta}
           </a>
         </Menu>
@@ -65,7 +65,7 @@ export function Nav({ locale, page = "" }: Props) {
         <a className="sign-in" href={SIGN_IN}>
           {nav.signIn}
         </a>
-        <a className="btn pri" href={demoUrl}>
+        <a className="btn pri" href={demoIn(locale)}>
           {nav.cta}
         </a>
       </div>
@@ -80,7 +80,7 @@ export function Footer({ locale, page = "" }: Props) {
   const toPage = (key: PageKey): FooterLink => [pages[key].name, localePath(locale, SITE_PAGES[key])];
   const github: FooterLink[] = showGithub ? [[footer.github, githubUrl]] : [];
   const columns: { title: string; links: FooterLink[] }[] = [
-    { title: nav.product, links: [...PRODUCT_PAGES.map(toPage), [footer.demo, demoUrl]] },
+    { title: nav.product, links: [...PRODUCT_PAGES.map(toPage), [footer.demo, demoIn(locale)]] },
     { title: nav.developers, links: [...DEVELOPER_PAGES.map(toPage), ...github] },
     {
       title: nav.resources,

@@ -63,10 +63,11 @@ const PEOPLE = [
   ["RV", "Ramiro V."],
   ["LF", "Lucia F."],
 ];
+/** Who knows the checkout of the live demo, as its feature page shows it: part of what is known. */
 export const RANKING = [
-  { person: "DC", width: "92%", score: 142 },
-  { person: "JP", width: "58%", score: 81 },
-  { person: "SG", width: "24%", score: 33 },
+  { person: "RV", width: "88%", score: "29%" },
+  { person: "ES", width: "67%", score: "22%" },
+  { person: "QU", width: "33%", score: "11%" },
 ];
 
 const TYPE_MS = 28;

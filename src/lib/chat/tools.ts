@@ -127,7 +127,7 @@ export function graphTools(
               .filter((e) => e.kind === "reads" || e.kind === "writes")
               .map((e) => `${graph.nodes.get(e.src)!.name} ${e.kind}${e.direct ? ", skips the owner" : ""}`),
           })),
-          high_knowledge_risk: risky.map((r) => ({ name: r.name, main_author: r.mainPerson, main_author_active: r.mainActive, people_who_know_it: r.people })),
+          high_knowledge_risk: risky.map((r) => ({ name: r.name, knows_it_best: r.mainPerson, knows_it_best_active: r.mainActive, their_last_commit: day(r.mainLastAt), people_who_know_it: r.people, active_people: r.activePeople })),
         });
       },
     }),

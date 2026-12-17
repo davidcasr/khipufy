@@ -105,6 +105,10 @@ export function exampleNodes(graph: Graph): { table?: GraphNode; service?: Graph
   const most = (kind: NodeKind) =>
     [...graph.nodes.values()]
       .filter((n) => n.kind === kind)
-      .sort((a, b) => neighbors(b) - neighbors(a))[0];
-  return { table: most("table"), service: most("service"), feature: most("feature") };
+      .sort((a, b) => neighbors(b) - neighbors(a) || a.name.localeCompare(b.name))[0];
+  // A feature is the model's guess: the example is the surest one, so the first thing people open holds up.
+  const surest = [...graph.nodes.values()]
+    .filter((n) => n.kind === "feature")
+    .sort((a, b) => b.confidence - a.confidence || neighbors(b) - neighbors(a) || a.name.localeCompare(b.name))[0];
+  return { table: most("table"), service: most("service"), feature: surest };
 }

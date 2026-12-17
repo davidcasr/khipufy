@@ -1,7 +1,7 @@
 import { Logo } from "@/components/logo";
 import { Rich } from "@/components/rich";
 import { getDictionary, type Locale } from "@/i18n";
-import { demoUrl } from "@/lib/site";
+import { demoIn } from "@/lib/site";
 import { localePath, SITE_PAGES, type PageKey } from "@/lib/site-pages";
 import { Footer, Nav } from "./chrome";
 import { Circuit, EcosystemMap, StoryArt } from "./drawings";
@@ -19,7 +19,7 @@ const PAIN_ICONS = [
 const AUTHORS = [
   ["SG", "Sofía G.", "10:02"],
   ["DC", "Diego C.", "10:31"],
-  ["MR", "Marta R.", "11:47"],
+  ["RV", "Ramiro V.", "11:47"],
   ["AL", "Ana L.", "14:15"],
   ["SG", "Sofía G.", "16:40"],
 ];
@@ -45,7 +45,7 @@ export function Landing({ locale }: { locale: Locale }) {
             <h1 className="fade center">{t.hero.title}</h1>
             <p className="lead">{t.hero.lead}</p>
             <div className="acts">
-              <a className="btn pri" href={demoUrl}>
+              <a className="btn pri" href={demoIn(locale)}>
                 {t.hero.demo}
               </a>
               <a className="btn" href="#join">
@@ -113,7 +113,7 @@ export function Landing({ locale }: { locale: Locale }) {
               <p className="mute">{t.how.layersLead}</p>
             </div>
             <div className="lay">
-              <Layers />
+              <Layers names={t.how.layers.map((layer) => layer.name)} />
               <div className="ll">
                 {t.how.layers.map((layer) => (
                   <div key={layer.name}>
@@ -229,7 +229,7 @@ export function Landing({ locale }: { locale: Locale }) {
             <p className="lead">{t.join.lead}</p>
             <WaitlistForm locale={locale} source="footer" text={t.join} />
             <p className="alt">
-              <a href={demoUrl}>{t.join.alternative}</a>
+              <a href={demoIn(locale)}>{t.join.alternative}</a>
             </p>
           </div>
         </section>

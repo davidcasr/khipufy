@@ -4,6 +4,7 @@ import { format, type Dictionary, type Locale } from "@/i18n";
 import { getLocale, getText } from "@/i18n/request";
 import type { Demo } from "@/lib/demos";
 import { getGraph } from "@/lib/graph";
+import { exampleNodes } from "@/lib/ask";
 import { getFeature, listFeatures, type FeatureView } from "@/lib/node";
 import { getKnowledgeRisk, type Risk } from "@/lib/people";
 import { getScope } from "@/lib/scope";
@@ -135,7 +136,7 @@ export async function FeaturesScreen({ demo, query }: { demo: Demo | false; quer
   const { base } = scope;
   const items = listFeatures(graph);
   if (items.length === 0) return <PageHead title={t.title} lead={t.empty} />;
-  const view = await getFeature(scope, first(query.node) ?? items[0].id);
+  const view = await getFeature(scope, first(query.node) ?? exampleNodes(graph).feature?.id ?? items[0].id);
   if (!view) notFound();
   const { node, domain } = view;
   const audience = VIEWS.find((v) => v === first(query.view)) ?? "developer";

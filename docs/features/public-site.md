@@ -30,6 +30,9 @@ Spanish adds `/es` in front. All of them are static, and any other address under
 - **Say only what works today.** Each page has a section with its limits. When a limit or a result changes in the docs above, change the page in the same PR.
 - **The text of the demo is copied by hand.** If the demo is scanned again, compare the hero, the use cases and the impact and map pages with it.
 - **The hero asks what the demo answers.** Its three questions use the live demo, Astronomy Shop, and its facts come from the hand-labeled answers in [`astronomy-shop.mjs`](../../tests/accuracy/astronomy-shop.mjs).
+- **One story, the demo's.** The Slack conversation, the five steps and the use cases use the same repos, code and people as the live demo (`accounting.order`, `legacy-backoffice`, Ramiro V. and Lucia F.). The code in the "Scan" step is copied from `khipufy-demo`.
+- **What isn't built shows only what exists.** "Stay current" keeps its "soon" badge and its visual shows the manual Rescan, not a merge that never happened.
+- **The demo opens in the page's language.** Every demo link of the site goes through `/api/demo/{locale}`, which saves the language in the same cookie as the app's switch and redirects to the demo, or to one of its screens with `?screen=/map`. Only a path of the demo is accepted there. With `NEXT_PUBLIC_DEMO_URL` pointing at another site, the links go straight to it.
 - **Nothing waits for a scroll.** Every section and every FAQ answer is visible on load, so a capture of the whole page shows all of it. Animations only add motion to what is already there.
 - **No prices.** The site says that it is free while in early access, on the sign-up page only.
 - **Menu:** on screens over 1000px, panels that open when the mouse is over them, or with a press on touch and keyboard. Under that width, one folded list. Moving the mouse away, Escape, a press outside or moving the focus out closes it. Without JavaScript, the footer has every link.

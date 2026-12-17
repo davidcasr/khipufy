@@ -36,12 +36,13 @@ All of them respect row level security: each caller sees their own workspaces an
 
 **Knowledge risk**
 
-- The *bus factor* is how many people hold half of the score. The *main author* is whoever made the most commits ever.
+- The *bus factor* is how many people hold half of the score. The *main person* is whoever holds the most score now (score, then commits), the same order as `experts()`, the experts page and the "who to tell" of the chat, so every screen names the same person. It used to be whoever made the most commits ever, who in an old repository has usually left, so most rows read "inactive" next to a recent date.
+- `main_last_at` is when the main person last worked on it, and `last_activity` when anyone did. The risk table shows the first. `active_people` counts the people with activity in 180 days.
 
 | Risk | When |
 | --- | --- |
-| High | Nobody active knows it, or one person holds it and the main author is inactive |
-| Medium | One person holds it, or the main author is inactive |
+| High | Nobody active knows it, or one person holds half of it and is inactive |
+| Medium | One active person holds half of it, or only one person is still active |
 | Low | Otherwise |
 
 **Shared tables**
@@ -70,6 +71,7 @@ Code often names only a variable, such as `BALANCES_API_ADDR`, and another repos
 
 - [`create_graph.sql`](../../migrations/20261212123158_create_graph.sql): `impact`, `expertise`, `table_access`, `graph_deps`
 - [`add_graph_queries.sql`](../../migrations/20261218090000_add_graph_queries.sql): `experts`, `knowledge_risk`, `shared_tables`
+- [`knowledge_risk_main_expert.sql`](../../migrations/20261230090000_knowledge_risk_main_expert.sql): the main person and the risk rule above
 - [`resolve_links.sql`](../../migrations/20261228090000_resolve_links.sql): `resolve_links` and the current `apply_scan`
 - [`feature_basis.sql`](../../migrations/20261229090000_feature_basis.sql): the current `apply_summaries`, which keeps `basis`
 - [`layers.ts`](../../src/lib/layers.ts): one node in the three layers

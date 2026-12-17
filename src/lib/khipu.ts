@@ -113,7 +113,7 @@ export function tieKnots({ nodes, edges, people, risk }: {
   );
   const takeaways = pendants
     .map((p): Takeaway => {
-      // With someone active, high risk means that one person holds it and the main author is inactive.
+      // With someone active, high risk means that one person holds half of it and that person is inactive.
       const people = p.active === 0 ? "gone" : p.risk === "high" ? "alone" : null;
       return { id: p.id, name: p.name, tables: directs(p), people, contact: contactOf(p, pendants, known) };
     })

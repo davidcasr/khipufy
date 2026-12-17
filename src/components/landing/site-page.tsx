@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CopyButton } from "@/components/app/copy-button";
 import { Rich } from "@/components/rich";
 import { getDictionary, type Locale } from "@/i18n";
-import { contactEmail, demoUrl, mcpCommand } from "@/lib/site";
+import { contactEmail, demoIn, mcpCommand } from "@/lib/site";
 import { localePath, SITE_PAGES, type PageKey } from "@/lib/site-pages";
 import { Footer, Nav } from "./chrome";
 import { landingMetadata } from "./document";
@@ -49,7 +49,7 @@ export function SitePage({ locale, page }: { locale: Locale; page: PageKey }) {
             <h1>{title}</h1>
             <p className="lead">{lead}</p>
             <div className="acts">
-              <a className="btn pri" href={`${demoUrl}${DEMO_SCREENS[page] ?? ""}`}>
+              <a className="btn pri" href={demoIn(locale, DEMO_SCREENS[page])}>
                 {t.hero.demo}
               </a>
               <a className="btn" href={`${localePath(locale)}#join`}>
