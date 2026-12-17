@@ -141,8 +141,8 @@ function RiskMap({ rows, text, locale, base }: { rows: RiskRow[]; text: Text; lo
                     {r.mainPersonId ? <Link href={`${base}/node/${r.mainPersonId}`}>{r.mainPerson}</Link> : "–"}
                     {r.mainPerson && !r.mainActive && <span className="hint"> · {text.gone}</span>}
                   </td>
-                  <td className="mono">{formatDate(r.lastActivity, locale, "–")}</td>
-                  <td className="mono">{r.people}</td>
+                  <td className="mono">{formatDate(r.mainLastAt, locale, "–")}</td>
+                  <td className="mono">{format(text.peopleOf, { active: r.activePeople, total: r.people })}</td>
                 </tr>
               ))}
             </tbody>

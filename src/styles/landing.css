@@ -93,7 +93,7 @@ nav {
 }
 nav.solid,
 nav:has(.unfolded) {
-  background: color-mix(in srgb,var(--bg) 78%,transparent);
+  background: color-mix(in srgb,var(--bg) 94%,transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-color: var(--border);
@@ -883,6 +883,10 @@ pre mark {
 .iso .spark {
   fill: var(--text);
 }
+.iso .lbl {
+  fill: var(--text-muted);
+  font: 500 var(--text-sm) var(--font-mono);
+}
 .ll {
   display: grid;
   gap: 12px;
@@ -1321,6 +1325,9 @@ footer .brand {
 @media (max-width:600px) {
   .hero {
     padding-top: 112px;
+  }
+  .iso .lbl {
+    display: none;
   }
   nav .wrap > .btn:not(.icon) {
     display: none;

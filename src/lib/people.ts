@@ -12,8 +12,10 @@ export type RiskRow = {
   mainPersonId: string | null;
   mainPerson: string | null;
   mainActive: boolean;
+  /** When the main person last worked on it, not when anyone did. */
+  mainLastAt: string | null;
   people: number;
-  lastActivity: string | null;
+  activePeople: number;
   risk: Risk;
 };
 export type Expert = {
@@ -36,12 +38,12 @@ async function personNames({ client }: Scope, ids: string[]): Promise<Map<string
   return new Map(rows.map((p) => [p.id, p.name]));
 }
 
-/** Who holds the knowledge of each service and feature. */
+/** Who holds the knowledge of each service and feature. The main person is ranked like rank() below, so every screen names the same one. */
 export const getKnowledgeRisk = oncePerScope(async (scope: Scope): Promise<RiskRow[]> => {
   const rows = check(
     await scope.client
       .from("knowledge_risk")
-      .select("node_id, kind, layer, name, bus_factor, main_person_id, main_active, people, last_activity, risk")
+      .select("node_id, kind, layer, name, bus_factor, main_person_id, main_active, main_last_at, people, active_people, risk")
       .eq("workspace_id", scope.workspaceId)
       .limit(MAX_ROWS),
   );
@@ -56,8 +58,9 @@ export const getKnowledgeRisk = oncePerScope(async (scope: Scope): Promise<RiskR
       mainPersonId: names.has(r.main_person_id) ? r.main_person_id : null,
       mainPerson: names.get(r.main_person_id) ?? null,
       mainActive: Boolean(r.main_active),
+      mainLastAt: r.main_last_at,
       people: r.people,
-      lastActivity: r.last_activity,
+      activePeople: r.active_people,
       risk: r.risk as Risk,
     }))
     .sort((a, b) => RISK_ORDER[a.risk] - RISK_ORDER[b.risk] || a.name.localeCompare(b.name));

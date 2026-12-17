@@ -30,7 +30,7 @@ export function readInsight(insight: Insight, app: App, base: string) {
       return { ...shared, title: format(t.risk.title, insight), detail, href: `${base}/experts?node=${insight.id}` };
     }
     case "unsure":
-      return { ...shared, title: format(t.unsure.title, insight), detail: t.unsure.detail, href: `${base}/map` };
+      return { ...shared, title: format(t.unsure.title, insight), detail: t.unsure.detail, href: `${base}/map?view=links` };
     case "failed":
       return { ...shared, title: format(t.failed.title, insight), detail: t.failed.detail, href: `${base}/settings` };
   }

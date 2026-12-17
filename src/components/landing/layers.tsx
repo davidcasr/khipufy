@@ -29,9 +29,17 @@ const plane = (y: number) =>
   `${CENTER},${y - HALF_HEIGHT} ${CENTER + HALF_WIDTH},${y} ${CENTER},${y + HALF_HEIGHT} ${CENTER - HALF_WIDTH},${y}`;
 
 /** Three stacked planes: product, system and people, joined by the features that cross them. */
-export function Layers() {
+export function Layers({ names }: { names: string[] }) {
+  const label = (y: number, name: string | undefined) => (
+    <text className="lbl" x={CENTER - HALF_WIDTH - 8} y={y} textAnchor="end" dominantBaseline="middle">
+      {name}
+    </text>
+  );
   return (
-    <svg className="iso" viewBox="0 0 600 470" aria-hidden="true">
+    <svg className="iso" viewBox="-60 0 660 470" aria-hidden="true">
+      {label(PEOPLE, names[2])}
+      {label(SYSTEM, names[1])}
+      {label(PRODUCT, names[0])}
       <polygon className="pl" points={plane(PEOPLE)} />
       {PERSONS.map((at, i) => {
         const { x, y } = project(at, PEOPLE);
