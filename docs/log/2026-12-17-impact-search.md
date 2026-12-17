@@ -5,6 +5,8 @@
 - **Fixed before the PR:** the first draft redefined `.segmented`, which would have restyled the experts, map and features screens. The `design-system-guardian` review also caught a missing focus ring, option sizes that differed from the dropdown and an unchecked `localStorage` read.
 - **Checked:** `tsc`, lint and `check:docs`. With `aws amplifygen3 local run` and Chromium, at 1440 and 375px in dark and light: the field measures 40px with a 2px focus ring, the segmented control 36px (46px at 375px, where "Change how it works" takes two lines), list options 36px, and the list is not clipped by the card. Picking `accounting.order` by keyboard and submitting gives high risk, and it then shows under recent analyses. No horizontal scroll and no console errors.
 
+- **Deployed:** to production from `fix/impact-form-phone` (main with #50 and #51, before #51 was merged), deployment `ydy0i78xm3`: 37s, no new migrations, `/health` and the site answer 200. `/app/demo/impact` answers 200 with the search and the suggestions; `?q=order` resolves to a high risk node and `?q=zzzz` shows the not-found message.
+
 ## Problems
 
 - **The page scrolled 6px sideways at 375px.** The form's grid items and its fieldset kept the width of their content. Fix: `min-width: 0` on them and 16px of padding on phones.
