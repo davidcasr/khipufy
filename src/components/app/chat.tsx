@@ -16,6 +16,8 @@ type Props = { demo: Demo | false; base: string; question?: string; text: Text; 
 
 const EMPTY: Context = { nodes: [], sources: [], impact: null, layers: null };
 const MAX_SOURCES = 8;
+/** How close to the end of the page, in pixels, still counts as reading the end. */
+const FOLLOW_MARGIN = 120;
 
 /** The answer is what follows the last lookup. Anything before it only announces it. */
 const textOf = ({ parts }: ChatMessage) =>
@@ -77,6 +79,20 @@ export function Chat({ demo, base, question, text, children }: Props) {
     return () => clearTimeout(timer);
   }, [question, sendMessage]);
 
+  // Follows the answer while it is written, unless the reader scrolled up to read something else.
+  const following = useRef(true);
+  useEffect(() => {
+    const onScroll = () => {
+      const { scrollY, innerHeight } = window;
+      following.current = scrollY + innerHeight >= document.documentElement.scrollHeight - FOLLOW_MARGIN;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  useEffect(() => {
+    if (busy && following.current) window.scrollTo({ top: document.documentElement.scrollHeight });
+  }, [messages, busy]);
+
   const last = messages.at(-1);
   const answer = last?.role === "assistant" ? last : undefined;
   const sources = answer && !busy ? sourcesIn(textOf(answer), contextOf(answer)) : [];
@@ -89,6 +105,7 @@ export function Chat({ demo, base, question, text, children }: Props) {
     const content = draft.trim();
     if (!content || busy) return;
     setDraft("");
+    following.current = true;
     void sendMessage({ text: content });
   }
 
