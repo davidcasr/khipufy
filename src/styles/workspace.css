@@ -1204,6 +1204,13 @@ a.chip::before,
   padding: var(--space-6);
 }
 
+/* Grid items and fieldsets keep their content's width by default: let them shrink on a phone. */
+.change > *,
+.change .segmented {
+  min-width: 0;
+  min-inline-size: 0;
+}
+
 .change-row {
   display: flex;
   flex-wrap: wrap;
@@ -1401,14 +1408,48 @@ a.chip::before,
   background: var(--surface-raised);
 }
 
+/* One line per row: a long name ends in an ellipsis, the rest keeps its width. */
+.suggest a > * {
+  flex: none;
+  white-space: nowrap;
+}
+
+.suggest a > :first-child:not(.dot),
+.suggest a > .dot + * {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .suggest a > :last-child {
   margin-left: auto;
-  text-align: right;
 }
 
 @media (max-width: 699px) {
+  .change {
+    padding: var(--space-4);
+  }
+
   .change-row > .btn {
     width: 100%;
+  }
+
+  /* The three kinds share the width; a long one takes two lines instead of hiding past the edge. */
+  .change .segmented {
+    width: 100%;
+    overflow-x: visible;
+  }
+
+  .change .segmented label {
+    flex: 1 1 auto;
+    justify-content: center;
+    height: auto;
+    min-height: calc(var(--control-nav) - 6px);
+    padding: var(--space-1) var(--space-2);
+    line-height: 16px;
+    text-align: center;
+    white-space: normal;
   }
 
   .node-search-field kbd,
