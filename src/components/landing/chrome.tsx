@@ -64,7 +64,7 @@ export function Nav({ locale, page = "" }: Props) {
           paths={{ en: localePath("en", page), es: localePath("es", page) }}
         />
         <ThemeSwitch labels={common.theme} />
-        <a className="sign-in" href={SIGN_IN}>
+        <a className="btn sign-in" href={SIGN_IN}>
           {nav.signIn}
         </a>
         <a className="btn primary" href={demoIn(locale)}>
