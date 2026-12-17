@@ -1514,7 +1514,6 @@ form.wl .btn:disabled {
 .chip,
 .menu-fold,
 .menu-tab,
-.sign-in,
 .more,
 footer a,
 .alt a {
@@ -1525,7 +1524,6 @@ footer a,
 .chip::before,
 .menu-fold::before,
 .menu-tab::before,
-.sign-in::before,
 .more::before,
 footer a::before,
 .alt a::before {
@@ -1602,8 +1600,7 @@ nav .wrap {
   gap: var(--space-1);
 }
 
-.menu-tab,
-.sign-in {
+.menu-tab {
   display: inline-flex;
   align-items: center;
   height: var(--control-nav);
@@ -1624,8 +1621,7 @@ nav .wrap {
 
 .menu-tab:hover,
 .menu-tab[aria-expanded="true"],
-.menu-tab[aria-current],
-.sign-in:hover {
+.menu-tab[aria-current] {
   color: var(--text);
 }
 
@@ -1731,7 +1727,7 @@ footer ul,
 
   .menu-list,
   .menu-art,
-  .sign-in {
+  nav .sign-in {
     display: none;
   }
 
