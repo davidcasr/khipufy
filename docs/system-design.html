@@ -460,7 +460,7 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <li><b>Cuándo:</b> la app y el sitio abren en oscuro. El claro solo se activa si la persona lo elige con el botón de tema. No se usa <code>prefers-color-scheme</code>.</li>
 <li><b>Botón de tema:</b> en la barra superior, justo después del selector EN/ES. Muestra el tema al que cambia con un monitor CRT: encendido con el prompt <code>&gt;_</code> en el oscuro (lleva al claro) y apagado, con la pantalla rellena y un punto calado en la mitad, en el claro (lleva al oscuro). Esa pantalla rellena es la única excepción a los íconos de línea. Al hacer clic, la página cambia de inmediato y el ícono se anima en cámara lenta (x4, unos 2 s): el prompt se aplasta en una línea, la pantalla se llena y la línea se encoge hasta el punto; al prender hace el camino inverso. Con <code>prefers-reduced-motion</code> cambia sin animar. Su nombre accesible dice la acción, por ejemplo "Cambiar a tema claro".</li>
 <li><b>En el código:</b> la elección se guarda un año en la cookie <code>kf-theme</code>. En la app, el servidor la lee y escribe <code>data-theme</code> en <code>html</code>. El sitio público es estático, así que un script en línea la lee antes de pintar. En los dos casos la página no parpadea al cargar. El ícono (<code>src/components/crt-icon.tsx</code> y <code>src/styles/crt.css</code>) sigue a <code>data-theme</code>, no a un estado de React.</li>
-<li><b>Al diseñar una pantalla de la app:</b> usa solo tokens y revísala en los dos temas. <code>glow</code> todavía tiene un solo valor, pensado para el oscuro: hay que definir el claro antes de usarlo en la app. En la landing, en claro, el brillo simplemente no se ve. <code>shadow</code> ya lo tiene: <code>rgba(0, 0, 0, 0.16)</code>. <code>edge</code> ya lo tiene: <code>#A3A3A3</code> en el claro, con el mismo contraste bajo que <code>#4A4A4A</code> sobre <code>surface</code> en el oscuro.</li>
+<li><b>Al diseñar una pantalla de la app:</b> usa solo tokens y revísala en los dos temas. <code>glow</code> ya tiene valor claro: <code>rgba(0, 0, 0, 0.06)</code>, una sombra suave en lugar de luz. <code>shadow</code> ya lo tiene: <code>rgba(0, 0, 0, 0.16)</code>. <code>edge</code> ya lo tiene: <code>#A3A3A3</code> en el claro, con el mismo contraste bajo que <code>#4A4A4A</code> sobre <code>surface</code> en el oscuro.</li>
 </ul></section>
 
 <section id="tipografia"><h2>Tipografía</h2>
@@ -480,9 +480,9 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <tr><td><code>h3</code></td><td><span class="sample" style="font:600 20px/28px var(--font-sans);letter-spacing:-0.01em">Khipufy</span></td><td>20px / 28px</td><td>600</td><td>-0.01em</td><td>sans</td><td>Tarjetas y paneles</td><td><code>--type-h3</code></td></tr>
 <tr><td><code>body-lg</code></td><td><span class="sample" style="font:400 17px/26px var(--font-sans);letter-spacing:0">Khipufy</span></td><td>17px / 26px</td><td>400</td><td>0</td><td>sans</td><td>Párrafos de la landing</td><td><code>--type-body-lg</code></td></tr>
 <tr><td><code>body</code></td><td><span class="sample" style="font:400 15px/24px var(--font-sans);letter-spacing:0">Khipufy</span></td><td>15px / 24px</td><td>400</td><td>0</td><td>sans</td><td>Texto de la app y respuestas del chat</td><td><code>--type-body</code></td></tr>
-<tr><td><code>small</code></td><td><span class="sample" style="font:400 13px/20px var(--font-sans);letter-spacing:0">Khipufy</span></td><td>13px / 20px</td><td>400</td><td>0</td><td>sans</td><td>Metadatos y ayudas</td><td>Falta</td></tr>
-<tr><td><code>button</code></td><td><span class="sample" style="font:500 14px/20px var(--font-sans);letter-spacing:0">Khipufy</span></td><td>14px / 20px</td><td>500</td><td>0</td><td>sans</td><td>Botones y pestañas</td><td>Falta</td></tr>
-<tr><td><code>code</code></td><td><span class="sample" style="font:400 14px/22px var(--font-mono);letter-spacing:0">Khipufy</span></td><td>14px / 22px</td><td>400</td><td>0</td><td>mono</td><td>Código, rutas y nombres de servicios</td><td>Falta</td></tr>
+<tr><td><code>small</code></td><td><span class="sample" style="font:400 13px/20px var(--font-sans);letter-spacing:0">Khipufy</span></td><td>13px / 20px</td><td>400</td><td>0</td><td>sans</td><td>Metadatos y ayudas</td><td><code>--type-small</code></td></tr>
+<tr><td><code>button</code></td><td><span class="sample" style="font:500 14px/20px var(--font-sans);letter-spacing:0">Khipufy</span></td><td>14px / 20px</td><td>500</td><td>0</td><td>sans</td><td>Botones y pestañas</td><td><code>--type-button</code></td></tr>
+<tr><td><code>code</code></td><td><span class="sample" style="font:400 14px/22px var(--font-mono);letter-spacing:0">Khipufy</span></td><td>14px / 22px</td><td>400</td><td>0</td><td>mono</td><td>Código, rutas y nombres de servicios</td><td><code>--type-code</code></td></tr>
 <tr><td><code>label</code></td><td><span class="sample" style="font:500 12px/16px var(--font-mono);letter-spacing:0.08em;text-transform:uppercase">Khipufy</span></td><td>12px / 16px</td><td>500</td><td>0.08em</td><td>mono</td><td>Etiquetas de sección y encabezados de tabla, en mayúsculas</td><td><code>--type-label</code></td></tr>
 </tbody></table></div>
 </section>
@@ -552,9 +552,10 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <tr><td>Dropdown (<code>.select</code>)</td><td>40px, <code>control-md</code></td><td>14px; 13px mono para nombres de nodos; 16px hasta 600px de ancho</td><td>12px, <code>space-3</code>; flecha de 16px, <code>icon</code></td><td><code>radius-md</code></td></tr>
 <tr><td>Opción de un dropdown</td><td>36px, <code>control-nav</code>; fila de 44px, <code>hit</code>, en pantallas táctiles</td><td>14px, o 13px mono para nombres de nodos</td><td>8px, <code>space-2</code></td><td><code>radius-sm</code></td></tr>
 <tr><td>Opción (radio)</td><td>40px, <code>control-md</code></td><td>15px</td><td>16px, <code>space-4</code></td><td><code>radius-md</code></td></tr>
-<tr><td>Botones del hero (landing)</td><td>44px</td><td>15px, 500</td><td>18px</td><td><code>radius-md</code></td></tr>
+<tr><td>Opción en la barra del mapa</td><td>32px, <code>control-sm</code>, como los botones de zoom</td><td>13px, <code>small</code></td><td>12px, <code>space-3</code></td><td><code>radius-md</code></td></tr>
+<tr><td>Botones del hero (landing), <code>.btn.lg</code></td><td>44px, <code>control-hero</code></td><td>15px, 500</td><td>18px, <code>pad-hero</code></td><td><code>radius-md</code></td></tr>
 <tr><td>Botón del formulario (landing)</td><td>48px, <code>control-lg</code></td><td>15px, 500</td><td>18px</td><td><code>radius-md</code></td></tr>
-<tr><td>Campo del formulario (landing)</td><td>48px</td><td>16px</td><td>16px</td><td>10px</td></tr>
+<tr><td>Campo del formulario (landing)</td><td>48px</td><td>16px</td><td>16px</td><td>10px, <code>radius-field</code></td></tr>
 <tr><td>Chip de pregunta (landing)</td><td>36px, <code>control-nav</code></td><td>13px</td><td>12px</td><td>Completo</td></tr>
 <tr><td>Chip de nodo</td><td>Según su texto</td><td>12px mono</td><td>8px, <code>space-2</code></td><td><code>radius-full</code></td></tr>
 <tr><td>Barra superior</td><td>64px</td><td>Nombre de 20px, logo de 28px</td><td>Alineada con el contenido</td><td>Ninguno</td></tr>
@@ -674,10 +675,19 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <tr><td><code>text-lg</code></td><td><code>17px</code></td><td>Tamaño de <code>body-lg</code>.</td></tr>
 <tr><td><code>text-xl</code></td><td><code>20px</code></td><td>Tamaño de <code>h3</code> y del nombre de la marca.</td></tr>
 <tr><td><code>text-2xl</code></td><td><code>24px</code></td><td>Cifras y título de las tarjetas de acceso.</td></tr>
-<tr><td><code>glow</code></td><td><code>rgba(255, 255, 255, 0.1)</code></td><td>Luz del hero.</td></tr>
+<tr><td><code>glow</code></td><td><code>rgba(255, 255, 255, 0.1)</code>; claro <code>rgba(0, 0, 0, 0.06)</code></td><td>Luz del hero y del primario con <code>.glow</code>.</td></tr>
 <tr><td><code>shadow</code></td><td><code>rgba(0, 0, 0, 0.7)</code></td><td>Sombra del hero, popovers y toasts.</td></tr>
 </tbody></table></div>
-<p>Los estilos <code>small</code>, <code>button</code> y <code>code</code> todavía no tienen token <code>--type-*</code>.</p>
+<p>Tokens de excepciones de la landing: solo valen donde lo dice la tabla de Excepciones.</p>
+<div class="table" tabindex="0"><table>
+<thead><tr><th>Token</th><th>Valor</th><th>Uso</th></tr></thead>
+<tbody>
+<tr><td><code>control-hero</code></td><td><code>44px</code></td><td>Alto visible de <code>.btn.lg</code>: hero, cabecera de las páginas del sitio y formulario (que sube a <code>control-lg</code>).</td></tr>
+<tr><td><code>pad-hero</code></td><td><code>18px</code></td><td>Padding lateral de <code>.btn.lg</code>.</td></tr>
+<tr><td><code>radius-panel</code></td><td><code>16px</code></td><td>Paneles grandes de la landing.</td></tr>
+<tr><td><code>radius-field</code></td><td><code>10px</code></td><td>Campo del formulario de la landing.</td></tr>
+</tbody></table></div>
+<p><b>Botones:</b> viven en <code>src/styles/controls.css</code>, que cargan la app y el sitio. Variantes: <code>.btn</code> (40px), <code>.primary</code>, <code>.small</code> (32px), <code>.lg</code> (44px), <code>.icon</code> y <code>.glow</code>, que solo lleva el primario del hero, de la cabecera de las páginas y del formulario. La barra de cada parte ajusta el alto a <code>control-nav</code>.</p>
 </section>
 
 <section id="excepciones"><h2>Excepciones</h2>
@@ -689,9 +699,10 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <tr><td>Titular del hero</td><td>Peso 700, de 44 a 92px</td><td>Máximo 600, <code>display</code> de 56px</td></tr>
 <tr><td>Títulos de sección</td><td>De 32 a 56px</td><td><code>h2</code> de 28px</td></tr>
 <tr><td>Títulos con <code>.fade</code></td><td>Degradado de texto, de <code>text</code> a transparente</td><td>Sin degradados</td></tr>
-<tr><td>Hero y cierre</td><td>Luz con <code>glow</code> y sombra con <code>shadow</code></td><td>Bordes, no sombras</td></tr>
-<tr><td>Botones del hero</td><td>44px de alto visible</td><td>48px, <code>control-lg</code></td></tr>
-<tr><td>Paneles grandes</td><td>Radio de 16px</td><td><code>radius-lg</code>, 12px</td></tr>
+<tr><td>Hero, cierre y cabecera de las páginas del sitio</td><td>Luz con <code>glow</code> y sombra con <code>shadow</code>, también en el primario (<code>.btn.primary.glow</code>). Nunca en la barra</td><td>Bordes, no sombras</td></tr>
+<tr><td>Botones del hero</td><td>44px de alto visible (<code>control-hero</code>)</td><td>48px, <code>control-lg</code></td></tr>
+<tr><td>Paneles grandes</td><td>Radio de 16px (<code>radius-panel</code>)</td><td><code>radius-lg</code>, 12px</td></tr>
+<tr><td>Título "Un grafo, tres capas" (<code>.lt</code>)</td><td>De 26 a 36px</td><td><code>h3</code> de 20px</td></tr>
 <tr><td>Dibujo del hero</td><td>Tabla afectada con relleno de estado</td><td>Punto de 8px o borde</td></tr>
 <tr><td>Hilo de chat del problema</td><td>Sombra con <code>shadow</code></td><td>Bordes, no sombras</td></tr>
 <tr><td>Tarjetas de casos de uso</td><td>Luz con <code>glow</code> al pasar el cursor</td><td>Sin degradados</td></tr>

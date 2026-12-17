@@ -35,6 +35,9 @@
   --type-body-lg: 400 17px/26px var(--font-sans);
   --type-body: 400 15px/24px var(--font-sans);
   --type-label: 500 12px/16px var(--font-mono);   --tracking-label: 0.08em;
+  --type-small: 400 13px/20px var(--font-sans);
+  --type-button: 500 14px/20px var(--font-sans);
+  --type-code: 400 14px/22px var(--font-mono);
 
   /* Tamaños sueltos para interfaz y landing */
   --text-micro: 11px; --text-xs: 12px; --text-sm: 13px; --text-ui: 14px; --text-body: 15px;
@@ -54,6 +57,11 @@
   --control-xs: 28px; --control-sm: 32px; --control-md: 40px; --control-lg: 48px;
   --control-nav: 36px; /* Barra superior y chips */
   --hit: 44px;         /* Zona táctil mínima, invisible: no cambia el tamaño del control */
+  /* Excepciones de la landing (ver "Excepciones" en docs/system-design.html) */
+  --control-hero: 44px; /* Alto visible de los botones del hero y de la cabecera de las páginas */
+  --pad-hero: 18px;     /* Padding lateral de esos botones */
+  --radius-panel: 16px; /* Paneles grandes de la landing */
+  --radius-field: 10px; /* Campo del formulario de la landing */
   --icon: 16px; --logo-min: 16px; --content-max: 1200px;
 }
 
@@ -75,5 +83,6 @@
   --warning: #B45309;
   --success: #15803D;
   --info: #0068D6;
+  --glow: rgba(0, 0, 0, 0.06);
   --shadow: rgba(0, 0, 0, 0.16);
 }

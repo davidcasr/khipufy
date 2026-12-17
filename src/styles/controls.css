@@ -1,0 +1,83 @@
+/* Buttons, shared by the app and the public site. One definition, so the same button looks the same
+   everywhere. Sizes and colors come from tokens.css; each layout imports this file after it. */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--control-md);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text);
+  font: var(--type-button);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+}
+
+.btn:hover {
+  background: var(--surface-raised);
+}
+
+/* The only emphasis of the brand: one per screen. */
+.btn.primary {
+  background: var(--inverse);
+  border-color: var(--inverse);
+  color: var(--on-inverse);
+}
+
+/* Inside tables, the map and the node panel. */
+.btn.small {
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+
+/* Hero of the public site and the top of its pages: 44px visible, an exception of the landing. */
+.btn.lg {
+  height: var(--control-hero);
+  padding: 0 var(--pad-hero);
+  font-size: var(--text-body);
+}
+
+/* Light around the primary button of the hero and the closing form only. */
+.btn.primary.glow {
+  box-shadow: 0 0 0 4px var(--glow), 0 8px 30px -6px var(--glow);
+}
+
+.btn.icon svg:not(.icon) {
+  width: var(--icon);
+  height: var(--icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Touch target of at least 44px that leaves the visible size alone. */
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - var(--hit)) / 2)) 0;
+}
+
+/* Narrower than 44px too, so its target also grows sideways. */
+.btn.icon::before {
+  inset: calc((100% - var(--hit)) / 2);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}

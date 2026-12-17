@@ -49,10 +49,10 @@ export function SitePage({ locale, page }: { locale: Locale; page: PageKey }) {
             <h1>{title}</h1>
             <p className="lead">{lead}</p>
             <div className="acts">
-              <a className="btn pri" href={demoIn(locale, DEMO_SCREENS[page])}>
+              <a className="btn primary lg glow" href={demoIn(locale, DEMO_SCREENS[page])}>
                 {t.hero.demo}
               </a>
-              <a className="btn" href={`${localePath(locale)}#join`}>
+              <a className="btn lg" href={`${localePath(locale)}#join`}>
                 {t.hero.early}
               </a>
             </div>

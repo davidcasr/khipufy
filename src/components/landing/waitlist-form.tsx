@@ -32,7 +32,7 @@ export function WaitlistForm({ locale, source, text }: Props) {
           aria-invalid={state === "invalid"}
           aria-describedby="waitlist-message"
         />
-        <button className="btn pri" disabled={pending}>
+        <button className="btn primary lg glow" disabled={pending}>
           {pending ? text.sending : text.submit}
         </button>
       </form>
