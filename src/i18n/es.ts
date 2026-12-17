@@ -12,6 +12,7 @@ export const es: Dictionary = {
     language: "Idioma",
     skip: "Ir al contenido",
     error: "Algo salió mal. Inténtalo de nuevo.",
+    theme: { light: "Cambiar a tema claro", dark: "Cambiar a tema oscuro" },
   },
   nav: {
     label: "Menú principal",
@@ -568,7 +569,6 @@ export const es: Dictionary = {
   },
   app: {
     signOut: "Cerrar sesión",
-    theme: { light: "Cambiar a tema claro", dark: "Cambiar a tema oscuro" },
     steps: ["Espacio", "Conecta GitHub", "Elige repos", "Escaneo"],
     stepsLabel: "Avance de la configuración",
     workspace: {

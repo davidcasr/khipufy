@@ -172,6 +172,12 @@ nav .btn {
   padding: 0 14px;
   box-shadow: none;
 }
+/* Square button with only an icon: the theme button. */
+nav .btn.icon {
+  flex: none;
+  width: var(--control-nav);
+  padding: 0;
+}
 
 /* hero */
 .hero {
@@ -1323,7 +1329,7 @@ footer .brand {
   .iso .lbl {
     display: none;
   }
-  nav .wrap > .btn {
+  nav .wrap > .btn:not(.icon) {
     display: none;
   }
   .fig {
@@ -1562,6 +1568,11 @@ footer a::before,
   content: "";
   position: absolute;
   inset: min(0px, calc((100% - var(--hit)) / 2)) 0;
+}
+
+/* Narrower than 44px too, so its target also grows sideways. */
+.btn.icon::before {
+  inset: calc((100% - var(--hit)) / 2);
 }
 
 .legal {
@@ -1809,7 +1820,7 @@ footer ul,
   }
 
   /* The open list has its own. */
-  nav:has(.unfolded) .wrap > .btn {
+  nav:has(.unfolded) .wrap > .btn:not(.icon) {
     display: none;
   }
 }

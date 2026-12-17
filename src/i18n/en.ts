@@ -11,6 +11,7 @@ export const en = {
     language: "Language",
     skip: "Skip to content",
     error: "Something went wrong. Try again.",
+    theme: { light: "Switch to light theme", dark: "Switch to dark theme" },
   },
   nav: {
     label: "Main menu",
@@ -556,7 +557,6 @@ export const en = {
   },
   app: {
     signOut: "Sign out",
-    theme: { light: "Switch to light theme", dark: "Switch to dark theme" },
     steps: ["Workspace", "Connect GitHub", "Pick repos", "Scan"],
     stepsLabel: "Setup progress",
     workspace: {

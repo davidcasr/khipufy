@@ -1,0 +1,104 @@
+/* Theme button: a CRT monitor, shared by the app and the public site. It shows the theme it leads to:
+   in the dark theme the screen is on with a prompt (it leads to light); in the light theme the screen
+   is filled with a dot carved in the middle (it leads to dark). The state follows `data-theme` on
+   `html`, so the first paint is right even before React hydrates. Switching collapses the prompt to a
+   line and the line to a dot, or the reverse, in slow motion. */
+.crt {
+  --crt-speed: 4; /* Slow motion: 4 × 0.5s, picked by eye */
+  --crt-cut: var(--bg);
+  width: var(--icon);
+  height: var(--icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The dot and the line are "carved", so they take the button's own background. */
+.btn:hover .crt {
+  --crt-cut: var(--surface-raised);
+}
+
+.crt * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.crt .crt-prompt {
+  transition:
+    transform calc(var(--crt-speed) * 0.25s) ease-out calc(var(--crt-speed) * 0.3s),
+    opacity calc(var(--crt-speed) * 0.2s) ease calc(var(--crt-speed) * 0.3s);
+}
+
+[data-theme="light"] .crt .crt-prompt {
+  transform: scaleY(0);
+  opacity: 0;
+  transition:
+    transform calc(var(--crt-speed) * 0.18s) ease-in,
+    opacity calc(var(--crt-speed) * 0.12s) ease calc(var(--crt-speed) * 0.06s);
+}
+
+.crt .crt-screen {
+  fill: currentColor;
+  stroke: none;
+  opacity: 0;
+  transition: opacity calc(var(--crt-speed) * 0.2s) ease calc(var(--crt-speed) * 0.25s);
+}
+
+[data-theme="light"] .crt .crt-screen {
+  opacity: 1;
+  transition: opacity calc(var(--crt-speed) * 0.12s) ease;
+}
+
+.crt .crt-dot {
+  fill: var(--crt-cut);
+  stroke: none;
+  opacity: 0;
+  transform: scale(0);
+  transition:
+    opacity calc(var(--crt-speed) * 0.1s) ease,
+    transform calc(var(--crt-speed) * 0.1s) ease;
+}
+
+[data-theme="light"] .crt .crt-dot {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity calc(var(--crt-speed) * 0.15s) ease calc(var(--crt-speed) * 0.42s),
+    transform calc(var(--crt-speed) * 0.2s) cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--crt-speed) * 0.42s);
+}
+
+.crt .crt-scanline {
+  stroke: var(--crt-cut);
+  opacity: 0;
+}
+
+/* Only after a click, never on the first paint. */
+.crt[data-moved] .crt-scanline {
+  animation: crt-on calc(var(--crt-speed) * 0.5s) ease-in-out;
+}
+
+[data-theme="light"] .crt[data-moved] .crt-scanline {
+  animation-name: crt-off;
+}
+
+@keyframes crt-off {
+  0% { opacity: 0; transform: scaleX(1); }
+  25% { opacity: 1; transform: scaleX(1); }
+  85% { opacity: 1; transform: scaleX(0.06); }
+  100% { opacity: 0; transform: scaleX(0.06); }
+}
+
+@keyframes crt-on {
+  0% { opacity: 1; transform: scaleX(0.06); }
+  55% { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crt * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
