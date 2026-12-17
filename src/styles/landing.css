@@ -101,8 +101,14 @@ nav:has(.unfolded) {
 nav .wrap {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: var(--space-6);
   height: 64px;
+}
+/* Inside a group the controls sit closer than the groups do. */
+.nav-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 .brand {
   display: flex;
@@ -1303,7 +1309,7 @@ footer .brand {
   .iso .lbl {
     display: none;
   }
-  nav .wrap > .btn:not(.icon) {
+  nav .nav-acts {
     display: none;
   }
   .fig {
