@@ -5,6 +5,7 @@ import { DEVELOPER_PAGES, localePath, PRODUCT_PAGES, SITE_PAGES, type PageKey, t
 import { LanguageSwitch } from "./language-switch";
 import { Menu, type MenuGroup } from "./menu";
 import { PageArt, type ArtName } from "./page-art";
+import { ThemeSwitch } from "./theme-switch";
 
 type Props = { locale: Locale; page?: SitePath };
 type FooterLink = [name: string, href: string];
@@ -62,6 +63,7 @@ export function Nav({ locale, page = "" }: Props) {
           label={common.language}
           paths={{ en: localePath("en", page), es: localePath("es", page) }}
         />
+        <ThemeSwitch labels={common.theme} />
         <a className="sign-in" href={SIGN_IN}>
           {nav.signIn}
         </a>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getDictionary, localeKey, type Locale } from "@/i18n";
 import { fontClasses } from "@/lib/fonts";
 import { siteUrl } from "@/lib/site";
+import { THEME } from "@/lib/cookies";
 import { localePath, type SitePath } from "@/lib/site-pages";
 import { socialImage } from "@/lib/social-image";
 
@@ -42,10 +43,15 @@ export function landingMetadata(locale: Locale, { path: page = "", ...head }: He
 // Runs before paint so that a first visit from a Spanish browser does not flash the English page.
 const detectLocale = `try{var p=location.pathname,s=localStorage.getItem("${localeKey}");if((s==="es"||(!s&&(navigator.language||"").toLowerCase().indexOf("es")===0))&&p.indexOf("/es")!==0)location.replace("/es"+(p==="/"?"":p)+location.search+location.hash)}catch(e){}`;
 
+// Dark unless the visitor picked light with the theme button; never follows the system setting.
+const applyTheme = `try{if(/(?:^|; )${THEME}=light(?:;|$)/.test(document.cookie))document.documentElement.dataset.theme="light"}catch(e){}`;
+
 export function LandingDocument({ locale, children }: { locale: Locale; children: React.ReactNode }) {
   return (
-    <html lang={locale} className={fontClasses}>
+    // The theme script sets data-theme before React hydrates.
+    <html lang={locale} className={fontClasses} suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: applyTheme }} />
         {locale === "en" && <script dangerouslySetInnerHTML={{ __html: detectLocale }} />}
         <a className="skip" href="#main">
           {getDictionary(locale).common.skip}

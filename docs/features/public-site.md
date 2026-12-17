@@ -33,11 +33,13 @@ Spanish adds `/es` in front. All of them are static, and any other address under
 - **Nothing waits for a scroll.** Every section and every FAQ answer is visible on load, so a capture of the whole page shows all of it. Animations only add motion to what is already there.
 - **No prices.** The site says that it is free while in early access, on the sign-up page only.
 - **Menu:** on screens over 1000px, panels that open when the mouse is over them, or with a press on touch and keyboard. Under that width, one folded list. Moving the mouse away, Escape, a press outside or moving the focus out closes it. Without JavaScript, the footer has every link.
+- **Theme:** dark on every first visit, whatever the system setting. The CRT button next to EN/ES switches to light and saves the same `kf-theme` cookie as the app, so the choice follows the visitor across pages, reloads and into the app. The pages stay static: an inline script in [`document.tsx`](../../src/components/landing/document.tsx) applies the cookie before paint.
 - **GitHub** shows in the footer only with `NEXT_PUBLIC_SHOW_GITHUB=true`.
 
 ## Key files
 
 - [`chrome.tsx`](../../src/components/landing/chrome.tsx): menu groups and footer columns
+- [`theme-switch.tsx`](../../src/components/landing/theme-switch.tsx): the theme button of the site
 - [`menu.tsx`](../../src/components/landing/menu.tsx): how the menu opens and closes
 - [`site-page.tsx`](../../src/components/landing/site-page.tsx): template of the seven pages
 - [`site.ts`](../../src/lib/site.ts): contact address, YouTube channel and MCP command
