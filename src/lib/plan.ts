@@ -7,7 +7,7 @@ type App = Dictionary["app"];
 export type PlanStep = {
   text: string;
   /** Who to tell before taking the step. */
-  person: { id: string; name: string; active: boolean } | null;
+  person: { id: string; name: string; active: boolean; lastAt: string } | null;
   evidence: Evidence[];
 };
 

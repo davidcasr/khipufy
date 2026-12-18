@@ -7,7 +7,7 @@ import type { Demo } from "@/lib/demos";
 import { getGraph, isNodeId, targetsOf, type Graph, type GraphNode, type NodeKind } from "@/lib/graph";
 import { getExperts, getKnowledgeRisk, plain, type Expert, type Risk, type RiskRow } from "@/lib/people";
 import { getScope } from "@/lib/scope";
-import { Avatar, first, hrefOf, Icon, NodeChips, PageHead, percent, shortList, type Query } from "../ui";
+import { Avatar, workOf, first, hrefOf, Icon, NodeChips, PageHead, percent, shortList, type Query } from "../ui";
 
 type Text = Dictionary["app"]["experts"];
 
@@ -77,7 +77,7 @@ async function StatLine({ expert, locale }: { expert: Expert; locale: Locale }) 
   const { app } = await getText();
   return (
     <span className="hint mono">
-      {format(app.person.stats, expert)} · {formatAgo(expert.lastAt, locale)}
+      {workOf(expert, app.person)} · {formatAgo(expert.lastAt, locale)}
     </span>
   );
 }
@@ -87,7 +87,7 @@ async function ActivityNote({ expert, best }: { expert: Expert; best: boolean })
   return (
     <span className="hint status">
       <span className={`dot ${expert.active ? "success" : "warning"}`} />
-      {expert.active ? (best ? app.experts.first : app.common.active) : app.common.inactive}
+      {expert.owner ? app.experts.owner : expert.active ? (best ? app.experts.first : app.common.active) : app.common.inactive}
     </span>
   );
 }
@@ -112,9 +112,6 @@ function RiskMap({ rows, text, locale, base }: { rows: RiskRow[]; text: Text; lo
               <tr>
                 <th>{text.part}</th>
                 <th>{text.risk}</th>
-                <th>
-                  <abbr title={text.busFactorHint}>{text.busFactor}</abbr>
-                </th>
                 <th>{text.mainAuthor}</th>
                 <th>{text.lastActivity}</th>
                 <th>{text.people}</th>
@@ -136,12 +133,14 @@ function RiskMap({ rows, text, locale, base }: { rows: RiskRow[]; text: Text; lo
                     </span>
                     <span className="sr-only">: {text.reasons[r.risk]}</span>
                   </td>
-                  <td className="mono">{r.busFactor ?? "–"}</td>
                   <td>
                     {r.mainPersonId ? <Link href={`${base}/node/${r.mainPersonId}`}>{r.mainPerson}</Link> : "–"}
                     {r.mainPerson && !r.mainActive && <span className="hint"> · {text.gone}</span>}
                   </td>
-                  <td className="mono">{formatDate(r.mainLastAt, locale, "–")}</td>
+                  <td className="mono">
+                    {formatDate(r.mainLastAt, locale, "–")}
+                    {r.mainLastAt && <span className="hint"> · {formatAgo(r.mainLastAt, locale)}</span>}
+                  </td>
                   <td className="mono">{format(text.peopleOf, { active: r.activePeople, total: r.people })}</td>
                 </tr>
               ))}
@@ -183,15 +182,6 @@ export async function ExpertsScreen({ demo, query }: { demo: Demo | false; query
             </option>
           ))}
         </datalist>
-        <fieldset className="segmented">
-          <legend className="sr-only">{t.scopeLabel}</legend>
-          {keys.map((k) => (
-            <label key={k}>
-              <input type="radio" name="in" value={k} defaultChecked={k === kind} />
-              {t.scopes[k]}
-            </label>
-          ))}
-        </fieldset>
         <button className="btn primary">{t.submit}</button>
       </form>
 
@@ -226,8 +216,7 @@ export async function ExpertsScreen({ demo, query }: { demo: Demo | false; query
               <p className="muted">
                 {format(t.why, {
                   share: percent(best.share, locale),
-                  commits: best.commits,
-                  reviews: best.reviews,
+                  work: workOf(best, app.person),
                   when: formatAgo(best.lastAt, locale),
                 })}
               </p>

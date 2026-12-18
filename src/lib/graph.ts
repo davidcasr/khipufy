@@ -1,11 +1,12 @@
 import "server-only";
 import { format, type Dictionary } from "@/i18n";
-import { getText } from "@/i18n/request";
+import { getLocale, getText } from "@/i18n/request";
 import { oncePerScope, type Scope } from "./scope";
 
 export type Text2 = { en?: string; es?: string };
 /** Features also say the same without jargon, and the business rules behind them. */
-export type Summary = Text2 & { en_plain?: string; es_plain?: string; rules?: Text2[] };
+/** es_name: the name of a feature in Spanish, from scans after 18 Dec 2026. The name in the code stays in `name` of the row. */
+export type Summary = Text2 & { en_plain?: string; es_plain?: string; rules?: Text2[]; es_name?: string };
 export type NodeKind =
   | "service"
   | "repo"
@@ -89,7 +90,7 @@ export const isNodeId = (value: unknown): value is string => typeof value === "s
 
 /** Systems and product of a workspace, and how they connect. Read once per request. */
 export const getGraph = oncePerScope(async ({ client, workspaceId, repos }: Scope): Promise<Graph> => {
-  const [nodeRows, edgeRows, access] = await Promise.all([
+  const [nodeRows, edgeRows, access, locale] = await Promise.all([
     client
       .from("nodes")
       .select("id, kind, layer, name, repo_id, summary, props, confidence")
@@ -107,6 +108,7 @@ export const getGraph = oncePerScope(async ({ client, workspaceId, repos }: Scop
       .select("table_id, service_id, access, is_direct")
       .eq("workspace_id", workspaceId)
       .limit(MAX_ROWS),
+    getLocale(),
   ]);
   const repoNames = new Map(repos.map((repo) => [repo.id, repo.name]));
   const all = check(nodeRows);
@@ -120,7 +122,8 @@ export const getGraph = oncePerScope(async ({ client, workspaceId, repos }: Scop
       id: n.id,
       kind: n.kind,
       layer: n.layer,
-      name: n.name,
+      // A feature shows its name in the language of the page when the scan wrote one.
+      name: (locale === "es" && n.kind === "feature" && n.summary?.es_name) || n.name,
       repoId: n.repo_id,
       repo: n.repo_id ? (repoNames.get(n.repo_id) ?? null) : null,
       language: n.repo_id ? (languages.get(n.repo_id) ?? null) : null,
@@ -230,17 +233,33 @@ export const getSharedTables = oncePerScope(async (scope: Scope): Promise<Shared
     .sort((a, b) => b.directServices - a.directServices || b.writerRepos - a.writerRepos || a.name.localeCompare(b.name));
 });
 
-/** What knows about a node: a feature through its services, a table through whoever touches it. */
+/** Below this a link is a guess that someone has to check: it never names who breaks or who knows. */
+export const UNSURE = 0.6;
+
+/**
+ * What knows about a node: a feature through its services, a table through whoever touches it.
+ * Links under UNSURE are left out, so a shared repo that only might touch a table (infrastructure, say)
+ * does not bring its whole team into the experts of that table.
+ */
 export function systemsBehind(graph: Graph, id: string): string[] {
   const node = graph.nodes.get(id);
   if (!node) return [];
   if (isSystem(node)) return [id];
-  const around = graph.around.get(id) ?? [];
+  const around = (graph.around.get(id) ?? []).filter((e) => e.confidence >= UNSURE);
   if (node.kind === "domain") {
     return [...new Set(around.filter((e) => e.kind === "part_of").flatMap((e) => systemsBehind(graph, e.src)))];
   }
   const neighbors = around.map((e) => (e.src === id ? e.dst : e.src));
   return [...new Set(neighbors)].filter((other) => isSystem(graph.nodes.get(other)!));
+}
+
+/** The system that owns a table or publishes to a queue; a system owns itself. */
+export function ownerOf(graph: Graph, node: GraphNode): GraphNode | null {
+  if (isSystem(node)) return node;
+  const [edge] = (graph.around.get(node.id) ?? [])
+    .filter((e) => e.dst === node.id && (e.kind === "owns" || e.kind === "publishes"))
+    .sort((a, b) => b.confidence - a.confidence);
+  return (edge && graph.nodes.get(edge.src)) ?? null;
 }
 
 /** Labels for search lists: everything someone can pick, grouped by kind. */

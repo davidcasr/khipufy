@@ -14,7 +14,7 @@ import { getLayers } from "@/lib/layers";
 import { getScope } from "@/lib/scope";
 import { Chat } from "../chat";
 import { SEVERITY_TONE } from "./impact";
-import { EvidenceList, first, LayersCard, hrefOf, NodeChips, PageHead, PersonRow, relationText, summaryOf, type Query } from "../ui";
+import { EvidenceList, workOf, first, LayersCard, hrefOf, NodeChips, PageHead, PersonRow, relationText, summaryOf, type Query } from "../ui";
 
 type App = Dictionary["app"];
 type Source = { name: string; evidence: Evidence[] };
@@ -81,11 +81,11 @@ function readAnswer(answer: Answer, app: App, locale: Locale, base: string): Vie
         paths: [],
         body: best ? (
           <>
-            <p>{format(t.experts.best, { person: best.name, name, commits: best.commits, reviews: best.reviews })}</p>
+            <p>{format(t.experts.best, { person: best.name, name, work: workOf(best, app.person) })}</p>
             {others.length > 0 && <p>{t.experts.others}</p>}
             <div className="people-chips">
               {(others.length ? others : [best]).map((p) => (
-                <PersonRow key={p.id} person={p} base={base} note={format(app.person.stats, p)} />
+                <PersonRow key={p.id} person={p} base={base} note={workOf(p, app.person)} />
               ))}
             </div>
             <Link href={`${base}/experts?node=${answer.node.id}`} className="btn">

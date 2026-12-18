@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { format, type Dictionary, type Locale } from "@/i18n";
 import { getLocale, getText } from "@/i18n/request";
+import { formatDate } from "@/lib/dates";
 import type { Demo } from "@/lib/demos";
 import { getGraph, isNodeId, targetsOf, type Graph, type NodeKind, type Target } from "@/lib/graph";
 import { CHANGES, getImpact, type Change, type Hit, type Impact, type Severity } from "@/lib/impact";
@@ -63,7 +64,7 @@ function HitCard({ hit, app, locale, base }: { hit: Hit; app: App; locale: Local
 }
 
 /** The same steps the copied checklist has, with the person to tell and the lines to change. */
-function Plan({ steps, copy, app, base }: { steps: PlanStep[]; copy: string; app: App; base: string }) {
+function Plan({ steps, copy, app, base, locale }: { steps: PlanStep[]; copy: string; app: App; base: string; locale: Locale }) {
   const t = app.impact.plan;
   return (
     <section className="card list">
@@ -81,7 +82,7 @@ function Plan({ steps, copy, app, base }: { steps: PlanStep[]; copy: string; app
             {person && (
               <p className="hint">
                 {t.talk} <Link href={`${base}/node/${person.id}`}>{person.name}</Link>
-                {!person.active && ` · ${app.common.inactive}`}
+                {!person.active && ` · ${format(app.common.since, { date: formatDate(person.lastAt, locale) })}`}
               </p>
             )}
             {evidence.length > 0 && <EvidenceList list={evidence} />}
@@ -143,7 +144,7 @@ function Result({ impact, change, app, locale, base, demo }: { impact: Impact; c
         <section className="stack">
           {systems.length > 0 ? (
             <>
-              <Plan steps={steps} copy={planText(impact, change, steps, app)} app={app} base={base} />
+              <Plan steps={steps} copy={planText(impact, change, steps, app)} app={app} base={base} locale={locale} />
               <h2>{t.systemsTitle}</h2>
               <ul className="stack">
                 {systems.map((hit) => (

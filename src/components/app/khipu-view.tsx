@@ -7,6 +7,7 @@ import type { KhipuData } from "@/lib/map";
 import type { Risk } from "@/lib/people";
 import Link from "next/link";
 import { Details, relationsOf } from "./ecosystem-map";
+import { headlineOf } from "./headline";
 import { PersonRow } from "./ui";
 
 const RISK_DOT: Record<Risk, string> = { high: "danger", medium: "warning", low: "success" };
@@ -34,12 +35,6 @@ function Ask({ item, text, base }: { item: Takeaway; text: Dictionary["app"]["ma
       </div>
     </div>
   );
-}
-
-function headlineOf({ name, tables, people }: Takeaway, t: Dictionary["app"]["map"]["khipu"]["headline"]) {
-  if (tables === 0) return format(people === "gone" ? t.gone : t.alone, { name });
-  const words = people === "gone" ? t.bothGone : people ? t.both : t.direct;
-  return format(tables === 1 ? words.one : words.many, { name, count: tables });
 }
 
 /** Long names break after a dot, a dash or an underscore, not in the middle of a word. */

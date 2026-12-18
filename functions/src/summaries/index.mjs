@@ -39,6 +39,7 @@ const FeatureAnswer = z.object({
   features: z.array(
     z.object({
       key: z.string(),
+      es_name: z.string().optional().describe("The name of the feature in neutral Latin American Spanish, 1 to 4 words, sentence case."),
       summary: text.describe("What the feature does, for engineers. Two sentences at most."),
       plain: looseText.optional().describe(
         "The same for product, QA and support: what the customer or the company gets, step by step. Two or three sentences, without names of services, tables or technologies.",
@@ -63,9 +64,10 @@ const clip = (value, max) => (value.length > max ? `${value.slice(0, max - 1)}â€
 const cleanText = ({ en, es }) => ({ en: clip(en.trim(), 800), es: clip(es.trim(), 800) });
 
 /** One JSON value per feature: the technical text, the plain one and the rules (see nodes.summary). */
-function featureSummary({ summary, plain, rules = [] }) {
+function featureSummary({ summary, plain, rules = [], es_name }) {
   const { en: en_plain, es: es_plain } = isComplete(plain) ? cleanText(plain) : {};
-  return { ...cleanText(summary), en_plain, es_plain, rules: rules.filter(isComplete).slice(0, MAX_RULES).map(cleanText) };
+  const name = es_name?.trim() ? clip(es_name.trim(), 60) : undefined;
+  return { ...cleanText(summary), en_plain, es_plain, es_name: name, rules: rules.filter(isComplete).slice(0, MAX_RULES).map(cleanText) };
 }
 
 /** The facts of one scan, as plain lines. */

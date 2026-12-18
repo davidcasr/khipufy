@@ -5,7 +5,9 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import type { Dictionary } from "@/i18n";
 import { SECTIONS, SIDEBAR_ID, type Section } from "./sections";
-import { Icon } from "./ui";
+import Form from "next/form";
+import { NodeSearch, type SearchOption } from "./node-search";
+import { hrefOf, Icon } from "./ui";
 
 type Text = Dictionary["app"]["shell"];
 
@@ -50,4 +52,25 @@ export function AutoRefresh() {
     return () => clearInterval(timer);
   }, [router]);
   return null;
+}
+
+type JumpText = React.ComponentProps<typeof NodeSearch>["text"];
+
+/**
+ * Search of the top bar: goes straight to a service, table or feature. Questions have their own screen.
+ * Without JavaScript the typed text goes to Ask, which finds what it names.
+ */
+export function JumpTo({ base, options, text }: { base: string; options: SearchOption[]; text: JumpText }) {
+  const router = useRouter();
+  return (
+    <Form action={`${base}/ask`} className="jump" role="search">
+      <NodeSearch
+        options={options}
+        text={text}
+        shortcut="mod+k"
+        hideLabel
+        onPick={(option) => router.push(hrefOf(base, { id: option.id, kind: option.kind as Parameters<typeof hrefOf>[1]["kind"] }))}
+      />
+    </Form>
+  );
 }

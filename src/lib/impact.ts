@@ -1,5 +1,5 @@
 import "server-only";
-import { check, getEvidence, getGraph, isSystem, type Evidence, type Graph, type GraphEdge, type GraphNode } from "./graph";
+import { check, getEvidence, getGraph, isSystem, ownerOf, type Evidence, type Graph, type GraphEdge, type GraphNode } from "./graph";
 import { getContacts, type Expert } from "./people";
 import type { Scope } from "./scope";
 
@@ -53,14 +53,6 @@ function severityOf(change: Change, depth: number, confidence: number): Severity
  * A service answers for itself, a table has an owner, and a queue belongs to whoever publishes to it.
  * With several candidates the surest one wins, as in the table_access view.
  */
-function ownerOf(graph: Graph, node: GraphNode): GraphNode | null {
-  if (isSystem(node)) return node;
-  const [edge] = (graph.around.get(node.id) ?? [])
-    .filter((e) => e.dst === node.id && (e.kind === "owns" || e.kind === "publishes"))
-    .sort((a, b) => b.confidence - a.confidence);
-  return (edge && graph.nodes.get(edge.src)) ?? null;
-}
-
 type Row = { node_id: string; depth: number; confidence: number; via: string[]; path: string[] };
 
 /** What breaks when a node changes, who to tell and which features are at stake. */

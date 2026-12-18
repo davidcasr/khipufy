@@ -8,7 +8,7 @@ import { getGraph, isNodeId, type GraphNode, type TableState } from "@/lib/graph
 import { getNodeView, type NodeView, type Relation } from "@/lib/node";
 import { getPerson } from "@/lib/people";
 import { getScope, type Scope } from "@/lib/scope";
-import { Avatar, EvidenceList, Experts, hrefOf, LineSample, NodeChips, percent, relationText, summaryOf } from "../ui";
+import { Avatar, workOf, EvidenceList, Experts, hrefOf, LineSample, NodeChips, percent, relationText, summaryOf } from "../ui";
 
 type App = Dictionary["app"];
 type Props = { scope: Scope; app: App; locale: Locale };
@@ -223,7 +223,7 @@ async function PersonNode({ id, scope, app, locale }: Props & { id: string }) {
           <h1>{person.name}</h1>
           <p className="muted status">
             <span className={`dot ${person.active ? "success" : "warning"}`} />
-            {person.active ? app.common.active : app.common.inactive} · {format(t.stats, person)} · {formatAgo(person.lastAt, locale)}
+            {person.active ? app.common.active : app.common.inactive} · {workOf(person, t)} · {formatAgo(person.lastAt, locale)}
           </p>
         </div>
       </div>
@@ -243,7 +243,7 @@ async function PersonNode({ id, scope, app, locale }: Props & { id: string }) {
                       <span style={{ "--share": share } as React.CSSProperties} />
                     </span>
                     <span className="hint mono">
-                      {percent(share, locale)} · {format(t.stats, { commits, reviews })} · {formatAgo(lastAt, locale)}
+                      {percent(share, locale)} · {workOf({ commits, reviews }, t)} · {formatAgo(lastAt, locale)}
                     </span>
                   </span>
                 </Link>
