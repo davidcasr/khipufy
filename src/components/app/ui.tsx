@@ -169,7 +169,7 @@ export function LayersCard({ layers, t, base }: { layers: Layers; t: LayersText;
                 key={p.id}
                 person={p}
                 base={base}
-                note={[format(t.stats, p), !p.active && t.inactive].filter(Boolean).join(" · ")}
+                note={[workOf(p, t), !p.active && t.inactive].filter(Boolean).join(" · ")}
               />
             ))}
           </div>
@@ -180,6 +180,11 @@ export function LayersCard({ layers, t, base }: { layers: Layers; t: LayersText;
       </Row>
     </section>
   );
+}
+
+/** "60 commits · 3 reviews", without the reviews when there are none: the scan may not have read pull requests. */
+export function workOf(person: { commits: number; reviews: number }, text: { stats: string; commits: string }) {
+  return format(person.reviews > 0 ? text.stats : text.commits, person);
 }
 
 /** Address of a node. A feature opens in the feature list. */

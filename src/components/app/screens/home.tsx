@@ -10,6 +10,8 @@ import { getGraph } from "@/lib/graph";
 import { getInsights, type Insight } from "@/lib/insights";
 import { countPeople } from "@/lib/people";
 import { getScope, type Scope } from "@/lib/scope";
+import { getKhipu, type KhipuData } from "@/lib/map";
+import { headlineOf } from "../headline";
 import { Icon, Khipu, PageHead } from "../ui";
 
 type App = Dictionary["app"];
@@ -65,6 +67,60 @@ function EmptyHome({ scope, app }: { scope: Scope; app: App }) {
   );
 }
 
+/** The finding the khipu leads with, told in full: what, who to ask and where to go next. */
+function TopFinding({ khipu, app, base }: { khipu: KhipuData; app: App; base: string }) {
+  const item = khipu.takeaways[0];
+  const cord = item && khipu.pendants.find((p) => p.id === item.id);
+  if (!item || !cord) return null;
+  const t = app.home;
+  const tables = cord.data.filter((k) => k.state === "direct");
+  const contact = item.contact;
+  const [href, label] = tables[0]
+    ? [`${base}/impact?node=${tables[0].id}&change=rename`, format(t.topImpact, { name: tables[0].name })]
+    : [`${base}/node/${item.id}`, format(t.topOpen, { name: item.name })];
+  return (
+    <section className="card top-finding" aria-labelledby="top-finding">
+      <p className="label">{t.top}</p>
+      <h2 id="top-finding">{headlineOf(item, app.map.khipu.headline)}</h2>
+      <dl className="top-facts">
+        {tables.length > 0 && (
+          <div>
+            <dt className="label">{t.topTables}</dt>
+            <dd className="mono">{tables.map((k) => k.name).join(", ")}</dd>
+          </div>
+        )}
+        <div>
+          <dt className="label">{t.topContact}</dt>
+          <dd>
+            {contact ? (
+              <>
+                <Link href={`${base}/node/${contact.id}`}>{contact.name}</Link>
+                <span className="hint">{contact.via ? format(app.map.khipu.contact.near, { name: contact.via }) : app.map.khipu.contact.best}</span>
+              </>
+            ) : (
+              <span className="muted">{app.map.khipu.contact.nobody}</span>
+            )}
+          </dd>
+        </div>
+        {cord.features > 0 && (
+          <div>
+            <dt className="label">{t.topStake}</dt>
+            <dd>{format(t.topFeatures, { count: cord.features })}</dd>
+          </div>
+        )}
+      </dl>
+      <div className="actions">
+        <Link href={href} className="btn primary">
+          {label}
+        </Link>
+        <Link href={`${base}/map`} className="btn">
+          {t.topMap}
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 export async function HomeScreen({ demo }: { demo: Demo | false }) {
   const scope = await getScope(demo);
   const [{ app }, locale, graph] = await Promise.all([getText(), getLocale(), getGraph(scope)]);
@@ -72,7 +128,7 @@ export async function HomeScreen({ demo }: { demo: Demo | false }) {
   if (!demo && !scope.github) redirect("/app/connect");
   if (graph.nodes.size === 0) return <EmptyHome scope={scope} app={app} />;
 
-  const [people, insights, session] = await Promise.all([countPeople(scope), getInsights(scope), demo ? null : getSession()]);
+  const [people, insights, session, khipu] = await Promise.all([countPeople(scope), getInsights(scope), demo ? null : getSession(), getKhipu(scope)]);
   const { base, name } = scope;
   const t = app.home;
   const firstName = session?.user?.name?.split(" ")[0];
@@ -90,34 +146,22 @@ export async function HomeScreen({ demo }: { demo: Demo | false }) {
     examples.feature && format(app.ask.examples.explain, { name: examples.feature.name }),
     examples.service && format(app.ask.examples.experts, { name: examples.service.name }),
   ].filter((q) => q !== undefined);
-  const cases = [
-    { key: "impact", example: examples.table?.name, href: `${base}/impact` },
-    { key: "features", example: examples.feature?.name, href: `${base}/features` },
-    { key: "experts", example: examples.service?.name, href: `${base}/experts` },
-    { key: "map", example: format(t.counts.services, { count: count("service") }), href: `${base}/map` },
-  ] as const;
+  // What the top finding already says is not repeated below it.
+  const top = khipu.takeaways[0];
+  const told = new Set(top ? [top.id, ...(khipu.pendants.find((p) => p.id === top.id)?.data.filter((k) => k.state === "direct").map((k) => k.id) ?? [])] : []);
+  const rest = insights.filter((i) => !("id" in i) || !told.has(i.id));
 
   return (
     <>
-      <PageHead
-        title={!demo && firstName ? format(t.hello, { name: firstName }) : name}
-        lead={
-          <>
-            {demo && <>{app.demo.examples[demo].lead} </>}
-            <span className="mono counts">{counts.map(([text, value]) => format(text, { count: value.toLocaleString(locale) })).join(" · ")}</span>
-          </>
-        }
-      >
-        <Link href={`${base}/map`} className="btn">
-          {app.common.openMap}
-        </Link>
-      </PageHead>
+      <PageHead title={!demo && firstName ? format(t.hello, { name: firstName }) : name} lead={demo ? app.demo.examples[demo].lead : undefined} />
+
+      <TopFinding khipu={khipu} app={app} base={base} />
 
       <section className="card ask-card">
         <Form action={`${base}/ask`} className="ask-line">
           <Icon name="ask" />
           <input name="q" type="search" aria-label={app.ask.label} placeholder={format(t.ask, { name })} maxLength={300} required autoComplete="off" />
-          <button className="btn primary">{app.ask.submit}</button>
+          <button className="btn">{app.ask.submit}</button>
         </Form>
         <ul className="chips">
           {questions.map((question) => (
@@ -130,27 +174,14 @@ export async function HomeScreen({ demo }: { demo: Demo | false }) {
         </ul>
       </section>
 
-      <ul className="cases">
-        {cases.map(({ key, example, href }) => (
-          <li key={key}>
-            <Link href={href} className="card case">
-              <Icon name={key} />
-              <span className="title">{t.cases[key].title}</span>
-              <span className="muted">{t.cases[key].text}</span>
-              {example && <span className="hint mono">{example}</span>}
-            </Link>
-          </li>
-        ))}
-      </ul>
-
       <section className="card list">
         <div className="split list-head">
-          <h2>{t.insights}</h2>
+          <h2>{top ? t.more : t.insights}</h2>
           <p className="hint mono">{t.insightsHint}</p>
         </div>
-        {insights.length === 0 && <p className="empty">{t.noInsights}</p>}
+        {rest.length === 0 && <p className="empty">{t.noInsights}</p>}
         <ul>
-          {insights.map((insight) => {
+          {rest.map((insight) => {
             const { title, detail, kind, dot, href } = readInsight(insight, app, base);
             return (
               <li key={title}>
@@ -167,6 +198,7 @@ export async function HomeScreen({ demo }: { demo: Demo | false }) {
           })}
         </ul>
       </section>
+      <p className="hint mono counts">{counts.map(([text, value]) => format(text, { count: value.toLocaleString(locale) })).join(" · ")}</p>
       {demo && <p className="hint">{app.demo.examples[demo].credit}</p>}
     </>
   );

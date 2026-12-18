@@ -72,6 +72,7 @@ const repoAnswer = {
 
 const featureAnswer = (key) => ({
   key,
+  es_name: " Registro de pedidos ",
   summary: { en: "From checkout.", es: "Desde checkout." },
   plain: { en: "The customer buys the cart.", es: "El cliente compra el carrito." },
   rules: [{ en: "No Spanish" }, ...Array.from({ length: 6 }, (_, i) => ({ en: `Rule ${i}`, es: `Regla ${i}` }))],
@@ -116,6 +117,7 @@ test("summaries of the repo and its features, without plumbing or repeated names
   const [{ summary }] = features.features;
   assert.equal(summary.en, "From checkout.");
   assert.equal(summary.es_plain, "El cliente compra el carrito.");
+  assert.equal(summary.es_name, "Registro de pedidos");
   assert.deepEqual(summary.rules.map((r) => r.en), ["Rule 0", "Rule 1", "Rule 2", "Rule 3"]);
   assert.match(prompts[0], /Features already known in this company: Pago con tarjeta/);
   assert.match(prompts[0], /Domains already known in this company: Orders/);

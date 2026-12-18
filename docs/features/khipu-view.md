@@ -23,7 +23,7 @@ Picking a system or a row opens the same details as the map, with the files behi
 
 - **Order of the cords:** high risk first, then the ones that reach more tables without their owner, then by name.
 - **Which data gets a row:** what two or more systems use, without counting the ones that only create it, or what someone reaches without its owner. At most 8 rows, the ones with direct access first. A note under the drawing counts the rest.
-- **A short cord without knots** is a system that shares no data.
+- **A short cord without knots** is a system that shares no data. By default the drawing hides them behind a checkbox, "Only systems that share data", which counts how many are left.
 - **One knot per thing.** A table that a service reads and writes is one knot. Direct access wins, and using it wins over creating it. The knot shows the confidence of that link.
 - **What to look at first:** systems with direct access, that nobody active knows, or with high [knowledge risk](graph-queries.md). The ones with a problem of data and another of people come first.
 - **Risk:** the drawing only shows the high one. The details of each system show any.

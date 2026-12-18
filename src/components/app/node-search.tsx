@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 export type SearchOption = {
   id: string;
@@ -19,6 +19,7 @@ type Text = {
   move: string;
   pick: string;
   close: string;
+  keys: { move: string; pick: string; close: string; jump: string; jumpMac: string };
 };
 
 /** Shown at most, so a big graph keeps the list short: typing narrows it. */
@@ -31,16 +32,28 @@ const linksOf = (text: string, count: number) =>
  * A combobox over the graph's nodes. It sends `node` (the id) once one is picked and `q` (the text)
  * always, so the form still works without JavaScript: the server resolves `q` to a node.
  */
+const noSubscribe = () => () => {};
+/** Macs show ⌘K. The server, which cannot know, renders Ctrl K. */
+const onMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
+
 export function NodeSearch({
   options,
   selected,
   query,
   text,
+  shortcut = "/",
+  hideLabel = false,
+  onPick,
 }: {
   options: SearchOption[];
   selected?: string;
   query?: string;
   text: Text;
+  /** "/" alone, or Ctrl+K (⌘K on a Mac) for the search of the top bar. */
+  shortcut?: "/" | "mod+k";
+  hideLabel?: boolean;
+  /** Called once a row is picked, for a search that goes somewhere instead of filling a form. */
+  onPick?: (option: SearchOption) => void;
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -49,6 +62,7 @@ export function NodeSearch({
   const [picked, setPicked] = useState(start?.id ?? "");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  const mac = useSyncExternalStore(noSubscribe, onMac, () => false);
 
   const results = useMemo(() => {
     const q = value.trim().toLowerCase();
@@ -82,29 +96,31 @@ export function NodeSearch({
     return [...byGroup];
   }, [results]);
 
-  // "/" focuses the search from anywhere on the page, as in most search fields.
+  // "/" focuses the search from anywhere on the page, as in most search fields; Ctrl+K works even inside a field.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
-      if (
-        e.key !== "/" ||
-        e.metaKey ||
-        e.ctrlKey ||
-        e.altKey ||
-        target.closest("input, textarea, select, [contenteditable]")
-      )
-        return;
+      const hit =
+        shortcut === "mod+k"
+          ? e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey) && !e.altKey
+          : e.key === "/" &&
+            !e.metaKey &&
+            !e.ctrlKey &&
+            !e.altKey &&
+            !target.closest("input, textarea, select, [contenteditable]");
+      if (!hit) return;
       e.preventDefault();
       input.current?.focus();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, []);
+  }, [shortcut]);
 
   const pick = (option: SearchOption) => {
     setValue(option.name);
     setPicked(option.id);
     setOpen(false);
+    onPick?.(option);
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -131,7 +147,7 @@ export function NodeSearch({
 
   return (
     <div className="node-search">
-      <label htmlFor={`${id}-input`} className="label">
+      <label htmlFor={`${id}-input`} className={hideLabel ? "sr-only" : "label"}>
         {text.label}
       </label>
       <div className="node-search-field">
@@ -166,7 +182,7 @@ export function NodeSearch({
           onBlur={() => setOpen(false)}
           onKeyDown={onKeyDown}
         />
-        <kbd aria-hidden="true">/</kbd>
+        <kbd aria-hidden="true">{shortcut === "/" ? "/" : mac ? text.keys.jumpMac : text.keys.jump}</kbd>
       </div>
       <input type="hidden" name="node" value={picked} />
       <div className="node-search-menu" hidden={!showList}>
@@ -220,13 +236,13 @@ export function NodeSearch({
         </p>
         <p className="hint node-search-keys" aria-hidden="true">
           <span>
-            <kbd>↑↓</kbd> {text.move}
+            <kbd>{text.keys.move}</kbd> {text.move}
           </span>
           <span>
-            <kbd>Enter</kbd> {text.pick}
+            <kbd>{text.keys.pick}</kbd> {text.pick}
           </span>
           <span>
-            <kbd>Esc</kbd> {text.close}
+            <kbd>{text.keys.close}</kbd> {text.close}
           </span>
         </p>
       </div>

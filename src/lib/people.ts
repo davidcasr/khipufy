@@ -1,5 +1,5 @@
 import "server-only";
-import { check, getGraph, inParts, MAX_ROWS, systemsBehind } from "./graph";
+import { check, getGraph, inParts, MAX_ROWS, ownerOf, systemsBehind } from "./graph";
 import { oncePerScope, type Scope } from "./scope";
 
 export type Risk = "high" | "medium" | "low";
@@ -29,6 +29,8 @@ export type Expert = {
   lastAt: string;
   active: boolean;
   via: string[];
+  /** The person Impact names for the owner of what was asked: they go first everywhere. */
+  owner?: boolean;
 };
 
 const RISK_ORDER: Record<Risk, number> = { high: 0, medium: 1, low: 2 };
@@ -102,9 +104,20 @@ async function expertsOn(scope: Scope, systemIds: string[], limit: number) {
   return { people: ranked.length, experts: top.map((p) => ({ ...p, name: names.get(p.id) ?? "" })) as Expert[] };
 }
 
-/** Who knows a node: a service directly, anything else through the services behind it. */
+/**
+ * Who knows a node: a service directly, anything else through the services behind it.
+ * The contact of its owner goes first, the same person Impact says to talk to, so no two screens disagree.
+ */
 export async function getExperts(scope: Scope, nodeId: string, limit = 8) {
-  return expertsOn(scope, systemsBehind(await getGraph(scope), nodeId), limit);
+  const graph = await getGraph(scope);
+  const node = graph.nodes.get(nodeId);
+  const owner = node ? ownerOf(graph, node) : null;
+  const found = await expertsOn(scope, systemsBehind(graph, nodeId), limit);
+  const contact = owner ? (await getContacts(scope, [owner.id])).get(owner.id) : undefined;
+  if (!contact) return found;
+  const listed = found.experts.find((e) => e.id === contact.id);
+  const first: Expert = { ...(listed ?? contact), owner: true };
+  return { ...found, experts: [first, ...found.experts.filter((e) => e.id !== contact.id)].slice(0, limit) };
 }
 
 /** Who to talk to about each system: whoever knows it best, and active people first. */

@@ -7,7 +7,7 @@ After a scan, a Bedrock model describes the service in English and Spanish and p
 1. The scan is already saved. From here on, a failure leaves the graph of the rules untouched.
 2. `model_budget_left` says how much can still be spent. At zero, nothing runs.
 3. The first call sends facts about the repository and receives its summary and up to 5 features, each with the facts that show it. The code drops the technical ones, joins repeated names and computes the confidence. `apply_summaries` stores them.
-4. The second call rewrites the summary of those features, using every service that implements each one and its connections. It also writes the same in plain words, plus up to 4 business rules, for the product view. `apply_feature_summaries` stores it.
+4. The second call rewrites the summary of those features, using every service that implements each one and its connections. It also writes the same in plain words, plus up to 4 business rules, for the product view, and a Spanish name for the feature (`es_name`) that the app shows in Spanish. Features scanned before it keep their English name until the next scan. `apply_feature_summaries` stores it.
 
 The model receives names of tables, services and queues, up to 200 file paths and 4,000 characters of the README. It never receives source code ([decision 0005](../decisions/0005-find-connections-with-rules.md)).
 

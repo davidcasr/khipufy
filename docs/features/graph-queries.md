@@ -33,6 +33,9 @@ All of them respect row level security: each caller sees their own workspaces an
 - The app computes its expert lists from `expertise` and does not call `experts()` yet.
 - A person is active with any activity in the last 180 days.
 - A repository is known through its service, a feature through the services that implement it, and a domain through its features.
+- **Only sure links bring people.** A table is known through the services that reach it with a confidence of 0.60 or more. Before, a shared infrastructure repository with unsure links brought 70+ people to any table.
+- **The owner's contact goes first** in the people list of a node, so People, Impact and the chat name the same person to start with.
+- Screens count commits, and reviews only when there are some.
 
 **Knowledge risk**
 
