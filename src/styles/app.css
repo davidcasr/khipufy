@@ -289,8 +289,14 @@ select {
   border-radius: var(--radius-md);
   background: var(--bg);
   color: var(--text);
-  /* Below 16px, phones zoom in on focus. */
-  font-size: var(--text-md);
+  font-size: var(--text-ui);
+}
+
+/* Below 16px, touch browsers zoom in on focus. */
+@media (pointer: coarse) {
+  .input {
+    font-size: var(--text-md);
+  }
 }
 
 .input[aria-invalid] {

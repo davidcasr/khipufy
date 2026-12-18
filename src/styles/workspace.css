@@ -283,9 +283,17 @@
   font-size: var(--text-sm);
 }
 
+/* Text fields use the size of buttons. */
+.ask-line input,
+.big-search input {
+  font-size: var(--text-ui);
+}
+
 /* Under 16px, touch browsers zoom in on focus. */
 @media (pointer: coarse) {
-  .searchbar input {
+  .searchbar input,
+  .ask-line input,
+  .big-search input {
     font-size: var(--text-md);
   }
 }
@@ -655,7 +663,6 @@ a.chip::before,
 
 .ask-line input {
   min-height: var(--control-md);
-  font-size: var(--text-lg);
 }
 
 .cases {
@@ -1265,8 +1272,14 @@ a.chip::before,
   outline: 0;
   background: none;
   color: var(--text);
-  /* Below 16px, phones zoom in on focus. */
-  font: 400 var(--text-md) / 24px var(--font-sans);
+  font: 400 var(--text-ui) / 24px var(--font-sans);
+}
+
+/* Below 16px, touch browsers zoom in on focus. */
+@media (pointer: coarse) {
+  .node-search-field input {
+    font-size: var(--text-md);
+  }
 }
 
 .node-search-field input::placeholder {
@@ -1722,6 +1735,30 @@ a.chip::before,
   z-index: 1;
 }
 
+/* The chat fills the screen, so the composer sits at the foot of the window
+   even when the conversation is short. */
+.screen:has(> * > .chat) {
+  align-content: stretch;
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+}
+
+.chat > * {
+  min-width: 0;
+}
+
+.chat > .question-bubble {
+  align-self: flex-end;
+}
+
+.chat > .composer {
+  margin-top: auto;
+}
+
 /* Covers the gap below it, so the answer doesn't show under the composer. */
 .talk .composer::after {
   content: "";
@@ -1824,10 +1861,6 @@ a.chip::before,
   height: var(--control-lg);
   padding: 0 var(--space-4);
   border: 1px solid var(--border-strong);
-}
-
-.big-search input {
-  font-size: var(--text-md);
 }
 
 .expert {

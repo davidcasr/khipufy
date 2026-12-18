@@ -127,7 +127,8 @@ td code, .pair { white-space: nowrap; }
 .btn.bar-size { height: var(--control-nav); padding: 0 14px; }
 .btn::before, .sidebar nav a::before { content: ""; position: absolute; inset: min(0px, calc((100% - var(--hit)) / 2)) 0; }
 .btn.show::before { outline: 1px dashed var(--text-muted); }
-.input { height: var(--control-md); padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg); color: var(--text); font: 400 16px var(--font-sans); }
+.input { height: var(--control-md); padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg); color: var(--text); font: 400 14px var(--font-sans); }
+@media (pointer: coarse) { .input { font-size: 16px; } }
 .input::placeholder { color: var(--text-muted); }
 /* Wrapper: draws the chevron with a token color. */
 .select {
@@ -327,6 +328,29 @@ td code, .pair { white-space: nowrap; }
 pre { margin: 0; overflow-x: auto; }
 pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 .cover { width: 100%; height: auto; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+/* Samples of each control in the "Controles" table, at their real size. */
+.controls td:nth-child(2) { min-width: 240px; }
+.controls td:nth-child(2) > * { vertical-align: middle; }
+.btn svg { width: var(--icon); height: var(--icon); }
+.btn.bar-narrow { height: var(--control-nav); padding: 0 var(--space-3); font-size: 13px; }
+.btn.icon-only { width: var(--control-nav); height: var(--control-nav); padding: 0; justify-content: center; }
+.btn.map-option { height: var(--control-sm); padding: 0 var(--space-3); font: 400 13px/20px var(--font-sans); }
+.btn.lg { height: 44px; padding: 0 18px; font-size: 15px; }
+.btn.form { height: var(--control-lg); padding: 0 18px; font-size: 15px; }
+.lang { display: inline-flex; height: var(--control-nav); padding: 2px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); }
+.lang span { display: inline-flex; align-items: center; padding: 0 10px; border-radius: var(--radius-sm); color: var(--text-muted); font: 500 13px var(--font-mono); }
+.lang [aria-current] { background: var(--inverse); color: var(--on-inverse); }
+.option { position: relative; display: inline-flex; align-items: center; gap: var(--space-2); height: var(--control-md); padding: 0 var(--space-4); border: 1px solid var(--border-strong); border-radius: var(--radius-md); font-size: 15px; cursor: pointer; }
+.option:has(:checked) { border-color: var(--text); background: var(--surface-raised); }
+.option input { width: var(--icon); height: var(--icon); margin: 0; accent-color: var(--inverse); }
+.picker { display: grid; width: 208px; padding: var(--space-1); border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--surface-raised); }
+.picker span { display: flex; align-items: center; min-height: var(--control-nav); padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); font: 400 14px/20px var(--font-sans); }
+.picker .on { background: var(--border-strong); }
+.picker svg { width: var(--icon); height: var(--icon); margin-left: auto; }
+.field-lg { width: 220px; height: var(--control-lg); padding: 0 var(--space-4); border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); color: var(--text); font: 400 16px var(--font-sans); }
+.field-lg::placeholder { color: var(--text-muted); }
+.chip.question { min-height: var(--control-nav); padding: var(--space-1) var(--space-3); font: 400 13px/20px var(--font-sans); }
+.bar { display: flex; align-items: center; gap: var(--space-2); height: 64px; padding: 0 var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); font: 600 20px/28px var(--font-sans); letter-spacing: -0.04em; }
 </style>
 </head>
 <body>
@@ -539,26 +563,27 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
   position: absolute;
   inset: min(0px, calc((100% - var(--hit)) / 2)) 0;
 }</code></pre>
-<div class="table" tabindex="0"><table>
-<thead><tr><th>Control</th><th>Alto visible</th><th>Letra</th><th>Padding lateral</th><th>Radio</th></tr></thead>
+<p>La columna "Muestra" dibuja cada control a su tamaño real, con los tokens del tema que esté activo.</p>
+<div class="table" tabindex="0"><table class="controls">
+<thead><tr><th>Control</th><th>Muestra</th><th>Alto visible</th><th>Letra</th><th>Padding lateral</th><th>Radio</th></tr></thead>
 <tbody>
-<tr><td>Botón de la app</td><td>40px, <code>control-md</code></td><td>14px, 500</td><td>16px, <code>space-4</code></td><td><code>radius-md</code></td></tr>
-<tr><td>Botón dentro de una tabla</td><td>32px, <code>control-sm</code></td><td>13px, 500</td><td>12px, <code>space-3</code></td><td><code>radius-md</code></td></tr>
-<tr><td>Botón de la barra superior</td><td>36px, <code>control-nav</code></td><td>14px, 500</td><td>14px</td><td><code>radius-md</code></td></tr>
-<tr><td>Botón de la barra de la app, hasta 600px de ancho</td><td>36px, <code>control-nav</code></td><td>13px, 500</td><td>12px, <code>space-3</code></td><td><code>radius-md</code></td></tr>
-<tr><td>Selector EN/ES</td><td>36px, <code>control-nav</code></td><td>13px mono, 500</td><td>2px por fuera, 10px por opción</td><td><code>radius-md</code>, opción <code>radius-sm</code></td></tr>
-<tr><td>Botón de tema (app y sitio público)</td><td>36 × 36px, <code>control-nav</code></td><td>Ícono de 16px, <code>icon</code></td><td>Ninguno; táctil de 44 × 44px</td><td><code>radius-md</code></td></tr>
-<tr><td>Campo de texto</td><td>40px, <code>control-md</code></td><td>16px</td><td>12px, <code>space-3</code></td><td><code>radius-md</code></td></tr>
-<tr><td>Dropdown (<code>.select</code>)</td><td>40px, <code>control-md</code></td><td>14px; 13px mono para nombres de nodos; 16px hasta 600px de ancho</td><td>12px, <code>space-3</code>; flecha de 16px, <code>icon</code></td><td><code>radius-md</code></td></tr>
-<tr><td>Opción de un dropdown</td><td>36px, <code>control-nav</code>; fila de 44px, <code>hit</code>, en pantallas táctiles</td><td>14px, o 13px mono para nombres de nodos</td><td>8px, <code>space-2</code></td><td><code>radius-sm</code></td></tr>
-<tr><td>Opción (radio)</td><td>40px, <code>control-md</code></td><td>15px</td><td>16px, <code>space-4</code></td><td><code>radius-md</code></td></tr>
-<tr><td>Opción en la barra del mapa</td><td>32px, <code>control-sm</code>, como los botones de zoom</td><td>13px, <code>small</code></td><td>12px, <code>space-3</code></td><td><code>radius-md</code></td></tr>
-<tr><td>Botones del hero (landing), <code>.btn.lg</code></td><td>44px, <code>control-hero</code></td><td>15px, 500</td><td>18px, <code>pad-hero</code></td><td><code>radius-md</code></td></tr>
-<tr><td>Botón del formulario (landing)</td><td>48px, <code>control-lg</code></td><td>15px, 500</td><td>18px</td><td><code>radius-md</code></td></tr>
-<tr><td>Campo del formulario (landing)</td><td>48px</td><td>16px</td><td>16px</td><td>10px, <code>radius-field</code></td></tr>
-<tr><td>Chip de pregunta (landing)</td><td>36px, <code>control-nav</code></td><td>13px</td><td>12px</td><td>Completo</td></tr>
-<tr><td>Chip de nodo</td><td>Según su texto</td><td>12px mono</td><td>8px, <code>space-2</code></td><td><code>radius-full</code></td></tr>
-<tr><td>Barra superior</td><td>64px</td><td>Nombre de 20px, logo de 28px</td><td>Alineada con el contenido</td><td>Ninguno</td></tr>
+<tr><td>Botón de la app</td><td><button class="btn primary" type="button">Preguntar</button> <button class="btn" type="button">Analizar</button></td><td>40px, <code>control-md</code></td><td>14px, 500</td><td>16px, <code>space-4</code></td><td><code>radius-md</code></td></tr>
+<tr><td>Botón dentro de una tabla</td><td><button class="btn small" type="button">Ver</button></td><td>32px, <code>control-sm</code></td><td>13px, 500</td><td>12px, <code>space-3</code></td><td><code>radius-md</code></td></tr>
+<tr><td>Botón de la barra superior</td><td><button class="btn bar-size" type="button">Iniciar sesión</button></td><td>36px, <code>control-nav</code></td><td>14px, 500</td><td>14px</td><td><code>radius-md</code></td></tr>
+<tr><td>Botón de la barra de la app, hasta 600px de ancho</td><td><button class="btn bar-narrow" type="button">Iniciar sesión</button></td><td>36px, <code>control-nav</code></td><td>13px, 500</td><td>12px, <code>space-3</code></td><td><code>radius-md</code></td></tr>
+<tr><td>Selector EN/ES</td><td><span class="lang" role="group" aria-label="Ejemplo de idioma"><span>EN</span><span aria-current="true">ES</span></span></td><td>36px, <code>control-nav</code></td><td>13px mono, 500</td><td>2px por fuera, 10px por opción</td><td><code>radius-md</code>, opción <code>radius-sm</code></td></tr>
+<tr><td>Botón de tema (app y sitio público)</td><td><button class="btn icon-only" type="button" aria-label="Ejemplo de botón de tema"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2.5" width="12" height="8.5" rx="1.5"/><path d="M5.5 13.5h5M8 11v2.5"/></svg></button></td><td>36 × 36px, <code>control-nav</code></td><td>Ícono de 16px, <code>icon</code></td><td>Ninguno; táctil de 44 × 44px</td><td><code>radius-md</code></td></tr>
+<tr><td>Campo de texto</td><td><input class="input" aria-label="Ejemplo de campo de texto" placeholder="Qué se rompe si renombro…"></td><td>40px, <code>control-md</code></td><td>14px, como los botones y el dropdown; 16px en pantallas táctiles</td><td>12px, <code>space-3</code></td><td><code>radius-md</code></td></tr>
+<tr><td>Dropdown (<code>.select</code>)</td><td><span class="select"><select aria-label="Ejemplo de dropdown"><option>renombro</option><option>elimino</option></select></span></td><td>40px, <code>control-md</code></td><td>14px; 13px mono para nombres de nodos; 16px hasta 600px de ancho</td><td>12px, <code>space-3</code>; flecha de 16px, <code>icon</code></td><td><code>radius-md</code></td></tr>
+<tr><td>Opción de un dropdown</td><td><span class="picker" aria-hidden="true"><span class="on">renombro<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.5 3.5 3.5L13 5"/></svg></span><span>elimino</span></span></td><td>36px, <code>control-nav</code>; fila de 44px, <code>hit</code>, en pantallas táctiles</td><td>14px, o 13px mono para nombres de nodos</td><td>8px, <code>space-2</code></td><td><code>radius-sm</code></td></tr>
+<tr><td>Opción (radio)</td><td><label class="option"><input type="radio" name="sample-radio" checked>English</label> <label class="option"><input type="radio" name="sample-radio">Español</label></td><td>40px, <code>control-md</code></td><td>15px</td><td>16px, <code>space-4</code></td><td><code>radius-md</code></td></tr>
+<tr><td>Opción en la barra del mapa</td><td><button class="btn map-option" type="button">Servicios</button></td><td>32px, <code>control-sm</code>, como los botones de zoom</td><td>13px, <code>small</code></td><td>12px, <code>space-3</code></td><td><code>radius-md</code></td></tr>
+<tr><td>Botones del hero (landing), <code>.btn.lg</code></td><td><button class="btn primary lg" type="button">Ver la demo</button></td><td>44px, <code>control-hero</code></td><td>15px, 500</td><td>18px, <code>pad-hero</code></td><td><code>radius-md</code></td></tr>
+<tr><td>Botón del formulario (landing)</td><td><button class="btn primary form" type="button">Unirme</button></td><td>48px, <code>control-lg</code></td><td>15px, 500</td><td>18px</td><td><code>radius-md</code></td></tr>
+<tr><td>Campo del formulario (landing)</td><td><input class="field-lg" type="email" aria-label="Ejemplo de campo del formulario" placeholder="tu@empresa.com"></td><td>48px</td><td>16px</td><td>16px</td><td>10px, <code>radius-field</code></td></tr>
+<tr><td>Chip de pregunta (landing)</td><td><span class="chip question">¿Quién conoce checkout?</span></td><td>36px, <code>control-nav</code></td><td>13px</td><td>12px</td><td>Completo</td></tr>
+<tr><td>Chip de nodo</td><td><span class="chip"><span class="dot" style="background:var(--warning)"></span>billing-svc</span></td><td>Según su texto</td><td>12px mono</td><td>8px, <code>space-2</code></td><td><code>radius-full</code></td></tr>
+<tr><td>Barra superior</td><td><div class="bar"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="var(--text)"/><path d="M10 8.5V23.5M10 17.5L20 9M14 14.1L20 23" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="9" r="3" fill="var(--bg)"/><circle cx="20" cy="23" r="3" fill="var(--bg)"/><circle cx="10" cy="17.5" r="3" fill="var(--bg)"/></svg><span>khipufy</span></div></td><td>64px</td><td>Nombre de 20px, logo de 28px</td><td>Alineada con el contenido</td><td>Ninguno</td></tr>
 </tbody></table></div>
 <p>En la app, hasta 440px de ancho y con un botón de acción en la barra, la marca muestra solo el ícono para que todo quede en una fila.</p>
 <div class="card row"><button class="btn primary" type="button">Primario</button><button class="btn" type="button">Secundario</button><button class="btn small" type="button">En tabla</button><input class="input" aria-label="Ejemplo de campo" placeholder="Campo"><span class="chip"><span class="dot" style="background:var(--warning)"></span>billing-svc</span></div>
@@ -671,9 +696,9 @@ pre code { font: 400 14px/22px var(--font-mono); overflow-wrap: normal; }
 <tr><td><code>text-micro</code></td><td><code>11px</code></td><td>Texto de los dibujos y números de paso.</td></tr>
 <tr><td><code>text-xs</code></td><td><code>12px</code></td><td>Chips.</td></tr>
 <tr><td><code>text-sm</code></td><td><code>13px</code></td><td>Tamaño de <code>small</code>.</td></tr>
-<tr><td><code>text-ui</code></td><td><code>14px</code></td><td>Tamaño de <code>button</code>.</td></tr>
+<tr><td><code>text-ui</code></td><td><code>14px</code></td><td>Tamaño de <code>button</code> y de los campos de texto.</td></tr>
 <tr><td><code>text-body</code></td><td><code>15px</code></td><td>Tamaño de <code>body</code>.</td></tr>
-<tr><td><code>text-md</code></td><td><code>16px</code></td><td>Inputs: por debajo de 16px el celular hace zoom al enfocar.</td></tr>
+<tr><td><code>text-md</code></td><td><code>16px</code></td><td>Inputs en pantallas táctiles y campo del formulario de la landing: por debajo de 16px el celular hace zoom al enfocar.</td></tr>
 <tr><td><code>text-lg</code></td><td><code>17px</code></td><td>Tamaño de <code>body-lg</code>.</td></tr>
 <tr><td><code>text-xl</code></td><td><code>20px</code></td><td>Tamaño de <code>h3</code> y del nombre de la marca.</td></tr>
 <tr><td><code>text-2xl</code></td><td><code>24px</code></td><td>Cifras y título de las tarjetas de acceso.</td></tr>
