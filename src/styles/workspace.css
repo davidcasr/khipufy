@@ -255,20 +255,6 @@
   color: var(--text);
 }
 
-.searchbar {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex: 0 1 340px;
-  height: var(--control-nav);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  color: var(--text-muted);
-}
-
-.searchbar input,
 .ask-line input,
 .big-search input {
   flex: 1;
@@ -279,10 +265,6 @@
   color: var(--text);
 }
 
-.searchbar input {
-  font-size: var(--text-sm);
-}
-
 /* Text fields use the size of buttons. */
 .ask-line input,
 .big-search input {
@@ -291,21 +273,18 @@
 
 /* Under 16px, touch browsers zoom in on focus. */
 @media (pointer: coarse) {
-  .searchbar input,
   .ask-line input,
   .big-search input {
     font-size: var(--text-md);
   }
 }
 
-.searchbar input::placeholder,
 .ask-line input::placeholder,
 .big-search input::placeholder {
   color: var(--text-muted);
   opacity: 1;
 }
 
-.searchbar:focus-within,
 .ask-line:focus-within,
 .big-search:focus-within {
   outline: 2px solid var(--focus);
@@ -339,7 +318,6 @@ input[type="search"]::-webkit-search-cancel-button {
     padding: 0 var(--space-4);
   }
 
-  .searchbar,
   .jump {
     display: none;
   }
@@ -691,18 +669,16 @@ a.chip::before,
   min-height: var(--control-md);
 }
 
-/* The finding the home page leads with. The one bordered card of the page, so it reads first. */
+/* The finding the home page leads with. */
 .top-finding {
   display: grid;
   gap: var(--space-4);
-  padding: var(--space-8);
-  border-color: var(--border-strong);
+  padding: var(--space-6);
 }
 
 .top-finding h2 {
-  max-width: 760px;
-  font: 600 var(--text-2xl) / 32px var(--font-sans);
-  letter-spacing: -0.01em;
+  max-width: 60ch;
+  font: var(--type-h3);
 }
 
 .top-facts {
@@ -722,7 +698,7 @@ a.chip::before,
 .top-facts dd {
   display: grid;
   font-size: var(--text-ui);
-  line-height: 22px;
+  line-height: 24px;
 }
 
 .top-finding .actions {
@@ -1004,6 +980,15 @@ a.chip::before,
 }
 
 .khipu-layout .legend:first-child {
+  border-top: 0;
+}
+
+.khipu-filter {
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+.khipu-filter:first-child {
   border-top: 0;
 }
 
@@ -1514,6 +1499,19 @@ a.chip::before,
   padding: var(--space-4) var(--space-6);
 }
 
+/* The cause takes its own line, right under the risk. */
+.summary .cause {
+  flex-basis: 100%;
+  order: 1;
+  margin-top: calc(-1 * var(--space-2));
+  color: var(--text);
+}
+
+.summary > .muted,
+.summary > .hint {
+  order: 2;
+}
+
 .summary b {
   color: var(--text);
   font-size: var(--text-xl);
@@ -1830,12 +1828,21 @@ a.chip::before,
 }
 
 /* On phones the list would push the feature off the screen. */
+.feature-groups {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  max-height: 224px;
+  overflow-y: auto;
+  /* Room for the focus ring and the touch area of the first and last links. */
+  margin: calc(var(--space-1) * -1);
+  padding: var(--space-1);
+}
+
+.feature-groups section,
 .feature-nav ul {
   display: grid;
   gap: var(--space-2);
-  align-content: start;
-  max-height: 220px;
-  overflow-y: auto;
 }
 
 @media (min-width: 900px) {
@@ -1848,8 +1855,8 @@ a.chip::before,
     top: calc(64px + var(--space-4));
   }
 
-  .feature-nav ul {
-    max-height: calc(100dvh - 190px);
+  .feature-groups {
+    max-height: calc(100dvh - 192px);
   }
 }
 

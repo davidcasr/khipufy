@@ -810,6 +810,7 @@ export const en = {
       views: { links: "Connections", khipu: "Khipu" },
       khipu: {
         lead: "Where the risks are: each cord is a system, and it hangs down to the data it shares.",
+        onlyShared: "Only systems that share data ({count} of {total})",
         label: "Khipu of the company",
         headline: {
           both: {
@@ -897,11 +898,16 @@ export const en = {
         move: "move",
         pick: "pick",
         close: "close",
+        keys: { move: "↑↓", pick: "Enter", close: "Esc", jump: "Ctrl K", jumpMac: "⌘K" },
       },
       suggest: { connected: "Most connected", recent: "Your recent analyses" },
       submit: "Analyze",
       hint: "Pick what you want to change to see what breaks, which features are at stake and who to tell.",
       risk: { high: "High risk", medium: "Medium risk", low: "Low risk", none: "No impact found" },
+      cause: {
+        direct: { one: "{names} reaches it without its owner's API.", many: "{names} reach it without its owner's API." },
+        gone: "Nobody active knows {names}.",
+      },
       noneText: "No scanned service depends on {name}. Repos outside this workspace could still use it.",
       breaks: "break",
       likely: "likely affected",
@@ -1029,6 +1035,7 @@ export const en = {
       title: "Features",
       filter: "Filter {count} features",
       noMatch: "No feature matches that filter.",
+      noDomain: "Other",
       servicesCount: { one: "{count} service", many: "{count} services" },
       how: "How it works",
       howHint: "The services behind it, in the order they call each other",
@@ -1127,8 +1134,6 @@ export const en = {
       riskSummary: "High risk: {high}. Medium risk: {medium}. Total: {total}.",
       riskNone: "The risk map appears after the first scan.",
       part: "Service or feature",
-      busFactor: "Bus factor",
-      busFactorHint: "People who hold half of the knowledge",
       mainAuthor: "Knows it best",
       people: "Active people",
       peopleOf: "{active} of {total}",

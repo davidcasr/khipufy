@@ -28,6 +28,7 @@ const personFacts = (p: Expert) => ({
   reviews: p.reviews,
   last_activity: day(p.lastAt),
   active: p.active,
+  ...(p.owner ? { owners_contact: true } : {}),
 });
 
 function findNode(graph: Graph, name: string): GraphNode | null {
@@ -210,7 +211,7 @@ export function graphTools(
             })),
             other_data_reached: impact.data.map((h) => h.node.name),
             features: impact.features.map((h) => h.node.name),
-            tell_in_order: impact.contacts.map((c) => `${c.person.name} (${c.system}${c.person.active ? "" : ", no activity in 180 days"})`),
+            tell_in_order: impact.contacts.map((c) => `${c.person.name} (${c.system}${c.person.active ? "" : `, no commits since ${c.person.lastAt.slice(0, 10)}`})`),
             plan: buildPlan(impact, change, app, locale).map((s) => (s.person ? `${s.text} [${s.person.name}]` : s.text)),
           };
         }),

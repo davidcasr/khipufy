@@ -829,6 +829,7 @@ export const es: Dictionary = {
       views: { links: "Conexiones", khipu: "Khipu" },
       khipu: {
         lead: "Dónde están los riesgos: cada cuerda es un sistema y cuelga hasta los datos que comparte.",
+        onlyShared: "Solo sistemas que comparten datos ({count} de {total})",
         label: "Khipu de la empresa",
         headline: {
           both: {
@@ -916,11 +917,16 @@ export const es: Dictionary = {
         move: "mover",
         pick: "elegir",
         close: "cerrar",
+        keys: { move: "↑↓", pick: "Enter", close: "Esc", jump: "Ctrl K", jumpMac: "⌘K" },
       },
       suggest: { connected: "Los más conectados", recent: "Tus análisis recientes" },
       submit: "Analizar",
       hint: "Elige lo que quieres cambiar para ver qué se rompe, qué funcionalidades están en juego y a quién avisar.",
       risk: { high: "Riesgo alto", medium: "Riesgo medio", low: "Riesgo bajo", none: "Sin impacto" },
+      cause: {
+        direct: { one: "{names} entra sin pasar por la API de su dueño.", many: "{names} entran sin pasar por la API de su dueño." },
+        gone: "Nadie activo conoce {names}.",
+      },
       noneText:
         "Ningún servicio escaneado depende de {name}. Aún podrían usarlo repos que no están en este espacio.",
       breaks: "se rompen",
@@ -1056,6 +1062,7 @@ export const es: Dictionary = {
       title: "Funcionalidades",
       filter: "Filtrar {count} funcionalidades",
       noMatch: "Ninguna funcionalidad coincide con el filtro.",
+      noDomain: "Otras",
       servicesCount: { one: "{count} servicio", many: "{count} servicios" },
       how: "Cómo funciona",
       howHint: "Los servicios que la hacen posible, en el orden en que se llaman",
@@ -1156,8 +1163,6 @@ export const es: Dictionary = {
       riskSummary: "Riesgo alto: {high}. Riesgo medio: {medium}. Total: {total}.",
       riskNone: "El mapa de riesgo aparece después del primer escaneo.",
       part: "Servicio o funcionalidad",
-      busFactor: "Bus factor",
-      busFactorHint: "Personas que tienen la mitad del conocimiento",
       mainAuthor: "Quién más sabe",
       people: "Personas activas",
       peopleOf: "{active} de {total}",

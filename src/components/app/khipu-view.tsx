@@ -52,13 +52,21 @@ type Props = { khipu: KhipuData; text: Dictionary["app"]; locale: Locale; base: 
 export function KhipuView({ khipu, text, locale, base }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const [pointed, setPointed] = useState<string | null>(null);
+  // Systems that share no data with others make empty cords: they start hidden.
+  const [onlyShared, setOnlyShared] = useState(true);
   const panel = useRef<HTMLElement>(null);
   const t = text.map;
   const k = t.khipu;
-  const { pendants, rows, hidden, takeaways } = khipu;
+  const { rows, hidden, takeaways } = khipu;
+  const sharing = khipu.pendants.filter(
+    (p) => takeaways.some((item) => item.id === p.id) || p.data.some((knot) => !knot.creates && rows.some((row) => row.id === knot.id)),
+  );
+  // The filter only shows when it hides something.
+  const canFilter = sharing.length > 0 && sharing.length < khipu.pendants.length;
+  const pendants = onlyShared && canFilter ? sharing : khipu.pendants;
   const nodes = useMemo(() => new Map(khipu.nodes.map((n) => [n.id, n])), [khipu.nodes]);
 
-  if (pendants.length === 0) return <p className="card pad muted">{t.empty}</p>;
+  if (khipu.pendants.length === 0) return <p className="card pad muted">{t.empty}</p>;
 
   const current = selected ? nodes.get(selected) : undefined;
   const relations = current ? relationsOf(current.id, khipu.edges, nodes) : [];
@@ -92,6 +100,14 @@ export function KhipuView({ khipu, text, locale, base }: Props) {
             <button type="button" className="btn" aria-pressed={takeaways[0].id === selected} onClick={() => select(takeaways[0].id)}>
               {k.details}
             </button>
+          </div>
+        )}
+        {canFilter && (
+          <div className="khipu-filter">
+            <label className="option">
+              <input type="checkbox" checked={onlyShared} onChange={(e) => setOnlyShared(e.target.checked)} />
+              {format(k.onlyShared, { count: sharing.length, total: khipu.pendants.length })}
+            </label>
           </div>
         )}
         <ul className="legend hint" aria-label={t.legend}>

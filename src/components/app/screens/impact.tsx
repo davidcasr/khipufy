@@ -21,6 +21,21 @@ const MAX_CORDS = 12;
 /** What a change can start from: the system layer, not features or people. */
 const KINDS: NodeKind[] = ["service", "table", "topic", "repo", "database", "external"];
 const SUGGESTED = 5;
+/** With fewer cords the list below says the same in less room. */
+const MIN_DRAWN = 3;
+
+/** Why the risk is what it is, in one sentence: who skips the owner, and who nobody active knows. */
+function causeOf({ systems, contacts }: Impact, app: App, locale: Locale): string | null {
+  const t = app.impact.cause;
+  const names = (list: string[]) => shortList(list, 3, locale, app.impact.more);
+  const direct = systems.filter((h) => h.severity === "breaks" && h.edge?.direct).map((h) => h.node.name);
+  const gone = contacts.filter((c) => !c.person.active).map((c) => c.system);
+  const parts = [
+    direct.length > 0 && format(direct.length === 1 ? t.direct.one : t.direct.many, { names: names(direct) }),
+    gone.length > 0 && format(t.gone, { names: names(gone) }),
+  ].filter(Boolean);
+  return parts.length ? parts.join(" ") : null;
+}
 
 const linksOf = (graph: Graph, id: string) => graph.around.get(id)?.length ?? 0;
 
@@ -98,12 +113,16 @@ function Result({ impact, change, app, locale, base, demo }: { impact: Impact; c
   const { node, systems, data, features, contacts, unsure, risk } = impact;
   const count = (severity: Severity) => systems.filter((h) => h.severity === severity).length;
   const steps = buildPlan(impact, change, app, locale);
-  const stats = [
-    [count("breaks"), t.breaks],
-    [count("likely"), t.likely],
-    [features.length, t.features],
-    [contacts.length, t.people],
-  ] as const;
+  // Breaks always shows; a zero anywhere else says nothing.
+  const stats = (
+    [
+      [count("breaks"), t.breaks],
+      [count("likely"), t.likely],
+      [features.length, t.features],
+      [contacts.length, t.people],
+    ] as const
+  ).filter(([value], i) => i === 0 || value > 0);
+  const cause = causeOf(impact, app, locale);
   return (
     <>
       <section className="card summary">
@@ -111,6 +130,7 @@ function Result({ impact, change, app, locale, base, demo }: { impact: Impact; c
           <span className={`dot ${RISK_DOT[risk]}`} />
           {t.risk[risk]}
         </h2>
+        {cause && <p className="cause">{cause}</p>}
         {stats.map(([value, label]) => (
           <p key={label} className="muted">
             <b className="mono">{value}</b> {label}
@@ -124,7 +144,7 @@ function Result({ impact, change, app, locale, base, demo }: { impact: Impact; c
         )}
       </section>
 
-      {systems.length > 0 && (
+      {systems.length >= MIN_DRAWN && (
         <CordDrawing
           name={node.name}
           label={format(t.drawing, { name: node.name })}

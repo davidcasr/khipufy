@@ -1,5 +1,5 @@
 import "server-only";
-import { check, getEvidence, getGraph, isSystem, ownerOf, type Evidence, type Graph, type GraphEdge, type GraphNode } from "./graph";
+import { check, getEvidence, getGraph, isSystem, ownerOf, type Evidence, type GraphEdge, type GraphNode } from "./graph";
 import { getContacts, type Expert } from "./people";
 import type { Scope } from "./scope";
 

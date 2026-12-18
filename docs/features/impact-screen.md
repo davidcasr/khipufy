@@ -16,6 +16,10 @@ The screen where someone picks what they will change and sees what breaks, who t
 - **Connections** are the edges that touch a node, in either direction.
 - **Recent analyses stay in the browser** (`localStorage`, one list per workspace or demo). Nothing about them reaches the server, and another browser does not see them.
 - Keyboard: `/` focuses the search from anywhere on the page, arrows move, Enter picks a row and a second Enter submits, Esc closes the list.
+- **The result opens with one sentence:** the risk and its main cause. The cause is the systems that reach the node without its owner's API, else the systems that nobody active knows.
+- **The cord drawing needs at least 3 systems.** With fewer, the list says the same. Counters at zero are hidden, except what breaks.
+- **An inactive contact** shows the date of their last commit, not a count of days.
+- **The top bar has the same search as "Go to…"** (Ctrl K, or ⌘K on a Mac). Picking a row opens that node, a table or service on its page and a feature in Features. Without JavaScript it falls back to Ask.
 
 ## Key files
 

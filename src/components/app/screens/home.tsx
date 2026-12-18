@@ -80,10 +80,7 @@ function TopFinding({ khipu, app, base }: { khipu: KhipuData; app: App; base: st
     : [`${base}/node/${item.id}`, format(t.topOpen, { name: item.name })];
   return (
     <section className="card top-finding" aria-labelledby="top-finding">
-      <p className="label status">
-        <span className={`dot ${tables.length ? "warning" : "danger"}`} />
-        {t.top}
-      </p>
+      <p className="label">{t.top}</p>
       <h2 id="top-finding">{headlineOf(item, app.map.khipu.headline)}</h2>
       <dl className="top-facts">
         {tables.length > 0 && (
