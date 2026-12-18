@@ -111,7 +111,7 @@ export function Chat({ demo, base, question, text, children }: Props) {
 
   return (
     <div className={answer || busy ? "with-aside" : "stack"}>
-      <section className="stack talk">
+      <section className="stack talk chat">
         {messages.length === 0 && children}
         {messages.map((message, i) => {
           const content = textOf(message);
